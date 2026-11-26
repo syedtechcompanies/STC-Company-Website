@@ -265,7 +265,7 @@ export const ProjectsFullData = [
     ],
   },
   {
-    id: 10,
+    id: 15,
     name: "Business Operations Suite",
     thumbnailImage: edcThumbnail,
     description:
