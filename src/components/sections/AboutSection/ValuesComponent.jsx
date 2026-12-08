@@ -1,18 +1,14 @@
 import React, { useState } from 'react';
 import { ArrowBtn } from '../../UI/ArrowBtn';
 import { cardsData } from "../../../constants/aboutdata.js"
-import { useNavigate, Navigate } from 'react-router-dom'
 
 const ValuesComponent = () => {
-
-    const navigate = useNavigate()
-
     return (
-        <div className='min-h-screen bg-[#171717] w-full py-14 md:py-20 px-4 md:px-6 lg:px-8'>
+        <div className='w-full bg-[#171717] px-4 py-14 md:px-6 md:py-20 lg:px-8'>
             {/* Section Button */}
             <div className="w-full flex items-center justify-center pb-4 md:pb-5 ">
                 <ArrowBtn
-                    onClick={() => navigate("/services")}
+                    to="/services"
                     label="Our Services"
                     iconBg="bg-white"
                     iconColor="text-black"

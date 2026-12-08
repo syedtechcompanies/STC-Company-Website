@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import AnimatedPaperPlane from "../UI/AnimatedPaperPlane";
 
 function Navbar2() {
-  const navigate = useNavigate();
-
-  const [activeLink, setActiveLink] = useState("HOME");
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
   const [showBottomFade, setShowBottomFade] = useState(false); // "more content below" hint
@@ -102,84 +101,81 @@ function Navbar2() {
     };
   }, [menuOpen]);
 
-  const navLink = (label, path, key = label) => (
-    <button
-      key={key}
-      onClick={() => {
-        setActiveLink(key);
-        navigate(path);
-      }}
-      className="relative px-3 py-1.5 text-sm font-medium rounded-full group"
+  const isActive = (path) => (path === "/" ? pathname === "/" : pathname.startsWith(path));
+
+  // Close the mobile menu whenever the route changes
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  const navLink = (label, path) => (
+    <Link
+      key={label}
+      to={path}
+      aria-current={isActive(path) ? "page" : undefined}
+      className="relative px-4 py-2 text-base font-medium rounded-full group"
     >
       <span
-        className={`block transition-all duration-300 group-hover:-translate-y-full group-hover:opacity-0 ${
-          activeLink === key ? "text-gray-900" : "text-gray-500"
+        className={`block transition-all duration-300 ease-smooth group-hover:-translate-y-full group-hover:opacity-0 ${
+          isActive(path) ? "text-gray-900" : "text-gray-500"
         }`}
       >
         {label}
       </span>
-      <span className="absolute inset-0 flex items-center justify-center translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 text-indigo-500 transition-all duration-300">
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 flex items-center justify-center translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 text-gray-900 transition-all duration-300 ease-smooth"
+      >
         {label}
       </span>
-    </button>
+    </Link>
   );
 
-  const mobileLink = (label, path, key = label) => (
-    <button
-      key={key}
-      onClick={() => {
-        setActiveLink(key);
-        navigate(path);
-        setMenuOpen(false);
-      }}
-      className="relative w-full py-3 text-center rounded-xl overflow-hidden group"
+  const mobileLink = (label, path) => (
+    <Link
+      key={label}
+      to={path}
+      aria-current={isActive(path) ? "page" : undefined}
+      className={`w-full rounded-xl py-3 text-center transition-colors hover:bg-gray-100 ${
+        isActive(path) ? "bg-gray-100 font-semibold text-gray-900" : "text-gray-600"
+      }`}
     >
-      <span
-        className={`block transition-all duration-300 group-hover:-translate-y-full group-hover:opacity-0 ${
-          activeLink === key ? "text-gray-900 font-medium" : "text-gray-600"
-        }`}
-      >
-        {label}
-      </span>
-      <span className="absolute inset-0 flex items-center justify-center translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 text-indigo-600 font-medium">
-        {label}
-      </span>
-    </button>
+      {label}
+    </Link>
   );
 
   return (
     <>
       <nav
         ref={navbarRef}
+        aria-label="Primary"
         className="fixed top-3 sm:top-5 left-1/2 -translate-x-1/2 z-50 flex items-center bg-white/95 backdrop-blur-md rounded-full border border-gray-200 shadow-lg max-w-[calc(100vw-24px)]"
         style={{
-          height: "55px",
-          paddingLeft: "10px",
-          paddingRight: "10px",
+          height: "68px",
+          paddingLeft: "14px",
+          paddingRight: "14px",
           width: "max-content",
           justifyContent: "space-between",
-          gap: "8px",
+          gap: "12px",
           overflow: "visible",
-          transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
         }}
       >
-        <button
-          type="button"
-          onClick={() => navigate("/")}
+        <Link
+          to="/"
           aria-label="Syed Tec Company home"
-          className="rounded-full overflow-hidden bg-blue-50 border-2 border-white shadow-sm shrink-0"
+          className="block rounded-full overflow-hidden bg-white border border-gray-200 shrink-0"
           style={{
-            width: isExpanded ? "48px" : "36px",
-            height: isExpanded ? "48px" : "36px",
+            width: isExpanded ? "56px" : "40px",
+            height: isExpanded ? "56px" : "40px",
             transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
           }}
         >
           <img
             src="/assets/stclogo-transparent.png"
             alt="STC"
-            className="w-full h-full object-contain"
+            className="w-full h-full object-contain p-1.5"
           />
-        </button>
+        </Link>
 
         {/* Status */}
         <div
@@ -204,7 +200,7 @@ function Navbar2() {
         <div
           className="items-center shrink-0 lg:flex hidden"
           style={{
-            gap: "4px",
+            gap: "8px",
             opacity: isExpanded ? 1 : 0,
             maxWidth: isExpanded ? "600px" : "0px",
             overflow: "visible",
@@ -212,22 +208,22 @@ function Navbar2() {
             transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
           }}
         >
-          {navLink("HOME", "/", "HOME")}
-          {navLink("ABOUT", "/about", "ABOUT")}
-          {navLink("PROJECTS", "/projects", "PROJECTS")}
-          {navLink("SERVICES", "/services", "SERVICES")}
-          {navLink("TEAM", "/team", "TEAM")}
+          {navLink("HOME", "/")}
+          {navLink("ABOUT", "/about")}
+          {navLink("PROJECTS", "/projects")}
+          {navLink("SERVICES", "/services")}
+          {navLink("TEAM", "/team")}
         </div>
 
         {/* Right Side */}
         <div className="flex items-center gap-2 shrink-0">
           {/* Contact */}
-          <button
-            onClick={() => navigate("/contact")}
-            className="lg:block hidden px-4 h-9 rounded-full text-white text-sm bg-gray-900 hover:bg-gray-800"
+          <Link
+            to="/contact"
+            className="site-cta site-cta-contact navbar-contact-cta group lg:flex hidden text-sm font-semibold"
             style={{
               opacity: isExpanded ? 1 : 0,
-              maxWidth: isExpanded ? "120px" : "0px",
+              maxWidth: isExpanded ? "160px" : "0px",
               overflow: "hidden",
               pointerEvents: isExpanded ? "auto" : "none",
               padding: isExpanded ? undefined : "0",
@@ -235,7 +231,8 @@ function Navbar2() {
             }}
           >
             CONTACT
-          </button>
+            <AnimatedPaperPlane />
+          </Link>
 
           {/* Hamburger */}
           <button
@@ -245,7 +242,8 @@ function Navbar2() {
             }}
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
-            className="lg:hidden w-9 h-9 flex flex-col items-center justify-center gap-1.5 rounded-full hover:bg-gray-100"
+            aria-controls="mobile-menu"
+            className="lg:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 rounded-full hover:bg-gray-100"
           >
             <span
               className={`w-5 h-0.5 bg-gray-800 rounded-full transition-all duration-300 ${
@@ -274,47 +272,43 @@ function Navbar2() {
             onClick={() => setMenuOpen(false)}
           />
           <div
-            className="fixed z-50 lg:hidden bg-white rounded-2xl border border-gray-200 shadow-xl animate-slideDown overflow-hidden"
+            id="mobile-menu"
+            className="fixed z-50 lg:hidden bg-white rounded-2xl border border-gray-200 shadow-xl animate-slideDown overflow-hidden flex flex-col top-[calc(88px+env(safe-area-inset-top))] sm:top-[calc(96px+env(safe-area-inset-top))]"
             style={{
-              top: "calc(70px + env(safe-area-inset-top))",
               left: "50%",
               transform: "translateX(-50%)",
               width: "calc(100% - 32px)",
               maxWidth: "min(92vw, 440px)",
               maxHeight:
-                "calc(100dvh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom))",
+                "calc(100vh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom))",
+              // dvh follows the real visible height on mobile browsers (address bar), vh is the fallback
+              maxBlockSize:
+                "calc(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom))",
             }}
           >
             <div
               ref={mobileMenuRef}
               onScroll={checkOverflow}
-              className="dropdown-scroll h-full overflow-y-auto overscroll-contain p-4 flex flex-col gap-2"
+              className="dropdown-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 flex flex-col gap-2"
               style={{
                 paddingBottom: "calc(1rem + env(safe-area-inset-bottom))",
               }}
             >
-            {mobileLink("HOME", "/", "HOME")}
-            {mobileLink("ABOUT", "/about", "ABOUT")}
-            {mobileLink("PROJECTS", "/projects", "PROJECTS")}
-            {mobileLink("SERVICES", "/services", "SERVICES")}
-            {mobileLink("TEAM", "/team", "TEAM")}
+            {mobileLink("HOME", "/")}
+            {mobileLink("ABOUT", "/about")}
+            {mobileLink("PROJECTS", "/projects")}
+            {mobileLink("SERVICES", "/services")}
+            {mobileLink("TEAM", "/team")}
 
             <div className="h-px bg-gray-100 my-1" />
 
-            <button
-              onClick={() => {
-                navigate("/contact");
-                setMenuOpen(false);
-              }}
-              className="relative w-full py-3 text-center rounded-xl overflow-hidden group mt-1"
+            <Link
+              to="/contact"
+              className="site-cta site-cta-contact navbar-contact-cta group mt-1 w-full text-sm font-semibold"
             >
-              <span className="block transition-all duration-300 group-hover:-translate-y-full group-hover:opacity-0 bg-gray-900 text-white font-medium rounded-xl py-3">
-                CONTACT
-              </span>
-              <span className="absolute inset-0 flex items-center justify-center translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 bg-indigo-600 text-white font-medium rounded-xl">
-                CONTACT
-              </span>
-            </button>
+              CONTACT
+              <AnimatedPaperPlane />
+            </Link>
             </div>
 
             {/* "More below" hint — fades in only while the panel actually has
@@ -332,6 +326,19 @@ function Navbar2() {
       )}
 
       <style>{`
+        .navbar-contact-cta {
+          min-height: 46px;
+          gap: 8px;
+          padding: 6px 8px 6px 16px;
+        }
+        .navbar-contact-cta .site-cta-icon {
+          width: 34px;
+          height: 34px;
+        }
+        .navbar-contact-cta .site-cta-icon svg {
+          width: 14px;
+          height: 14px;
+        }
         @keyframes fadeIn {
           from { opacity: 0; }
           to { opacity: 1; }

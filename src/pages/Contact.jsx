@@ -4,7 +4,6 @@
 // import ContactForm from "../components/UI/Form.jsx";
 // import { Helmet } from "react-helmet-async";
 
-
 // const ContactPage = () => {
 //     return (
 //         <>
@@ -38,7 +37,7 @@
 //                 />
 //             </Helmet>
 
-//             <section className="min-h-screen bg-bg-dark pt-36 pb-20 px-6 lg:px-8">
+//             <section className="min-h-screen bg-white pt-36 pb-20 px-6 lg:px-8">
 
 //                 <div className="max-w-330 mx-auto">
 
@@ -134,195 +133,204 @@
 
 // export default ContactPage;
 
-
 import React from "react";
 import { MapPin, Phone, MessageCircle } from "lucide-react";
 import { socialLinks } from "../constants/socialLinks.js";
 import ContactForm from "../components/UI/Form.jsx";
-import SEO from '../services/SEO'; // ✅ SEO Component Import
+import SEO from "../services/SEO"; // ✅ SEO Component Import
 
 const ContactPage = () => {
-    // 🔹 Schema for Contact Page
-    const contactSchema = {
-        "@context": "https://schema.org",
-        "@type": "ContactPage",
-        "name": "Contact Syed Tech Company",
-        "description": "Get in touch with Syed Tech Company about software development and digital product services.",
-        "url": "https://www.ssibannu.com/contact",
-        "mainEntity": {
-            "@type": "Organization",
-            "name": "Syed Tech Company",
-            "address": {
-                "@type": "PostalAddress",
-                "addressLocality": "Bannu",
-                "addressRegion": "KPK",
-                "addressCountry": "Pakistan"
-            },
-            "contactPoint": {
-                "@type": "ContactPoint",
-                "telephone": "+92319162469",
-                "contactType": "Customer Support",
-                "availableLanguage": ["English", "Urdu"]
-            }
-        }
-    };
+  // 🔹 Schema for Contact Page
+  const contactSchema = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: "Contact Syed Tech Company",
+    description:
+      "Get in touch with Syed Tech Company about software development and digital product services.",
+    url: "https://www.ssibannu.com/contact",
+    mainEntity: {
+      "@type": "Organization",
+      name: "Syed Tech Company",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Bannu",
+        addressRegion: "KPK",
+        addressCountry: "Pakistan",
+      },
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: "+92319162469",
+        contactType: "Customer Support",
+        availableLanguage: ["English", "Urdu"],
+      },
+    },
+  };
 
-    return (
-        <>
-            {/* ✅ SEO Component - Complete SEO for Contact Page */}
-            <SEO
-                // Primary Meta Tags
-                title="Contact Syed Tech Company | Start a Project"
-                description="Contact Syed Tech Company to discuss custom software, web development, mobile applications, and digital product design."
-                keywords="contact Syed Tech Company, STC software company, software development, web development, mobile apps, digital product design"
+  return (
+    <>
+      {/* ✅ SEO Component - Complete SEO for Contact Page */}
+      <SEO
+        // Primary Meta Tags
+        title="Contact Syed Tech Company | Start a Project"
+        description="Contact Syed Tech Company to discuss custom software, web development, mobile applications, and digital product design."
+        keywords="contact Syed Tech Company, STC software company, software development, web development, mobile apps, digital product design"
+        // URL & Images
+        url="https://www.ssibannu.com/contact"
+        image="https://www.ssibannu.com/stc-logo.svg"
+        imageWidth="1200"
+        imageHeight="630"
+        // Site Info
+        siteName="Syed Tech Company"
+        locale="en_US"
+        author="Syed Tech Company"
+        // Location - Bannu Specific
+        city="Bannu"
+        region="PK-KP"
+        // Social Media
+        twitterCard="summary_large_image"
+        // ✅ Schema Options
+        isLocalBusiness={true} // ✅ Local Business Schema
+        isBreadcrumb={true} // ✅ Breadcrumb Schema
+        breadcrumbItems={[
+          { name: "Home", url: "https://www.ssibannu.com/" },
+          { name: "Contact", url: "https://www.ssibannu.com/contact" },
+        ]}
+      >
+        {/* ✅ Custom Schema for Contact Page */}
+        <script type="application/ld+json">
+          {JSON.stringify(contactSchema)}
+        </script>
+      </SEO>
 
-                // URL & Images
-                url="https://www.ssibannu.com/contact"
-                image="https://www.ssibannu.com/stc-logo.svg"
-                imageWidth="1200"
-                imageHeight="630"
+      <section className="px-5 pb-16 pt-28 sm:px-8 md:pt-32 lg:px-10 lg:pb-24">
+        <div className="mx-auto w-full max-w-330">
+          <header className="mb-10 max-w-4xl md:mb-14 ">
+            <div>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-text-label">
+                Contact Syed Tech Company
+              </p>
+              <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight text-text-dark sm:text-5xl lg:text-6xl">
+                Let&apos;s talk about your next project.
+              </h1>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-text-label md:text-lg">
+                Tell us what you want to build or improve. We&apos;ll listen to
+                your goals and help you find a practical next step.
+              </p>
+            </div>
+          </header>
 
-                // Site Info
-                siteName="Syed Tech Company"
-                locale="en_US"
-                author="Syed Tech Company"
+          <div className="grid min-w-0 gap-6 xl:grid-cols-2 xl:gap-8">
+            <div className="relative h-[360px] min-w-0 overflow-hidden rounded-3xl border border-border-light bg-white sm:h-[440px]">
+              <img
+                src="/images/About-image.JPEG"
+                alt="Syed Tech Company office in Bannu"
+                className="absolute inset-0 h-full w-full object-cover object-top"
+                loading="lazy"
+              />
+            </div>
 
-                // Location - Bannu Specific
-                city="Bannu"
-                region="PK-KP"
+            <div className="min-w-0 rounded-3xl border border-border-light bg-white p-6 sm:p-8 lg:p-10">
+              <h2 className="mb-2 text-2xl font-semibold tracking-tight text-text-dark sm:text-3xl">
+                Tell us about your project
+              </h2>
+              <p className="mb-7 max-w-xl text-sm leading-relaxed text-text-label sm:text-base">
+                Share a few details and our team will be ready to discuss your
+                idea.
+              </p>
+              <ContactForm />
+            </div>
+          </div>
 
-                // Social Media
-                twitterCard="summary_large_image"
-
-                // ✅ Schema Options
-                isLocalBusiness={true}     // ✅ Local Business Schema
-                isBreadcrumb={true}        // ✅ Breadcrumb Schema
-                breadcrumbItems={[
-                    { name: "Home", url: "https://www.ssibannu.com/" },
-                    { name: "Contact", url: "https://www.ssibannu.com/contact" }
-                ]}
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <a
+              href="tel:+92319162469"
+              className="flex items-start gap-3 rounded-2xl border border-border-light bg-white p-5 transition-shadow hover:shadow-lg"
             >
-                {/* ✅ Custom Schema for Contact Page */}
-                <script type="application/ld+json">
-                    {JSON.stringify(contactSchema)}
-                </script>
-            </SEO>
+              <Phone className="mt-0.5 h-5 w-5 shrink-0 text-text-dark" />
+              <span>
+                <span className="block font-semibold text-text-dark">
+                  Call our team
+                </span>
+                <span className="mt-1 block text-sm text-text-label">
+                  +92 319 162469
+                </span>
+              </span>
+            </a>
 
-            <section className="px-5 pb-16 pt-28 sm:px-8 md:pt-32 lg:px-10 lg:pb-24">
-                <div className="mx-auto w-full max-w-330">
-                    <header className="mb-10 max-w-4xl md:mb-14 ">
-                        <div>
-                            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-text-label">
-                                Contact Syed Tech Company
-                            </p>
-                            <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight text-text-dark sm:text-5xl lg:text-6xl">
-                                Let&apos;s talk about your next project.
-                            </h1>
-                            <p className="mt-5 max-w-xl text-base leading-relaxed text-text-label md:text-lg">
-                                Tell us what you want to build or improve. We&apos;ll listen to your goals and help you find a practical next step.
-                            </p>
-                        </div>
-                    </header>
+            <a
+              href="https://wa.me/923213268095"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-3 rounded-2xl border border-border-light bg-white p-5 transition-shadow hover:shadow-lg"
+            >
+              <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-text-dark" />
+              <span>
+                <span className="block font-semibold text-text-dark">
+                  WhatsApp
+                </span>
+                <span className="mt-1 block text-sm text-text-label">
+                  +92 321 3268095
+                </span>
+              </span>
+            </a>
 
-                    <div className="grid min-w-0 gap-6 xl:grid-cols-2 xl:gap-8">
-                        <div className="relative h-[360px] min-w-0 overflow-hidden rounded-3xl border border-border-light bg-white sm:h-[440px]">
-                            <img
-                                src="https://res.cloudinary.com/dzo12ba3f/image/upload/v1778054308/ssi-frontend-media/file_l3rctm.jpg"
-                                alt="Syed Tech Company office in Bannu"
-                                className="absolute inset-0 h-full w-full object-cover object-top"
-                                loading="lazy"
-                            />
-                        </div>
+            <div className="flex items-start gap-3 rounded-2xl border border-border-light bg-white p-5">
+              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-text-dark" />
+              <span>
+                <span className="block font-semibold text-text-dark">
+                  Visit us
+                </span>
+                <span className="mt-1 block text-sm text-text-label">
+                  Bannu, KPK, Pakistan
+                </span>
+              </span>
+            </div>
 
-                        <div className="min-w-0 rounded-3xl border border-border-light bg-white p-6 sm:p-8 lg:p-10">
-                            <h2 className="mb-2 text-2xl font-semibold tracking-tight text-text-dark sm:text-3xl">
-                                Tell us about your project
-                            </h2>
-                            <p className="mb-7 max-w-xl text-sm leading-relaxed text-text-label sm:text-base">
-                                Share a few details and our team will be ready to discuss your idea.
-                            </p>
-                            <ContactForm />
-                        </div>
-                    </div>
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-bg-card p-5 text-text-primary">
+              <span className="text-sm font-semibold">Follow STC</span>
+              <span className="flex gap-2">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Follow Syed Tech Company on ${link.label}`}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white hover:text-black"
+                  >
+                    <link.Icon className="h-4 w-4" />
+                  </a>
+                ))}
+              </span>
+            </div>
+          </div>
 
-                    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <a
-                            href="tel:+92319162469"
-                            className="flex items-start gap-3 rounded-2xl border border-border-light bg-white p-5 transition-shadow hover:shadow-lg"
-                        >
-                            <Phone className="mt-0.5 h-5 w-5 shrink-0 text-text-dark" />
-                            <span>
-                                <span className="block font-semibold text-text-dark">Call our team</span>
-                                <span className="mt-1 block text-sm text-text-label">+92 319 162469</span>
-                            </span>
-                        </a>
-
-                        <a
-                            href="https://wa.me/923213268095"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-start gap-3 rounded-2xl border border-border-light bg-white p-5 transition-shadow hover:shadow-lg"
-                        >
-                            <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-text-dark" />
-                            <span>
-                                <span className="block font-semibold text-text-dark">WhatsApp</span>
-                                <span className="mt-1 block text-sm text-text-label">+92 321 3268095</span>
-                            </span>
-                        </a>
-
-                        <div className="flex items-start gap-3 rounded-2xl border border-border-light bg-white p-5">
-                            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-text-dark" />
-                            <span>
-                                <span className="block font-semibold text-text-dark">Visit us</span>
-                                <span className="mt-1 block text-sm text-text-label">Bannu, KPK, Pakistan</span>
-                            </span>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-3 rounded-2xl bg-bg-card p-5 text-text-primary">
-                            <span className="text-sm font-semibold">Follow STC</span>
-                            <span className="flex gap-2">
-                                {socialLinks.map((link) => (
-                                    <a
-                                        key={link.label}
-                                        href={link.href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label={`Follow Syed Tech Company on ${link.label}`}
-                                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white hover:text-black"
-                                    >
-                                        <link.Icon className="h-4 w-4" />
-                                    </a>
-                                ))}
-                            </span>
-                        </div>
-                    </div>
-
-                    <section className="mt-14 md:mt-20">
-                        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                            <div>
-                                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-text-label">
-                                    Find us
-                                </p>
-                                <h2 className="text-2xl font-semibold tracking-tight text-text-dark sm:text-3xl">
-                                    Come meet us in Bannu
-                                </h2>
-                            </div>
-                            <p className="text-sm text-text-label">Bannu, KPK, Pakistan</p>
-                        </div>
-                        <div className="h-[300px] overflow-hidden rounded-3xl border border-border-light bg-white shadow-sm sm:h-[380px] lg:h-[440px]">
-                            <iframe
-                                title="Syed Tech Company location map - Bannu, Pakistan"
-                                src="https://www.google.com/maps?q=32.98346808626968,70.48658987237324&z=15&output=embed"
-                                className="h-full w-full border-0"
-                                loading="lazy"
-                                referrerPolicy="no-referrer-when-downgrade"
-                            />
-                        </div>
-                    </section>
-                </div>
-            </section>
-        </>
-    );
+          <section className="mt-14 md:mt-20">
+            <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-text-label">
+                  Find us
+                </p>
+                <h2 className="text-2xl font-semibold tracking-tight text-text-dark sm:text-3xl">
+                  Come meet us in Bannu
+                </h2>
+              </div>
+              <p className="text-sm text-text-label">Bannu, KPK, Pakistan</p>
+            </div>
+            <div className="h-[300px] overflow-hidden rounded-3xl border border-border-light bg-white shadow-sm sm:h-[380px] lg:h-[440px]">
+              <iframe
+                title="Syed Tech Company location map - Bannu, Pakistan"
+                src="https://www.google.com/maps?q=32.98346808626968,70.48658987237324&z=15&output=embed"
+                className="h-full w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </section>
+        </div>
+      </section>
+    </>
+  );
 };
 
 export default ContactPage;

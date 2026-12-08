@@ -1,57 +1,42 @@
-import { useEffect } from 'react';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 
+// Wipe-down reveal when the element scrolls into view.
 const ScrollReveal = ({ children, className = '', delay = 0 }) => {
   const wrapperRef = useRef(null);
-  const hasAnimated = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
 
-    // Pehle normal dikhao — koi hide nahi
-    gsap.set(el, {
-      clipPath: 'inset(0% 0% 0% 0%)',
-      scale: 1,
-    });
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
-    const checkAndAnimate = () => {
-      if (hasAnimated.current) return;
+    // Start hidden (before first paint) so the content never "pops" and then re-hides.
+    gsap.set(el, { clipPath: 'inset(0% 0% 100% 0%)' });
 
-      const rect = el.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
+    let tween;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        tween = gsap.to(el, {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 1.1,
+          delay,
+          ease: 'power3.out',
+          clearProps: 'clipPath',
+        });
+      },
+      { threshold: 0.05, rootMargin: '0px 0px -10% 0px' }
+    );
+    observer.observe(el);
 
-      // Jab element screen ke 85% tak aa jaye
-      if (rect.top < windowHeight * 0.85) {
-        hasAnimated.current = true;
-
-        gsap.fromTo(
-          el,
-          {
-            clipPath: 'inset(0% 0% 100% 0%)',
-            // scale: 1.06,
-            transformOrigin: 'top center',
-          },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            scale: 1,
-            duration: 1.2,
-            delay: { delay },
-            ease: 'power3.in',
-          }
-        );
-
-        window.removeEventListener('scroll', checkAndAnimate);
-      }
+    return () => {
+      observer.disconnect();
+      tween?.kill();
+      gsap.set(el, { clearProps: 'clipPath' });
     };
-
-    // Page load par bhi check karo — agar already visible hai
-    checkAndAnimate();
-
-    window.addEventListener('scroll', checkAndAnimate, { passive: true });
-    return () => window.removeEventListener('scroll', checkAndAnimate);
-  }, []);
+  }, [delay]);
 
   return (
     <div ref={wrapperRef} className={className}>

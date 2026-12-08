@@ -1,5 +1,7 @@
 import React, { useState } from "react";
+import { BsArrowUpRight } from "react-icons/bs";
 import { toast } from "react-toastify";
+import AnimatedPaperPlane from "./AnimatedPaperPlane";
 
 const FIELD = `
   w-full bg-transparent
@@ -8,8 +10,8 @@ const FIELD = `
   text-text-dark text-sm
   placeholder:text-text-label
   outline-none
-  focus:border-secondary
-  transition
+  focus:border-brand
+  transition-colors
 `;
 
 const ContactForm = () => {
@@ -62,8 +64,8 @@ const ContactForm = () => {
 
             {/* NAME + EMAIL */}
             <div className="grid sm:grid-cols-2 gap-6">
-                <input name="name" value={formData.name} onChange={handleChange} placeholder="Your name" required className={FIELD} />
-                <input name="email" value={formData.email} onChange={handleChange} placeholder="Work email" required className={FIELD} />
+                <input name="name" value={formData.name} onChange={handleChange} placeholder="Your name" aria-label="Your name" autoComplete="name" required className={FIELD} />
+                <input name="email" type="email" inputMode="email" value={formData.email} onChange={handleChange} placeholder="Work email" aria-label="Work email" autoComplete="email" required className={FIELD} />
             </div>
 
             {/* MESSAGE */}
@@ -72,6 +74,7 @@ const ContactForm = () => {
                 value={formData.message}
                 onChange={handleChange}
                 rows="4"
+                aria-label="Project details"
                 placeholder="Tell us about the outcome you want..."
                 className={`${FIELD} resize-none`}
             />
@@ -80,13 +83,12 @@ const ContactForm = () => {
 
             {/* BUTTON */}
             <button
+                type="submit"
                 disabled={isLoading}
-                className="
-          px-8 py-3 rounded-full border border-border-dark bg-secondary text-text-dark text-sm font-semibold
-          hover:bg-accent transition
-        "
+                className="site-cta group text-sm font-semibold"
             >
                 {isLoading ? "Preparing..." : "Send inquiry"}
+                <AnimatedPaperPlane Icon={BsArrowUpRight} />
             </button>
 
         </form>

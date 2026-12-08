@@ -107,14 +107,14 @@ const Home = () => {
                 ]}
             />
 
-            <main className='min-h-auto w-full'>
+            <div className='min-h-auto w-full'>
                 <HeroSection />
                 <About />
                 <Projects />
                 <Services />
                 <OurTeam />
                 <FAQ />
-            </main>
+            </div>
         </>
     )
 }

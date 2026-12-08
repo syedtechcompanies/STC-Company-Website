@@ -1,639 +1,196 @@
-import {
-  Code2,
-  Palette,
-  Film,
-  ShieldCheck,
-  Sparkles,
-  Atom,
-  Cpu,
-  Smartphone,
-  PenTool,
-  Box,
-} from "lucide-react";
-
 import { Link } from "react-router-dom";
-import React, { useEffect, useState, useRef } from "react";
+import { BsArrowUpRight } from "react-icons/bs";
+import AnimatedPaperPlane from "../UI/AnimatedPaperPlane";
 
-import {
-  blenderSvg,
-  premierProSvg,
-  reactSvg,
-  shopifySvg,
-} from "../../constants/icons";
+const FONT = "'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif";
 
-const MARQUEE_ITEMS = [
-  { label: "Web Development", icon: Code2 },
-  { label: "Product Design", icon: Palette },
-  { label: "Motion & Video", icon: Film },
-  { label: "Cybersecurity", icon: ShieldCheck },
-  { label: "Digital Strategy", icon: Sparkles },
-  { label: "React Applications", icon: Atom },
-  { label: "Custom Software", icon: Cpu },
-  { label: "Mobile Applications", icon: Smartphone },
-  { label: "Brand Identity", icon: PenTool },
-  { label: "3D Visualization", icon: Box },
+const STYLES = `
+@keyframes stc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes stc-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes stc-icon-enter-down { from { opacity: 0; translate: 0 -32px; } to { opacity: 1; translate: 0 0; } }
+@keyframes stc-icon-enter-up { from { opacity: 0; translate: 0 32px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .stc-icon-enter-down { animation: stc-icon-enter-down 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .stc-icon-enter-up { animation: stc-icon-enter-up 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+`;
+
+const ICONS = [
+  {
+    name: "code",
+    position: "left-[3%] -top-14",
+    tilt: "-rotate-6",
+    delay: "0s",
+    entrance: "down",
+    entranceDelay: "0.1s",
+    shape: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />,
+  },
+  {
+    name: "design",
+    position: "right-[3%] -top-14",
+    tilt: "rotate-6",
+    delay: "-1.5s",
+    entrance: "down",
+    entranceDelay: "0.24s",
+    shape: (
+      <>
+        <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-1 2-2.2-.3-1.5.6-2.8 2.2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z" />
+        <circle cx="7.5" cy="11" r="1" />
+        <circle cx="10.5" cy="7.5" r="1" />
+        <circle cx="15" cy="8" r="1" />
+      </>
+    ),
+  },
+  {
+    name: "mobile",
+    position: "left-[8%] -bottom-8",
+    tilt: "rotate-6",
+    delay: "-3s",
+    entrance: "up",
+    entranceDelay: "0.38s",
+    shape: (
+      <>
+        <rect x="6" y="3" width="12" height="18" rx="2.5" />
+        <path d="M12 17.5h.01" />
+      </>
+    ),
+  },
+  {
+    name: "video",
+    position: "right-[8%] -bottom-8",
+    tilt: "-rotate-6",
+    delay: "-4.5s",
+    entrance: "up",
+    entranceDelay: "0.52s",
+    shape: (
+      <>
+        <rect x="3" y="4" width="18" height="16" rx="2.5" />
+        <path d="M8 4v16M16 4v16M3 12h18M3 8h5M3 16h5M16 8h5M16 16h5" />
+      </>
+    ),
+  },
 ];
 
-const FLOAT_ICONS = [
-  {
-    id: "blender",
-    side: "left",
-    top: "12%",
-    offset: "clamp(1rem, 6vw, 6rem)",
-    rotation: -6,
-    bobDuration: "4s",
-    delay: 0.3,
-    svg: blenderSvg,
-  },
-  {
-    id: "code",
-    side: "left",
-    top: "58%",
-    offset: "clamp(1rem, 6vw, 6rem)",
-    rotation: 8,
-    bobDuration: "5s",
-    delay: 0.6,
-    svg: reactSvg,
-  },
-  {
-    id: "premier-pro",
-    side: "right",
-    top: "12%",
-    offset: "clamp(1rem, 6vw, 6rem)",
-    rotation: 7,
-    bobDuration: "4.5s",
-    delay: 0.5,
-    svg: premierProSvg,
-  },
-  {
-    id: "shopify",
-    side: "right",
-    top: "58%",
-    offset: "clamp(1rem, 6vw, 6rem)",
-    rotation: -5,
-    bobDuration: "3.8s",
-    delay: 0.8,
-    svg: shopifySvg,
-  },
+const DOTS = [
+  "left-[3%] top-[8%]",
+  "left-[21%] top-[14%]",
+  "left-[17%] top-[38%]",
+  "left-[5%] top-[52%]",
+  "left-[23%] top-[78%]",
+  "left-[12%] top-[90%]",
+  "left-[31%] top-[6%]",
+  "left-[78%] top-[11%]",
+  "left-[96%] top-[30%]",
+  "left-[82%] top-[40%]",
+  "left-[75%] top-[82%]",
+  "left-[94%] top-[74%]",
+  "left-[61%] top-[93%]",
 ];
 
-// ─────────────────────────────────────────────────────────
-// Particle Background
-// ─────────────────────────────────────────────────────────
-
-class Particle {
-  constructor(canvas, ctx) {
-    this.canvas = canvas;
-    this.ctx = ctx;
-    this.reset();
-  }
-
-  reset() {
-    this.x = Math.random() * this.canvas.width;
-    this.y = Math.random() * this.canvas.height;
-    this.size = Math.random() * 1.5 + 0.4;
-    this.vx = Math.random() * 0.35 - 0.175;
-    this.vy = Math.random() * 0.35 - 0.175;
-    this.opacity = Math.random() * 0.4 + 0.1;
-  }
-
-  update() {
-    this.x += this.vx;
-    this.y += this.vy;
-
-    if (this.x < 0 || this.x > this.canvas.width) this.vx *= -1;
-    if (this.y < 0 || this.y > this.canvas.height) this.vy *= -1;
-  }
-
-  draw() {
-    this.ctx.globalAlpha = this.opacity;
-    this.ctx.fillStyle = "#9ca3af";
-    this.ctx.beginPath();
-    this.ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-    this.ctx.fill();
-  }
+function Icon({ children, className }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
 }
 
-const ParticleBackground = () => {
-  const canvasRef = useRef(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-
-    let particles = [];
-    let rafId;
-
-    const resize = () => {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-    };
-
-    const init = () => {
-      resize();
-
-      particles = [];
-
-      const count = Math.min(Math.floor(canvas.width / 14), 90);
-
-      for (let i = 0; i < count; i++) {
-        particles.push(new Particle(canvas, ctx));
-      }
-    };
-
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.globalAlpha = 1;
-
-      particles.forEach((p) => {
-        p.update();
-        p.draw();
-      });
-
-      rafId = requestAnimationFrame(animate);
-    };
-
-    const ro = new ResizeObserver(init);
-
-    ro.observe(canvas);
-
-    init();
-    animate();
-
-    return () => {
-      ro.disconnect();
-      cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none opacity-55 z-0"
-    />
-  );
-};
-
-// ─────────────────────────────────────────────────────────
-// Floating Icon
-// ─────────────────────────────────────────────────────────
-
-const FloatIcon = ({ icon }) => {
-  const [phase, setPhase] = useState("hidden");
-
-  const [isLg, setIsLg] = useState(() => window.innerWidth >= 1024);
-
-  useEffect(() => {
-    const handleResize = () => setIsLg(window.innerWidth >= 1024);
-
-    window.addEventListener("resize", handleResize);
-
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  useEffect(() => {
-    const t1 = setTimeout(() => setPhase("sliding"), icon.delay * 1000 + 600);
-
-    const t2 = setTimeout(
-      () => setPhase("bobbing"),
-      icon.delay * 1000 + 600 + 750,
-    );
-
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [icon.delay]);
-
-  if (!isLg) return null;
-
-  const posStyle =
-    icon.side === "left"
-      ? {
-          top: icon.top,
-          left: icon.offset,
-        }
-      : {
-          top: icon.top,
-          right: icon.offset,
-        };
-
-  const slideFrom =
-    icon.side === "left"
-      ? `calc(-${icon.offset} - 56px)`
-      : `calc(${icon.offset} + 56px)`;
-
-  const getTransform = () => {
-    if (phase === "hidden") {
-      return `translateX(${slideFrom}) rotate(${icon.rotation}deg)`;
-    }
-
-    if (phase === "sliding") {
-      return `translateX(0px) rotate(${icon.rotation}deg)`;
-    }
-
-    return undefined;
-  };
-
-  return (
-    <div
-      className="
-            absolute
-            hidden lg:flex
-            items-center
-            justify-center
-            w-20
-            h-20
-            rounded-2xl
-            bg-white/75
-            border
-            border-black/[0.07]
-            backdrop-blur-lg
-            p-2
-            shadow-lg
-            "
-      style={{
-        ...posStyle,
-        transform: phase !== "bobbing" ? getTransform() : undefined,
-
-        transition:
-          phase === "sliding"
-            ? "transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1)"
-            : "none",
-
-        animation:
-          phase === "bobbing"
-            ? `floatBob ${icon.bobDuration} ease-in-out infinite`
-            : "none",
-
-        "--rot": `${icon.rotation}deg`,
-        zIndex: 4,
-      }}
-    >
-      <img
-        src={icon.svg}
-        alt={icon.id}
-        className="w-full h-full object-contain"
-      />
-    </div>
-  );
-};
-
-// ─────────────────────────────────────────────────────────
-// Infinite Marquee
-// ─────────────────────────────────────────────────────────
-
-const InfiniteMarquee = ({ items = [], speed = 20 }) => {
-  const tripled = [...items, ...items, ...items];
-
-  return (
-    <div className="relative w-full overflow-hidden py-4">
-      {/* Left Fade */}
-      <div
-        className="absolute left-0 top-0 bottom-0 w-20 sm:w-28 lg:w-36 z-10 pointer-events-none"
-        style={{
-          background: "linear-gradient(to right, #eff6ff, transparent)",
-        }}
-      />
-
-      {/* Right Fade */}
-      <div
-        className="absolute right-0 top-0 bottom-0 w-20 sm:w-28 lg:w-36 z-10 pointer-events-none"
-        style={{
-          background: "linear-gradient(to left, #eff6ff, transparent)",
-        }}
-      />
-
-      {/* Track */}
-      <div
-        className="flex w-max gap-4"
-        style={{
-          animation: `marqueeRTL ${speed}s linear infinite`,
-        }}
-      >
-        {tripled.map((item, i) => {
-          const Icon = item.icon;
-
-          return (
-            <div
-              key={i}
-              className="
-                            flex
-                            items-center
-                            gap-2
-                            px-4
-                            py-2
-                            rounded-full
-                            bg-white/5
-                            backdrop-blur-md
-                            border
-                            border-white/10
-                            text-sm
-                            text-text-muted
-                            shrink-0
-                            "
-            >
-              <Icon size={16} className="text-primary" />
-
-              <span>{item.label}</span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
-
-// ─────────────────────────────────────────────────────────
-// Hero Section
-// ─────────────────────────────────────────────────────────
-
-const HeroSection = () => {
-  const [bodyVisible, setBodyVisible] = useState(false);
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setBodyVisible(true);
-    }, 200);
-
-    return () => clearTimeout(t);
-  }, []);
-
+export default function Hero({
+  startProjectHref = "/contact",
+  expertiseHref = "/services",
+}) {
   return (
     <section
-      className="
-            relative
-            min-h-[620px]
-            lg:min-h-[680px]
-            w-full
-            flex
-            flex-col
-            overflow-hidden
-            "
+      aria-labelledby="hero-title"
+      style={{ fontFamily: FONT }}
+      className="relative flex items-center overflow-hidden bg-white px-5 pb-14 pt-24 text-[#101828] sm:px-8 sm:pb-16 sm:pt-24 lg:min-h-[94svh] lg:pb-28 lg:pt-28"
     >
-      <style>{`
-                @keyframes marqueeRTL {
-                    from {
-                        transform: translateX(-33.333%);
-                    }
+      <style dangerouslySetInnerHTML={{ __html: STYLES }} />
 
-                    to {
-                        transform: translateX(0);
-                    }
-                }
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-6 bottom-0 z-0 rounded-[24px] border border-[#DDEEFF] bg-[#F3F9FF] sm:inset-x-1.5 sm:top-8 sm:bottom-0 sm:rounded-[28px] lg:inset-x-3 lg:top-[60px] lg:bottom-0 lg:rounded-[32px] 2xl:rounded-[40px]"
+      />
 
-                @keyframes floatBob {
-                    0%, 100% {
-                        transform: translateY(0px) rotate(var(--rot, 0deg));
-                    }
-
-                    50% {
-                        transform: translateY(-10px) rotate(var(--rot, 0deg));
-                    }
-                }
-
-                @keyframes pingAnim {
-                    0% {
-                        transform: scale(1);
-                        opacity: 0.4;
-                    }
-
-                    100% {
-                        transform: scale(2.4);
-                        opacity: 0;
-                    }
-                }
-            `}</style>
-
-      <ParticleBackground />
-
-      {/* Floating Icons */}
-      <div className="absolute inset-0 z-20 pointer-events-none">
-        {FLOAT_ICONS.map((icon, idx) => (
-          <FloatIcon key={idx} icon={icon} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
+        {DOTS.map((position) => (
+          <span
+            key={position}
+            className={`absolute h-[5px] w-[5px] rounded-full bg-[#E4E7EC] ${position}`}
+          />
         ))}
       </div>
 
-      {/* Main Content */}
-      <div
-        className="
-                flex-1
-                flex
-                items-center
-                justify-center
-                w-full
-                relative
-                z-10
-                px-3
-                sm:px-4
-                lg:px-6
-                py-8
-                sm:py-10
-                lg:-mt-[9.25rem]
-                transition-all
-                duration-700
-                "
-        style={{
-          opacity: bodyVisible ? 1 : 0,
-          transform: bodyVisible ? "translateY(0)" : "translateY(24px)",
-        }}
-      >
-        <div
-          className="
-                    relative
-                    flex
-                    flex-col
-                    items-center
-                    text-center
-                    w-full
-                    max-w-7xl
-                    mx-auto
-                    "
-        >
-          {/* Decorative Background */}
+      <div className="relative z-20 mx-auto w-full max-w-[1320px]">
+        {ICONS.map(({ name, position, tilt, delay, entrance, entranceDelay, shape }) => (
           <div
-            className="
-                        absolute
-                        inset-0
-                        rounded-3xl
-                        pointer-events-none
-                        backdrop-blur-xl
-                        border
-                        border-blue-200/30
-                        "
-            style={{
-              background: "rgba(219, 234, 254, 0.35)",
-
-              maskImage:
-                "linear-gradient(to bottom, black 55%, transparent 100%)",
-
-              WebkitMaskImage:
-                "linear-gradient(to bottom, black 55%, transparent 100%)",
-
-              zIndex: 0,
-            }}
-          />
-
-          {/* Content */}
-          <div
-            className="
-                        relative
-                        z-10
-                        w-full
-                        px-4
-                        sm:px-6
-                        lg:px-10
-                        py-8
-                        sm:py-10
-                        lg:translate-y-6
-                        flex
-                        flex-col
-                        items-center
-                        "
+            key={name}
+            aria-hidden="true"
+            style={{ animationDelay: delay }}
+            className={`absolute hidden xl:block motion-safe:animate-[stc-float_6s_ease-in-out_infinite] ${position}`}
           >
-            {/* Heading */}
-            <h1
-              className="
-                            w-full
-                            max-w-[95%]
-                            sm:max-w-3xl
-                            lg:max-w-5xl
-                            font-bold
-                            leading-[1.1]
-                            tracking-tight
-                            text-gray-700
-                            mb-4
-                            "
-              style={{
-                fontSize: "clamp(2rem, 4vw, 4.5rem)",
-
-                letterSpacing: "-0.025em",
-              }}
-            >
-              <span
-                className="block"
-                style={{
-                  background:
-                    "linear-gradient(to right, #404040 25%, #0e7490 100%)",
-
-                  WebkitBackgroundClip: "text",
-
-                  WebkitTextFillColor: "transparent",
-
-                  backgroundClip: "text",
-                }}
-              >
-                From Bold Ideas to
-              </span>
-
-              <span
-                className="block"
-                style={{
-                  background:
-                    "linear-gradient(to right, #404040 25%, #0e7490 100%)",
-
-                  WebkitBackgroundClip: "text",
-
-                  WebkitTextFillColor: "transparent",
-
-                  backgroundClip: "text",
-                }}
-              >
-                Digital Experiences That Matter.
-              </span>
-            </h1>
-
-            {/* Subtitle */}
-            <p
-              className="
-                            leading-relaxed
-                            w-full
-                            max-w-[95%]
-                            sm:max-w-2xl
-                            mb-8
-                            text-[#404040]
-                            px-1
-                            "
-              style={{
-                fontSize: "clamp(0.95rem, 2vw, 1.08rem)",
-              }}
-            >
-              Syed Tech Company helps businesses turn complex challenges into
-              intuitive websites, mobile apps, and custom software—built for
-              lasting impact in <strong className="text-gray-900 font-semibold">Bannu</strong>.
-            </p>
-
-            {/* Buttons */}
             <div
-              className="
-                            flex
-                            flex-col
-                            sm:flex-row
-                            gap-3
-                            w-full
-                            sm:w-auto
-                            justify-center
-                            items-center
-                            "
+              style={{ animationDelay: entranceDelay }}
+              className={`flex h-20 w-20 items-center justify-center rounded-[20px] border border-[#E4E7EC] bg-white shadow-[0_14px_30px_-4px_rgba(16,24,40,0.13)] ${tilt} stc-icon-enter-${entrance}`}
             >
-              <Link
-                to="/contact"
-                className="
-                                bg-gray-900
-                                text-white
-                                w-full
-                                sm:w-auto
-                                px-8
-                                py-3
-                                rounded-full
-                                text-sm
-                                font-semibold
-                                cursor-pointer
-                                transition-opacity
-                                duration-200
-                                hover:opacity-85
-                                border-none
-                                "
-              >
-                Start a Project
-              </Link>
-
-              <Link to="/services" className="w-full sm:w-auto">
-                <span
-                  className="
-                                    bg-transparent
-                                    text-gray-900
-                                    w-full
-                                    sm:w-auto
-                                    px-8
-                                    py-3
-                                    rounded-full
-                                    text-sm
-                                    font-semibold
-                                    cursor-pointer
-                                    border-[1.5px]
-                                    border-gray-900
-                                    hover:bg-gray-900
-                                    hover:text-white
-                                    transition-all
-                                    duration-200
-                                    "
-                >
-                  View Our Expertise
-                </span>
-              </Link>
+              <Icon className="h-10 w-10 text-[#0062F7]">{shape}</Icon>
             </div>
+          </div>
+        ))}
+
+        <div className="flex flex-col items-center text-center motion-safe:animate-[stc-rise_0.6s_ease-out_both]">
+          <h1
+            id="hero-title"
+            className="mt-6 bg-gradient-to-r from-[#101828] to-[#0062F7] bg-clip-text pb-1 text-[clamp(2rem,4.4vw,3.75rem)] font-bold leading-[1.18] tracking-[-0.03em] text-transparent"
+          >
+            Turn Your Idea Into Real Software And <br className="hidden md:block" />
+            Grow Your Business With STC Bannu.
+          </h1>
+
+          <p className="mt-5 max-w-[680px] text-base leading-[1.55] text-[#475467] sm:text-lg sm:leading-7">
+            Syed Tec Company designs and builds websites, mobile apps and custom
+            software for businesses. Tell us what you need and we will plan it
+            with you.
+          </p>
+
+          <div className="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
+            <Link
+              to={startProjectHref}
+              className="site-cta group text-base font-semibold"
+            >
+              Start a Project
+              <AnimatedPaperPlane Icon={BsArrowUpRight} />
+            </Link>
+            <Link
+              to={expertiseHref}
+              className="site-cta group text-base font-semibold"
+            >
+              View Our Expertise
+              <AnimatedPaperPlane Icon={BsArrowUpRight} />
+            </Link>
+          </div>
+
+          <div aria-hidden="true" className="mt-8 flex justify-center gap-3 sm:gap-4 xl:hidden">
+            {ICONS.map(({ name, shape }) => (
+              <div
+                key={name}
+                className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E4E7EC] bg-white shadow-[0_8px_20px_-4px_rgba(16,24,40,0.12)]"
+              >
+                <Icon className="h-7 w-7 text-[#0062F7]">{shape}</Icon>
+              </div>
+            ))}
           </div>
         </div>
       </div>
-
-      {/* Marquee */}
-      <div className="relative z-10 pb-3 lg:pb-6">
-        <InfiniteMarquee items={MARQUEE_ITEMS} speed={20} />
-      </div>
     </section>
   );
-};
-
-export default HeroSection;
+}

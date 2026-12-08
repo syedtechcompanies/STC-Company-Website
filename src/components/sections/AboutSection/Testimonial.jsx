@@ -7,6 +7,7 @@ const Testimonial = () => {
   const sectionRef = useRef(null)
   const contentRef = useRef(null)
   const imageRef = useRef(null)
+  const isFirstRender = useRef(true)
 
   const current = testimonials[index]
 
@@ -17,33 +18,35 @@ const Testimonial = () => {
     }, 10000)
 
     return () => clearInterval(interval)
-  }, [testimonials.length])
+  }, [index])
 
-  // GSAP Animation for content
+  // Slide the new testimonial in. Skipped on first render (nothing to transition from),
+  // and any running tween is killed first so quick dot clicks never overlap.
   useEffect(() => {
-    const tl = gsap.timeline()
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      return
+    }
 
-    tl.to(contentRef.current, {
-      opacity: 0,
-      x: 80,
-      duration: 0.3,
-      ease: "power2.in"
-    })
-      .set(contentRef.current, {
-        x: -80
-      })
-      .to(contentRef.current, {
-        opacity: 1,
-        x: 0,
-        duration: 0.6,
-        ease: "power3.out"
-      })
+    const content = contentRef.current
+    const image = imageRef.current
+    if (!content || !image) return
 
-    // Image animation
-    gsap.fromTo(imageRef.current,
-      { opacity: 0, scale: 0.95 },
-      { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out", delay: 0.2 }
-    )
+    const tweens = [
+      gsap.fromTo(content,
+        { opacity: 0, x: -60 },
+        { opacity: 1, x: 0, duration: 0.6, ease: "power3.out", clearProps: "transform" }
+      ),
+      gsap.fromTo(image,
+        { opacity: 0, scale: 0.95 },
+        { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out", clearProps: "transform" }
+      ),
+    ]
+
+    return () => {
+      tweens.forEach((tween) => tween.kill())
+      gsap.set([content, image], { clearProps: "opacity,transform" })
+    }
   }, [index])
 
   return (
@@ -59,7 +62,8 @@ const Testimonial = () => {
             <img
               src={current.img}
               className="rounded-[40px] w-full sm:w-80 md:w-90 lg:w-100 h-full object-cover shadow-2xl grayscale"
-              alt="testimonial"
+              alt={current.name || "Client testimonial"}
+              decoding="async"
             />
           </div>
         </div>
@@ -72,19 +76,20 @@ const Testimonial = () => {
             <img
               src="https://cdn.prod.website-files.com/686650baf173ca1d17762a9e/687dcb419b6c1bdf7f75347f_Testimonial-quote.svg"
               className="w-10 md:w-12 lg:w-14 h-auto"
-              alt="quote"
+              alt=""
+              aria-hidden="true"
             />
           </div>
 
           {/* Text Content */}
           <div className="tracking-tighter leading-tight flex flex-col gap-3 md:gap-4 lg:gap-5">
-            <h3 className="text-[18px] sm:text-[20px] md:text-[22px] lg:text-[24px] font-medium text-gray-300">
+            <p className="text-[18px] sm:text-[20px] md:text-[22px] lg:text-[24px] font-medium text-gray-300">
               Testimonials
-            </h3>
+            </p>
 
-            <h1 className="text-[28px] sm:text-[36px] md:text-[44px] lg:text-[52px] font-medium tracking-tighter leading-[1.2] md:leading-[1.2]">
+            <h2 className="text-[28px] sm:text-[36px] md:text-[44px] lg:text-[52px] font-medium tracking-tighter leading-[1.2] md:leading-[1.2]">
               {current.h1}
-            </h1>
+            </h2>
 
             <p className="text-[16px] sm:text-[17px] md:text-[18px] lg:text-[18px] font-medium text-gray-400">
               {current.name}
@@ -97,9 +102,11 @@ const Testimonial = () => {
               <button
                 key={i}
                 onClick={() => setIndex(i)}
+                type="button"
                 className={`h-2 rounded-full transition-all duration-300 ${i === index ? "w-8 bg-white" : "w-2 bg-white/40"
                   }`}
                 aria-label={`Go to testimonial ${i + 1}`}
+                aria-current={i === index}
               />
             ))}
           </div>

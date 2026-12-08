@@ -4,12 +4,19 @@ export { TeamData } from "./HomeData.js";
 export const demoServices = [
   {
     _id: "web-development",
-    title: "Development Work",
+    title: "Web Development",
     thumbnail: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200",
     subCategories: [
       { id: "website-development", title: "Website Development", number: "01" },
       { id: "desktop-development", title: "Desktop Development", number: "02" },
-      { id: "android-development", title: "Android Development", number: "03" },
+    ],
+  },
+  {
+    _id: "mobile-app-development",
+    title: "Mobile App Development",
+    thumbnail: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9b?w=1200",
+    subCategories: [
+      { id: "android-development", title: "Android Development", number: "01" },
     ],
   },
   {
@@ -20,6 +27,14 @@ export const demoServices = [
       { id: "ui-ux", title: "UI/UX Design", number: "01" },
       { id: "brand-identity", title: "Brand Identity", number: "02" },
       { id: "graphics", title: "Graphic Design", number: "03" },
+    ],
+  },
+  {
+    _id: "ecommerce-solutions",
+    title: "E-commerce Solutions",
+    thumbnail: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200",
+    subCategories: [
+      { id: "ecommerce", title: "E-commerce Solutions", number: "01" },
     ],
   },
 ];
@@ -133,7 +148,7 @@ export const demoServiceDetails = {
     ],
     whyTake: "An Android app can make your services easier to access and help your customers stay connected wherever they are.",
     images: [
-      "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9?w=1400&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9b?w=1400&auto=format&fit=crop&q=85",
       "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1400&auto=format&fit=crop&q=85",
     ],
   },

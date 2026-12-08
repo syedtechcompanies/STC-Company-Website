@@ -7,8 +7,8 @@
 //  RichImage      → full-width image
 //  WhySection     → full-width text block
 
-import React, { useEffect, useState } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import React, { useMemo } from "react";
+import { useParams, Link } from "react-router-dom";
 import { SecHeading } from "../components/UI/Secheading.jsx";
 import { ArrowBtn } from "../components/UI/ArrowBtn.jsx";
 import CTASection from "../components/sections/Cta.jsx";
@@ -23,13 +23,13 @@ import { demoServiceDetails, demoServices } from "../constants/demoData.js";
 // header pattern used on Member/Projects/Events/Services pages.
 // Padding-top accounts for fixed navbar height.
 // ─────────────────────────────────────────────────────────────────────────────
-const DetailHero = ({ title, subtitle, onBack }) => (
-  <section className="bg-bg-dark pt-36 pb-16 lg:pt-44 lg:pb-20">
+const DetailHero = ({ title, subtitle }) => (
+  <section className="bg-white pt-36 pb-16 lg:pt-44 lg:pb-20">
     <div className="max-w-330 mx-auto px-2">
       <div className="flex flex-col items-center text-center lg:items-start lg:text-left lg:ml-10 mb-8">
         <ArrowBtn
           label="Back to Services"
-          onClick={onBack}
+          to="/services"
           iconBg="bg-black"
           iconColor="text-white"
           textColor="text-black"
@@ -58,6 +58,7 @@ const DetailHero = ({ title, subtitle, onBack }) => (
               : [title]
           }
           text="lg:text-5xl font-extrabold"
+          as="h1"
         />
 
         <p className="text-text-muted text-base md:text-lg leading-tight max-w-lg text-left">
@@ -96,7 +97,7 @@ const CarouselSection = ({ service }) => {
   if (carouselData.length === 0) return null;
 
   return (
-    <section className="bg-bg-dark py-12 lg:py-16">
+    <section className="bg-white py-12 lg:py-16">
       <div className="max-w-330 mx-auto px-6 lg:px-10">
         <HeroCarousel data={carouselData} />
       </div>
@@ -124,9 +125,9 @@ const BenefitItem = ({ benefit, animDelay }) => {
         transform: isInView ? "translateY(0)" : "translateY(20px)",
         transition: `opacity 0.5s ease ${animDelay}ms, transform 0.5s cubic-bezier(0.22,1,0.36,1) ${animDelay}ms`,
       }}
-      className="flex flex-col gap-1.5 py-5 border-b border-border-dark last:border-b-0"
+      className="flex flex-col gap-1.5 py-5 border-b border-border-light last:border-b-0"
     >
-      <p className="text-text-heading font-semibold text-lg leading-tight tracking-tight">
+      <p className="text-text-dark font-semibold text-lg leading-tight tracking-tight">
         {benefit.title}
       </p>
       <p className="text-text-muted leading-relaxed font-thin">{benefit.body}</p>
@@ -144,7 +145,7 @@ const BenefitItem = ({ benefit, animDelay }) => {
 // ─────────────────────────────────────────────────────────────────────────────
 const AboutSection = ({ content, benefits }) => {
   return (
-    <section className="bg-bg-dark py-16 lg:py-24">
+    <section className="bg-white py-16 lg:py-24">
       <div className="max-w-330 mx-auto px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-12 lg:gap-20">
           {/* ── Left: About text ── */}
@@ -162,11 +163,11 @@ const AboutSection = ({ content, benefits }) => {
 
           {/* ── Right: Benefits list ── */}
           <div>
-            <p className="text-text-heading text-lg md:text-3xl font-semibold uppercase tracking-widest mb-2">
+            <p className="text-text-dark text-lg md:text-3xl font-semibold uppercase tracking-widest mb-2">
               Benefits
             </p>
 
-            <div className="border-t border-border-dark">
+            <div className="border-t border-border-light">
               {benefits.map((benefit, idx) => (
                 <BenefitItem
                   key={benefit.title}
@@ -191,7 +192,7 @@ const TuningSection = ({ content }) => {
   const [ref, isInView] = useInView({ threshold: 0.15 });
 
   return (
-    <section className="bg-bg-dark pb-16 lg:pb-20">
+    <section className="bg-white pb-16 lg:pb-20">
       <div className="max-w-330 mx-auto px-4">
         <div
           ref={ref}
@@ -202,7 +203,7 @@ const TuningSection = ({ content }) => {
           }}
           className="max-w-3xl"
         >
-          <h3 className="text-text-heading font-bold text-2xl md:text-3xl lg:text-4xl leading-tight tracking-tight mb-7">
+          <h3 className="text-text-dark font-bold text-2xl md:text-3xl lg:text-4xl leading-tight tracking-tight mb-7">
             {content.tuningHeading}
           </h3>
 
@@ -227,7 +228,7 @@ const RichImage = ({ src }) => {
   const [ref, isInView] = useInView({ threshold: 0.1 });
 
   return (
-    <section className="bg-bg-dark pb-16 lg:pb-20">
+    <section className="bg-white pb-16 lg:pb-20">
       <div className="max-w-330 mx-auto px-6 lg:px-10">
         <div
           ref={ref}
@@ -235,9 +236,9 @@ const RichImage = ({ src }) => {
             opacity: isInView ? 1 : 0,
             transform: isInView ? "translateY(0)" : "translateY(28px)",
             transition: "opacity 0.7s ease, transform 0.7s cubic-bezier(0.22,1,0.36,1)",
+            height: "clamp(320px, 56vw, 660px)",
           }}
-          className="rounded-xl overflow-hidden w-full border border-border-dark"
-          style={{ height: "clamp(320px, 56vw, 660px)" }}
+          className="rounded-xl overflow-hidden w-full border border-border-light"
         >
           <img
             src={src}
@@ -260,7 +261,7 @@ const WhySection = ({ content }) => {
   const [ref, isInView] = useInView({ threshold: 0.15 });
 
   return (
-    <section className="bg-bg-dark pb-20 lg:pb-28">
+    <section className="bg-white pb-20 lg:pb-28">
       <div className="max-w-330 mx-auto px-6 lg:px-8">
         <div
           ref={ref}
@@ -271,7 +272,7 @@ const WhySection = ({ content }) => {
           }}
           className="max-w-full"
         >
-          <h3 className="text-text-heading font-medium text-2xl md:text-3xl lg:text-4xl leading-tight tracking-tight mb-7">
+          <h3 className="text-text-dark font-medium text-2xl md:text-3xl lg:text-4xl leading-tight tracking-tight mb-7">
             {content.whyHeading}
           </h3>
 
@@ -295,12 +296,12 @@ const WhySection = ({ content }) => {
 // Shown when slug doesn't match any service in the data.
 // ─────────────────────────────────────────────────────────────────────────────
 const NotFound = () => (
-  <section className="bg-bg-dark min-h-screen flex items-center justify-center">
+  <section className="bg-white min-h-screen flex items-center justify-center">
     <div className="text-center">
       <p className="text-text-muted text-lg mb-4">Service not found.</p>
       <Link
         to="/services"
-        className="text-text-heading font-semibold underline hover:text-text-muted transition-colors"
+        className="text-text-dark font-semibold underline hover:text-text-muted transition-colors"
       >
         Back to Services
       </Link>
@@ -310,16 +311,18 @@ const NotFound = () => (
 
 const ServiceDetails = () => {
   const { subServiceId: id, serviceId } = useParams();
-  const navigate = useNavigate();
 
   // ── Find matching subcategory + its parent category ──
-  const [service, setService] = useState();
-  const [parentCategory, setParentCategory] = useState();
-
-  useEffect(() => {
-    setService(demoServiceDetails[id] || demoServiceDetails["web-apps"]);
-    setParentCategory(demoServices.find((item) => item._id === serviceId) || demoServices[0]);
-  }, [id, serviceId]);
+  // Derived during render (not state + effect) so the first paint already has the
+  // data and the "Service not found" screen never flashes.
+  const service = useMemo(
+    () => demoServiceDetails[id] || demoServiceDetails["web-apps"],
+    [id]
+  );
+  const parentCategory = useMemo(
+    () => demoServices.find((item) => item._id === serviceId) || demoServices[0],
+    [serviceId]
+  );
 
   if (!service) return <NotFound />;
 
@@ -362,11 +365,10 @@ const ServiceDetails = () => {
   };
 
   return (
-    <main className="bg-bg-dark">
+    <div className="bg-white">
       <DetailHero
         title={service.title}
         subtitle={service.subtitle}
-        onBack={() => navigate("/services")}
       />
 
       {/* Carousel — all service.images passed to HeroCarousel */}
@@ -381,7 +383,7 @@ const ServiceDetails = () => {
       <WhySection content={whyContent} />
 
       <CTASection />
-    </main>
+    </div>
   );
 };
 

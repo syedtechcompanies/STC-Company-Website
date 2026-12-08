@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { BsArrowUpRight } from "react-icons/bs";
 import { ArrowBtn } from "../UI/ArrowBtn";
+import AnimatedPaperPlane from "../UI/AnimatedPaperPlane";
 import { SecHeading } from "../UI/Secheading";
-import ScrollReveal from "../../hooks/ScrollReveal";
 import { UseInViewWrapper } from "../UI/UseInViewWrapper";
 import Marquee from "../UI/Marquee";
 import { ProjectsFullData } from "../../constants/demoData.js";
@@ -122,19 +122,19 @@ const logos = [
   // ⚪ Light versions using Simple Icons CDN
   {
     name: "GitHub",
-    logo: "https://cdn.simpleicons.org/github/ffffff", // ✅ white
+    logo: "https://cdn.simpleicons.org/github/181717",
   },
   {
     name: "Vercel",
-    logo: "https://cdn.simpleicons.org/vercel/ffffff", // ✅ white
+    logo: "https://cdn.simpleicons.org/vercel/000000",
   },
   {
     name: "Express",
-    logo: "https://cdn.simpleicons.org/express/ffffff", // ✅ white (was also black)
+    logo: "https://cdn.simpleicons.org/express/000000",
   },
   {
     name: "Socket.io",
-    logo: "https://cdn.simpleicons.org/socketdotio/ffffff", // ✅ white
+    logo: "https://cdn.simpleicons.org/socketdotio/010101",
   },
 ];
 
@@ -168,7 +168,7 @@ function getImageUrl(img) {
 
 
 // ─── ProjectCard ──────────────────────────────────────────────────────────────
-// Single project card with hover overlay + scroll fade-in.
+// Single project card with a hover action.
 const ProjectCard = ({ project }) => {
   // Real thumbnail coming from backend (Cloudinary URL, object, or array)
   const thumbnailImage = getImageUrl(project.thumbnail) || getImageUrl(project.thumbnailImage);
@@ -180,16 +180,14 @@ const ProjectCard = ({ project }) => {
         to={`/projectDetails/${project._id || project.id}`}
         className="block relative overflow-hidden rounded-lg group aspect-4/3"
       >
-        {/* ── Project image ──
-            grayscale by default → full color on hover.
-            Also scales slightly on hover.
-        */}
+        {/* ── Project image ── */}
         <img
           src={thumbnailImage}
           alt={project.title || project.name}
+          decoding="async"
           className="
             w-full h-full object-cover
-            grayscale group-hover:grayscale-0 group-hover:rounded-3xl
+            group-hover:rounded-3xl
             transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
           "
           loading="lazy"
@@ -207,20 +205,10 @@ const ProjectCard = ({ project }) => {
             transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]
           "
         >
-          <ArrowBtn
-            label="Explore Case Studies"
-            onClick={() => { }}
-            btnBg="bg-bg-card"
-            iconBg="bg-bg-card"
-            border="border-border-light"
-            iconColor="text-text-primary"
-            padding="px-2.5 py-2.5"
-            textColor="text-text-primary"
-            hoverBtnBg="hover:bg-bg-card"
-            hoverIconBg="group-hover:bg-bg-main"
-            hoverIconColor="group-hover:text-text-dark"
-            hoverTextColor="group-hover:text-text-primary"
-          />
+          <span className="site-cta group text-sm font-semibold">
+            <span>Explore Case Studies</span>
+            <AnimatedPaperPlane Icon={BsArrowUpRight} />
+          </span>
 
         </div>
       </Link>
@@ -235,12 +223,12 @@ const ProjectsSection = () => {
 
 
   return (
-    <section className="bg-bg-card py-12 lg:py-16">
+    <section className="py-12 lg:py-16">
       <div className="max-w-[1320px] mx-auto px-6 lg:px-10">
 
 
-        <div className="mx-auto grid justify-center items-center">
-          <h3 className="text-text-primary font-semibold text-center text-2xl my-6">{ProjectsData.topHead}</h3>
+        <div className="mx-auto w-full min-w-0 grid justify-center items-center">
+          <h3 className="text-text-dark font-semibold text-center text-xl sm:text-2xl my-6">{ProjectsData.topHead}</h3>
 
           <div className="mb-10 overflow-hidden bg-blend-overlay">
             <div className="flex items-center justify-center mt-auto overflow-hidden relative">
@@ -248,7 +236,16 @@ const ProjectsSection = () => {
 
                 <Marquee
                   items={logoUrls.map((url) => ({
-                    icon: <img src={url} alt="logo" className="size-14" />,
+                    icon: (
+                      <img
+                        src={url}
+                        alt=""
+                        className="size-14 object-contain"
+                        loading="lazy"
+                        decoding="async"
+                        onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
+                      />
+                    ),
                     label: "",
                   }))}
                   speed={30}
@@ -265,33 +262,22 @@ const ProjectsSection = () => {
 
         <div className="flex flex-col items-center gap-4 text-center mb-10">
           {/* SectionBtn — light variant (light bg section) */}
-          <UseInViewWrapper delay={700}>
-            <Link to="/projects">
-              <ArrowBtn
-                label="Our Projects"
-                iconBg="bg-secondary"
-                iconColor="text-text-dark"
-                textColor="text-text-primary"
-                padding="px-2 py-2"
-                hoverTextColor="text-text-primary"
-                hoverIconColor="group-hover:text-text-dark"
-
-              />
-            </Link>
+          <UseInViewWrapper delay={100}>
+            <ArrowBtn label="Our Projects" to="/projects" />
           </UseInViewWrapper>
 
           {/* ── Section heading ── */}
-          <UseInViewWrapper delay={900}>
+          <UseInViewWrapper delay={200}>
             <div className="mb-4">
               <SecHeading
                 title={ProjectsData.heading}
-                text="text-text-primary"
+                text="text-text-dark"
               />
             </div>
 
 
             {/* Subtitle — right side on desktop */}
-            <p className="text-text-muted md:max-w-xl font-medium text-xl leading-relaxed">
+            <p className="text-text-label md:max-w-xl font-medium text-base sm:text-xl leading-relaxed">
               {ProjectsData.description}
             </p>
           </UseInViewWrapper>
@@ -304,13 +290,10 @@ const ProjectsSection = () => {
         */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {projects.slice(0, 6).map((project, idx) => (
-            <ScrollReveal key={project._id || project.id || idx}>
-              <ProjectCard
-                project={project}
-                // Stagger across all 9 cards: 80ms each
-                // Capped at 3 per row so only the visible first row staggers
-              />
-            </ScrollReveal>
+            <ProjectCard
+              key={project._id || project.id || idx}
+              project={project}
+            />
           ))}
         </div>
 

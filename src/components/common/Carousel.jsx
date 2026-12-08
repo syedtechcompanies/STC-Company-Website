@@ -24,20 +24,19 @@ import { X } from "lucide-react";
 ───────────────────────────────────────────── */
 
 export default function HeroCarousel({ data = [] }) {
-  console.log(data, "The data of caroasal")
   // Filter out slides with no image
   const slides = (data ?? []).filter(
     (item) => typeof item?.image === "string" && item.image.trim() !== ""
   );
 
-  // If nothing to show, render nothing
-  if (slides.length === 0) return null;
-
+  // Hooks must always run in the same order, so the "nothing to show"
+  // early return happens AFTER all of them (see below).
   const [active, setActive] = useState(0);
   const [viewerOpen, setViewerOpen] = useState(false);
   const timerRef = useRef(null);
   const dragStartX = useRef(null);
   const isDragging = useRef(false);
+  const didSwipe = useRef(false);
 
   const goTo = useCallback(
     (i) => setActive((i + slides.length) % slides.length),
@@ -66,34 +65,61 @@ export default function HeroCarousel({ data = [] }) {
   };
 
   // ── Drag handlers ──
+  // Pointer events cover mouse + touch + pen. (The old mouse + touch pair fired twice on
+  // phones, and the lightbox opened on touch-end was closed again by the follow-up click.)
   const onPointerDown = (e) => {
-    dragStartX.current = e.clientX ?? e.touches?.[0]?.clientX;
+    dragStartX.current = e.clientX;
     isDragging.current = true;
+    didSwipe.current = false;
   };
 
   const onPointerUp = (e) => {
     if (!isDragging.current || dragStartX.current === null) return;
-    const endX = e.clientX ?? e.changedTouches?.[0]?.clientX;
-    const delta = dragStartX.current - endX;
+    const delta = dragStartX.current - e.clientX;
 
     if (Math.abs(delta) > 40) {
       // Real swipe — change slide
+      didSwipe.current = true;
       manual(active + (delta > 0 ? 1 : -1));
-    } else if (Math.abs(delta) < 6) {
-      // Essentially no movement — treat as a tap/click, open lightbox
-      setViewerOpen(true);
     }
 
     isDragging.current = false;
     dragStartX.current = null;
   };
 
-  const onPointerLeave = () => {
+  const onPointerCancel = () => {
     isDragging.current = false;
     dragStartX.current = null;
   };
 
-  const current = slides[active];
+  // A plain click / tap (not the end of a swipe) opens the lightbox.
+  const onViewerClick = () => {
+    if (didSwipe.current) {
+      didSwipe.current = false;
+      return;
+    }
+    setViewerOpen(true);
+  };
+
+  // Escape closes the lightbox and the page does not scroll behind it
+  useEffect(() => {
+    if (!viewerOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setViewerOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [viewerOpen]);
+
+  // If nothing to show, render nothing
+  if (slides.length === 0) return null;
+
+  const current = slides[Math.min(active, slides.length - 1)];
   const hasTitle = typeof current.title === "string" && current.title.trim() !== "";
   const hasSubtitle = typeof current.subtitle === "string" && current.subtitle.trim() !== "";
   const hasHref = typeof current.href === "string" && current.href.trim() !== "";
@@ -102,7 +128,6 @@ export default function HeroCarousel({ data = [] }) {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500&display=swap');
         .hero-carousel-root { user-select: none; -webkit-user-select: none; }
         .hero-carousel-root img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
         .dot-btn { transition: width 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.3s; }
@@ -113,14 +138,15 @@ export default function HeroCarousel({ data = [] }) {
         style={{
           borderRadius: "20px",
           height: "clamp(320px, 56vw, 660px)",
-          cursor: isDragging.current ? "grabbing" : "zoom-in",
+          cursor: "zoom-in",
           background: "#000",
+          touchAction: "pan-y",
         }}
-        onMouseDown={onPointerDown}
-        onMouseUp={onPointerUp}
-        onMouseLeave={onPointerLeave}
-        onTouchStart={onPointerDown}
-        onTouchEnd={onPointerUp}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        onPointerLeave={onPointerCancel}
+        onClick={onViewerClick}
       >
         {/* ── Slides ── */}
         {slides.map((slide, i) => (
@@ -135,7 +161,10 @@ export default function HeroCarousel({ data = [] }) {
           >
             <img
               src={slide.image}
-              alt={slide.title ?? `Slide ${i + 1}`}
+              alt={slide.subtitle ?? slide.title ?? `Slide ${i + 1}`}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+              draggable={false}
               className="w-full h-full object-cover"
               style={{
                 transform: i === active ? "scale(1.03)" : "scale(1)",
@@ -170,10 +199,9 @@ export default function HeroCarousel({ data = [] }) {
                 //   background: "rgba(99,102,241,0.85)",
                 //   backdropFilter: "blur(6px)",
                 //   letterSpacing: "0.02em",
-                //   fontFamily: "'Inter', sans-serif",
                 // }}
                                 style={{
-                  fontFamily: "'Barlow Condensed', sans-serif",
+                  fontFamily: "'Bricolage Grotesque', sans-serif",
                   fontSize: "clamp(1.6rem, 4.5vw, 3.2rem)",
                   fontWeight: 800,
                   color: "#c9cfd1",
@@ -193,7 +221,7 @@ export default function HeroCarousel({ data = [] }) {
             {hasSubtitle && (
               <h2
                 style={{
-                  fontFamily: "'Barlow Condensed', sans-serif",
+                  fontFamily: "'Bricolage Grotesque', sans-serif",
                   fontSize: "clamp(1.6rem, 4.5vw, 3.2rem)",
                   fontWeight: 800,
                   color: "#fff",
@@ -256,6 +284,7 @@ export default function HeroCarousel({ data = [] }) {
             {slides.map((_, i) => (
               <button
                 key={i}
+                type="button"
                 className="dot-btn h-[7px] rounded-full focus:outline-none"
                 style={{
                   width: i === active ? "28px" : "7px",
@@ -278,10 +307,15 @@ export default function HeroCarousel({ data = [] }) {
       {/* ── Fullscreen lightbox — opens on tap/click of the image ── */}
       {viewerOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image preview"
+          className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setViewerOpen(false)}
         >
           <button
+            type="button"
+            aria-label="Close preview"
             onClick={(e) => {
               e.stopPropagation();
               setViewerOpen(false);

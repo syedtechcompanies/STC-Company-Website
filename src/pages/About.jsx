@@ -1,4 +1,3 @@
-
 // const About = () => {
 //     return (
 //         <>
@@ -43,60 +42,54 @@
 
 // export default About
 
-
-import React from 'react'
-import ValuesComponent from "../components/sections/AboutSection/ValuesComponent.jsx"
-import AboutusComponent from '../components/sections/AboutSection/AboutusComponent.jsx'
-import StoryComponent from '../components/sections/AboutSection/StoryComponent.jsx'
-import OurTeam from '../components/sections/OurTeam'
-import Testimonial from '../components/sections/AboutSection/Testimonial.jsx'
-import SEO from '../services/SEO'
+import React from "react";
+import ValuesComponent from "../components/sections/AboutSection/ValuesComponent.jsx";
+import AboutusComponent from "../components/sections/AboutSection/AboutusComponent.jsx";
+import StoryComponent from "../components/sections/AboutSection/StoryComponent.jsx";
+import OurTeam from "../components/sections/OurTeam";
+import Testimonial from "../components/sections/AboutSection/Testimonial.jsx";
+import SEO from "../services/SEO";
 
 const About = () => {
-    return (
-        <>
-            {/* ✅ SEO Component - Complete SEO for About Page */}
-            <SEO
-                // Primary Meta Tags
-                title="About Syed Tech Company (STC)"
-                description="Meet the team and learn how Syed Tech Company helps businesses build useful digital products and software."
-                keywords="about Syed Tech Company, STC, software company, digital products, web development, software solutions"
-                
-                // URL & Images
-                url="https://www.ssibannu.com/about"
-                image="https://www.ssibannu.com/stc-logo.svg"
-                imageWidth="1200"
-                imageHeight="630"
-                
-                // Site Info
-                siteName="Syed Tech Company"
-                locale="en_US"
-                author="Syed Tech Company"
-                
-                // Location - Bannu Specific
-                city="Bannu"
-                region="PK-KP"
-                
-                // Social Media
-                twitterCard="summary_large_image"
-                
-                // Schema Options
-                isLocalBusiness={true}
-                isBreadcrumb={true}
-                breadcrumbItems={[
-                    { name: "Home", url: "https://www.ssibannu.com/" },
-                    { name: "About", url: "https://www.ssibannu.com/about" }
-                ]}
-            />
+  return (
+    <>
+      {/* ✅ SEO Component - Complete SEO for About Page */}
+      <SEO
+        // Primary Meta Tags
+        title="About Syed Tech Company (STC)"
+        description="Meet the team and learn how Syed Tech Company helps businesses build useful digital products and software."
+        keywords="about Syed Tech Company, STC, software company, digital products, web development, software solutions"
+        // URL & Images
+        url="https://www.ssibannu.com/about"
+        image="https://www.ssibannu.com/stc-logo.svg"
+        imageWidth="1200"
+        imageHeight="630"
+        // Site Info
+        siteName="Syed Tech Company"
+        locale="en_US"
+        author="Syed Tech Company"
+        // Location - Bannu Specific
+        city="Bannu"
+        region="PK-KP"
+        // Social Media
+        twitterCard="summary_large_image"
+        // Schema Options
+        isLocalBusiness={true}
+        isBreadcrumb={true}
+        breadcrumbItems={[
+          { name: "Home", url: "https://www.ssibannu.com/" },
+          { name: "About", url: "https://www.ssibannu.com/about" },
+        ]}
+      />
 
-            <main className='pt-2'>
-                <AboutusComponent />
-                <StoryComponent />
-                <OurTeam />
-                <Testimonial />
-            </main>
-        </>
-    )
-}
+      <div className="pt-2">
+        <AboutusComponent />
+        <StoryComponent />
+        <OurTeam />
+        <Testimonial />
+      </div>
+    </>
+  );
+};
 
-export default About
+export default About;

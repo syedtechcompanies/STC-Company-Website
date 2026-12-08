@@ -91,6 +91,7 @@ const LayoutCarousal = () => {
             <div className="w-full flex pb-4 md:pb-5 ">
                 <ArrowBtn
                     label="Our Projects"
+                    to="/projects"
                     iconBg="bg-black"
                     iconColor="text-white"
                     textColor="text-black"

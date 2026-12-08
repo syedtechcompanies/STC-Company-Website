@@ -59,7 +59,7 @@ export default function ProjectDetails() {
     return (
       <div
         className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center"
-        style={{ fontFamily: "'Inter', sans-serif" }}
+        style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
       >
         <p className="text-[5rem] sm:text-[7rem] font-black text-gray-100 leading-none select-none">
           404
@@ -70,7 +70,7 @@ export default function ProjectDetails() {
         </p>
         <button
           onClick={() => navigate(-1)}
-          className="mt-4 text-sm font-semibold text-indigo-600 hover:text-indigo-800 active:text-indigo-900 transition-colors"
+          className="mt-4 text-sm font-semibold text-text-dark hover:text-text-label transition-colors"
         >
           Go Back
         </button>
@@ -81,13 +81,9 @@ export default function ProjectDetails() {
   return (
     <div
       className="min-h-screen bg-white pt-16 sm:pt-20"
-      style={{ fontFamily: "'Inter', sans-serif" }}
+      style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
     >
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@300;400;500;600&display=swap');
-      `}</style>
-
-      <main className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10">
         {/* Back button — returns to the projects list */}
         <div className="pt-6 sm:pt-8">
           <button
@@ -120,7 +116,7 @@ export default function ProjectDetails() {
           <h1
             className="text-gray-900 leading-[0.95] tracking-tighter mb-6 sm:mb-8 break-words"
             style={{
-              fontFamily: "'Barlow Condensed', sans-serif",
+              fontFamily: "'Bricolage Grotesque', sans-serif",
               fontWeight: 700,
               fontSize: "clamp(2.2rem, 6vw, 4.5rem)",
               textTransform: "uppercase",
@@ -185,7 +181,7 @@ export default function ProjectDetails() {
                   <div className="flex items-center gap-4 sm:gap-5">
                     <span
                       className="flex-shrink-0 flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gray-900 text-white text-xs sm:text-sm font-bold"
-                      style={{ fontFamily: "'Inter', sans-serif", letterSpacing: "0.02em" }}
+                      style={{ fontFamily: "'Bricolage Grotesque', sans-serif", letterSpacing: "0.02em" }}
                     >
                       {String(i + 1).padStart(2, "0")}
                     </span>
@@ -221,7 +217,7 @@ export default function ProjectDetails() {
             ))}
           </section>
         )}
-      </main>
+      </div>
     </div>
   );
 }
