@@ -1,91 +1,87 @@
-import { useRef, useEffect } from "react";
+import { useRef, useLayoutEffect } from "react";
+import { Link } from "react-router-dom";
 import { BsArrowUpRight } from "react-icons/bs";
+import { FaArrowLeft, FaPaperPlane } from "react-icons/fa";
+import AnimatedPaperPlane from "./AnimatedPaperPlane";
 import gsap from "gsap";
 
-export const ArrowBtn = ({
-    label,
-    onClick,
+const ICON_BY_LABEL = {
+    "Contact Us": FaPaperPlane,
+    "Back to Services": FaArrowLeft,
+};
 
-    btnBg = "bg-transparent",
-    iconBg = "bg-black",
-    border = "",
+// Only accessibility / identity props are forwarded to the DOM. Older call sites
+// still pass styling props (btnBg, iconBg, padding ...) that must NOT reach the DOM.
+const pickDomProps = (props) =>
+    Object.fromEntries(
+        Object.entries(props).filter(
+            ([key]) =>
+                key.startsWith("aria-") ||
+                key.startsWith("data-") ||
+                key === "tabIndex" ||
+                key === "id" ||
+                key === "title"
+        )
+    );
 
-    textColor = "text-white",
-    iconColor = "text-black",
-
-    hoverBtnBg = "hover:bg-black",
-    hoverIconBg = "group-hover:bg-white",
-
-    hoverTextColor = "group-hover:text-black",
-    hoverIconColor = "group-hover:text-white",
-
-    padding = "px-2 py-2",
-}) => {
+export const ArrowBtn = ({ label, onClick, disabled = false, Icon, to, ...props }) => {
     const btnRef = useRef(null);
+    const rest = pickDomProps(props);
+    const ButtonIcon = Icon || ICON_BY_LABEL[label] || BsArrowUpRight;
+    const className = `site-cta group text-sm font-semibold disabled:transform-none ${label ? "" : "site-cta-iconly"}`;
 
-    useEffect(() => {
-        if (!btnRef.current) return;
+    // Layout effect = the start state is applied before the first paint (no flicker).
+    useLayoutEffect(() => {
+        const node = btnRef.current;
+        if (!node) return undefined;
 
-        gsap.fromTo(
-            btnRef.current,
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+        const tween = gsap.fromTo(
+            node,
             { opacity: 0, y: 20 },
             {
                 opacity: 1,
                 y: 0,
                 duration: 0.6,
                 ease: "power3.out",
+                // Remove the inline transform afterwards, otherwise it overrides
+                // the CSS hover lift (.site-cta:hover) for good.
+                clearProps: "opacity,transform",
             }
         );
+
+        return () => {
+            tween.kill();
+            gsap.set(node, { clearProps: "opacity,transform" });
+        };
     }, []);
+
+    const content = (
+        <>
+            {label ? <span>{label}</span> : null}
+            <AnimatedPaperPlane Icon={ButtonIcon} />
+        </>
+    );
+
+    if (to) {
+        return (
+            <Link ref={btnRef} to={to} className={className} {...rest}>
+                {content}
+            </Link>
+        );
+    }
 
     return (
         <button
             ref={btnRef}
+            type="button"
             onClick={onClick}
-            className={`
-                ${btnBg}
-                ${hoverBtnBg}
-                ${padding}
-                ${border}
-                flex items-center gap-2
-                rounded-full group overflow-hidden
-                transition-all duration-400
-            `}
+            disabled={disabled}
+            className={className}
+            {...rest}
         >
-            {/* Icon */}
-            <span
-                className={`
-                    rounded-full h-6 w-6 flex items-center justify-center
-                    relative overflow-hidden
-                    ${iconBg}
-                    ${hoverIconBg}
-                    ${iconColor}
-                    ${hoverIconColor}
-                    transition-all duration-300
-                `}
-            >
-                <BsArrowUpRight className={`absolute transition-all duration-500 group-hover:translate-x-5 group-hover:-translate-y-5 group-hover:opacity-0`} />
-
-                <BsArrowUpRight className="absolute translate-y-4 -translate-x-4 opacity-0 transition-all duration-500 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
-            </span>
-
-            {/* Text */}
-            <span
-                className={`
-                    flex flex-col relative overflow-hidden h-6 justify-center
-                    ${textColor}
-                    ${hoverTextColor}
-                    transition-colors duration-300
-                `}
-            >
-                <p className="transition-all duration-500 group-hover:-translate-y-8 text-lg">
-                    {label}
-                </p>
-
-                <p className="absolute translate-y-8 transition-all duration-500 group-hover:translate-y-0 text-lg">
-                    {label}
-                </p>
-            </span>
+            {content}
         </button>
     );
 };

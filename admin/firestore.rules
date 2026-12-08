@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== ABHI (login ke baghair, sirf testing) =====
+    // Ye rules 5 Jan 2027 ko khud band ho jate hain.
+    // WARNING: jab tak ye rules hain, koi bhi data likh/mita sakta hai.
+    // Admin ko public internet par deploy MAT karo, sirf localhost par chalao.
+    match /{document=**} {
+      allow read, write: if request.time < timestamp.date(2027, 1, 5);
+    }
+
+    // ===== BAAD MEIN (login wapas lagane par) =====
+    // Upar wala block hata kar ye use karo, aur admin mein Firebase Auth wapas jodo:
+    //
+    // function isAdmin() {
+    //   return request.auth != null && request.auth.token.email in ['YOUR_ADMIN_EMAIL@gmail.com'];
+    // }
+    // match /messages/{id} {
+    //   allow create: if request.resource.data.keys().hasOnly(['name','email','message','createdAt'])
+    //                 && request.resource.data.message.size() < 3000;
+    //   allow read, update, delete: if isAdmin();
+    // }
+    // match /{col}/{id} {
+    //   allow read: if col != 'messages';
+    //   allow write: if isAdmin();
+    // }
+  }
+}

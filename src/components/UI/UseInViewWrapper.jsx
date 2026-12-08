@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import useInView from "../../hooks/useInView";
 
+// Fades + lifts its children in once they scroll into view.
+//
+// usage:
+// <UseInViewWrapper delay={100} duration={800} distance={50} className="my-class">
+//   <YourComponent />
+// </UseInViewWrapper>
 export const UseInViewWrapper = ({
     children,
     delay = 0,
@@ -7,74 +13,24 @@ export const UseInViewWrapper = ({
     distance = 30,
     className = "",
 }) => {
-
-
-    // hooks/useInView.js file bana kr usem yeh code daal do aur pir wahan se use krna.
-    // Detects krtha hai when element enters the viewport.   
-    const useInView = (options = {}) => {
-        const ref = useRef(null);
-        const [isInView, setIsInView] = useState(false);
-
-        useEffect(() => {
-            const observer = new IntersectionObserver(
-                ([entry]) => {
-                    // Once visible, stay visible (no re-trigger on scroll out)
-                    if (entry.isIntersecting) {
-                        setIsInView(true);
-                        observer.unobserve(entry.target);
-                    }
-                },
-                { threshold: 0.15, ...options }
-            );
-
-            const el = ref.current;
-            if (el) observer.observe(el);
-
-            return () => { if (el) observer.unobserve(el); };
-        }, []);
-
-        return [ref, isInView];
-    };
-
-    const [ref, isInView] = useInView();
-
+    // Low threshold so tall blocks (e.g. the footer on a phone) still trigger.
+    const [ref, isInView] = useInView({ threshold: 0.05, rootMargin: "0px 0px -4% 0px" });
 
     return (
         <div
             ref={ref}
-            className={className}
+            className={`${className} motion-reduce:opacity-100! motion-reduce:transform-none! motion-reduce:transition-none!`}
             style={{
                 opacity: isInView ? 1 : 0,
-                transform: isInView
-                    ? "translateY(0px)"
-                    : `translateY(${distance}px)`,
-
-                transition: `
-          opacity ${duration}ms ease,
-          transform ${duration}ms ease
-        `,
+                // `none` once visible: a leftover transform would create a stacking
+                // context and make the element's contents render on their own layer.
+                transform: isInView ? "none" : `translateY(${distance}px)`,
+                transition: `opacity ${duration}ms ease, transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`,
                 transitionDelay: `${delay}ms`,
+                willChange: isInView ? "auto" : "opacity, transform",
             }}
         >
-
             {children}
-
         </div>
     );
 };
-
-
-
-// usage for example
-// import UseInViewWrapper from './UseInViewWrapper';
-
-// <UseInViewWrapper delay={100}
-//  duration={800}
-//  distance={50}
-//  className="my-class">
-
-//     <YourComponent />
-
-// </UseInViewWrapper>
-
-

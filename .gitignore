@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+/public/images/About-image.JPEG
+/public/images/hero-about-image.JPEG
+/public/images/story-image.JPEG
+/public/images/team-hero.png

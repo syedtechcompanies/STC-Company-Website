@@ -8,6 +8,7 @@ import ProjectDetials from '../pages/ProjectDetials.jsx'
 import ContactPage from '../pages/Contact.jsx'
 import Loader from '../components/UI/Loader.jsx'
 import Member from '../pages/Member.jsx'
+import NotFound from '../pages/NotFound.jsx'
 const ServicesPage = React.lazy(() => import('../pages/ServicesPage'))
 const Projects = React.lazy(() => import('../pages/Projects'))
 const ServiceDetails = React.lazy(() => import('../pages/ServiceDetails'))
@@ -35,7 +36,7 @@ const AppRoutes = () => {
                         <Route path='/contact' element={<ContactPage />} />
                        
 
-                        <Route path="*" element={<Home />} />
+                        <Route path="*" element={<NotFound />} />
                     </Route>
                 </Routes>
             </Suspense>

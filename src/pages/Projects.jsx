@@ -25,7 +25,7 @@ function getImageUrl(img) {
 }
 
 // ─── Project Card ────────────────────────────────────────────────────────
-// Rectangle (landscape) card, 2-up grid.
+// Rectangle (landscape) card, single-column on narrow phones and two-up above.
 const ProjectCard = forwardRef(function ProjectCard(
   { project, animDelay = 0 },
   ref
@@ -122,13 +122,13 @@ const ProjectCard = forwardRef(function ProjectCard(
           aria-label="Open live project"
           className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-30 w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-white shadow-md flex items-center justify-center active:scale-90 transition-transform"
         >
-          <ExternalLink size={14} className="text-text-heading" />
+          <ExternalLink size={14} className="text-text-dark" />
         </button>
       </div>
 
       {/* Project info */}
       <div className="text-left px-0.5 sm:px-1 mt-3 sm:mt-5">
-        <h3 className="text-text-heading font-bold text-base sm:text-xl lg:text-2xl tracking-tight leading-snug line-clamp-2">
+        <h3 className="text-text-dark font-bold text-base sm:text-xl lg:text-2xl tracking-tight leading-snug line-clamp-2">
           {project.title ?? project.name}
         </h3>
 
@@ -147,7 +147,7 @@ const ProjectCard = forwardRef(function ProjectCard(
 
 function ProjectSkeleton({ count = 4 }) {
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-8 sm:gap-y-14">
+    <div className="grid grid-cols-1 gap-x-3 gap-y-8 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-14">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="w-full animate-pulse">
           <div className="w-full aspect-[16/9] rounded-xl sm:rounded-2xl bg-border-light" />
@@ -194,12 +194,13 @@ function Projects() {
         ]}
       />
 
-      <main className="w-full min-w-0 min-h-[calc(100vh-80px)] overflow-x-hidden bg-bg-dark pt-28 pb-20">
+      <div className="w-full min-w-0 min-h-[calc(100vh-80px)] overflow-x-hidden bg-white pt-28 pb-20">
         <div className="max-w-330 mx-auto px-4 sm:px-6 lg:px-4 py-4" id="projects">
           {/* HEADER */}
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <ArrowBtn
               label="Work & Outcomes"
+              to="/projects"
               iconBg="bg-black"
               iconColor="text-white"
               textColor="text-black"
@@ -213,7 +214,7 @@ function Projects() {
           {/* Heading */}
           <div className="mt-6 mb-12">
             <div className="w-full text-center lg:text-left">
-              <SecHeading title="Digital work." subtitle="Designed with intent." />
+              <SecHeading title="Digital work." subtitle="Designed with intent." as="h1" />
 
               <p className="mt-3 text-xs font-bold tracking-[0.18em] text-text-muted uppercase">
                 {projectCountLabel(loading ? null : projects.length)}
@@ -235,9 +236,9 @@ function Projects() {
             </div>
           )}
 
-          {/* PROJECT GRID — 2-up at every breakpoint, mobile-first */}
+          {/* PROJECT GRID */}
           {hasProjects && (
-            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-8 sm:gap-y-14">
+            <div className="grid grid-cols-1 gap-x-3 gap-y-8 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-14">
               {projects.map((project, idx) => (
                 <ProjectCard
                   key={project.id ?? project._id}
@@ -258,7 +259,7 @@ function Projects() {
             animation: fadeInUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
           }  
         `}</style>
-      </main>
+      </div>
     </>
   );
 }

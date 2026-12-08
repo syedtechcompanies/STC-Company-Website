@@ -3,6 +3,12 @@ export default function Marquee({ items, speed = 30 }) {
 
   return (
     <div className="relative w-full overflow-hidden py-4">
+      <style>{`
+        @keyframes marqueeRTL {
+          from { transform: translateX(0); }
+          to { transform: translateX(-33.333333%); }
+        }
+      `}</style>
       {/* <div
         className="absolute left-0 top-0 bottom-0 w-36 z-10 pointer-events-none"
         style={{ background: "linear-gradient(to right, #eff6ff, transparent)" }}

@@ -1,3 +1,5 @@
+
+
 // HERO SECTION
 export const HeroData = {
     title: "UIX, Development and branding",
@@ -5,7 +7,7 @@ export const HeroData = {
     description:
         "We blend strategy, design, and innovation to help brands stand out and grow.",
     cta: {
-        label: "Let talk",
+        label: "Let's talk",
         link: "/contact",
     },
     image: "hero-image.jpg",
@@ -27,7 +29,7 @@ export const AboutData = {
         note: "Every engagement is measured by the value it creates for the client.",
     },
     clientsMarquee: ["client1.png", "client2.png", "client3.png"],
-    image: 'https://res.cloudinary.com/dzo12ba3f/image/upload/v1778054308/ssi-frontend-media/file_l3rctm.jpg',
+    image:"/images/story-image.JPEG",
 };
 
 // PROJECTS SECTION
@@ -229,7 +231,7 @@ export const PricingData = {
 export const successStoryData = {
     heading: "Voices from our partnerships",
     description: "Useful solutions begin with honest collaboration and shared ambition.",
-    image: "https://res.cloudinary.com/dzblxtvh9/image/upload/v1776410358/image-1_ziuspi.webp",
+    image: "/images/hero-about-image.JPEG",
     list: [
         {
             name: "Syed Muneeb",
@@ -307,7 +309,7 @@ export const FAQData = {
 export const CTAData = {
     heading: "Create what comes next",
     description:
-        "Bring us a challenge, an ambition, or an early idea. We will help shape it into a focused digital solution.",
+        "Tell us what you want to build. We will reply and discuss the next steps with you.",
     button: {
         label: "Contact Us Now",
         link: "/contact",

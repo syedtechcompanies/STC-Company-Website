@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowBtn } from "../UI/ArrowBtn";
 import { SecHeading } from "../UI/Secheading";
 import { ServicesData } from "../../constants/HomeData.js";
-import { useNavigate } from "react-router-dom";
+import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 
 const VISIBLE_TAGS = 3;
 
@@ -10,15 +10,25 @@ const VISIBLE_TAGS = 3;
 const ServiceRow = ({
     service,
     isExpanded,
-    onMouseEnter,
-    onMouseLeave,
+    onPointerEnter,
+    onPointerLeave,
     onClick,
 }) => (
     <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={isExpanded}
         className="w-full relative overflow-hidden border-b border-gray-200 cursor-pointer group"
-        onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         onClick={onClick}
+        onKeyDown={(event) => {
+            if (event.target !== event.currentTarget) return;
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onClick();
+            }
+        }}
     >
         {/* Background Fill */}
         <div
@@ -57,8 +67,9 @@ const ServiceRow = ({
                         style={{ opacity: isExpanded ? 0 : 1 }}
                     >
                         <ArrowBtn
-                            iconBg="bg-gray-50"
-                            iconColor="text-text-dark"
+                            Icon={isExpanded ? FaChevronUp : FaChevronDown}
+                            tabIndex={-1}
+                            aria-hidden="true"
                         />
                     </span>
 
@@ -68,10 +79,9 @@ const ServiceRow = ({
                         style={{ opacity: isExpanded ? 1 : 0 }}
                     >
                         <ArrowBtn
-                            iconBg="bg-primary"
-                            iconColor="text-text-primary"
-                            hoverIconBg="bg-primary"
-                            hoverIconColor="text-text-primary"
+                            Icon={isExpanded ? FaChevronUp : FaChevronDown}
+                            tabIndex={-1}
+                            aria-hidden="true"
                         />
                     </span>
                 </div>
@@ -81,7 +91,7 @@ const ServiceRow = ({
             <div
                 className="overflow-hidden transition-all duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{
-                    maxHeight: isExpanded ? "320px" : "0px",
+                    maxHeight: isExpanded ? "420px" : "0px",
                     opacity: isExpanded ? 1 : 0,
                 }}
             >
@@ -135,10 +145,14 @@ const Services = () => {
     const [hoveredId, setHoveredId] = useState(null);
     const [activeId, setActiveId] = useState(null);
 
-    const handleMouseEnter = (id) => setHoveredId(id);
-    const handleMouseLeave = () => setHoveredId(null);
-
-    const navigate = useNavigate()
+    // Hover opens a row for mouse users only. On touch screens a tap fires a
+    // synthetic "enter" as well, which used to keep the row stuck open.
+    const handleMouseEnter = (event, id) => {
+        if (event.pointerType === "mouse") setHoveredId(id);
+    };
+    const handleMouseLeave = (event) => {
+        if (event.pointerType === "mouse") setHoveredId(null);
+    };
 
     const handleClick = (id) => {
         setActiveId((prev) => (prev === id ? null : id));
@@ -148,7 +162,7 @@ const Services = () => {
         hoveredId === id || activeId === id;
 
     return (
-        <section className="bg-bg-dark py-8 lg:py-10 px-4">
+        <section className="bg-white py-8 lg:py-10 px-4">
             <div className="max-w-330 mx-auto">
 
                 {/* HEADER */}
@@ -162,7 +176,7 @@ const Services = () => {
                         hoverBtnBg="hover:bg-white"
                         hoverIconBg="group-hover:bg-black"
                         hoverTextColor="group-hover:text-black"
-                        onClick={() => navigate("/services")}
+                        to="/services"
                     />
                 </div>
 
@@ -177,8 +191,8 @@ const Services = () => {
                             key={service.id}
                             service={service}
                             isExpanded={isExpanded(service.id)}
-                            onMouseEnter={() => handleMouseEnter(service.id)}
-                            onMouseLeave={handleMouseLeave}
+                            onPointerEnter={(event) => handleMouseEnter(event, service.id)}
+                            onPointerLeave={handleMouseLeave}
                             onClick={() => handleClick(service.id)}
                         />
                     ))}

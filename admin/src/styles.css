@@ -1,0 +1,180 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  :root {
+    --nav-active-bg: #eaf2f6;
+  }
+
+  [data-theme="dark"] {
+    --nav-active-bg: #1b3444;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    background-color: #eaf2f6;
+    color: #1b3440;
+  }
+
+  [data-theme="dark"] body {
+    background-color: #0f1921;
+    color: #e8f1f5;
+  }
+}
+
+/* Smooth concave corners (golai) on active sidebar link */
+.nav-item {
+  transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Unique smooth right-to-left sheen + left accent bar on hover */
+.nav-idle {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-idle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(103, 212, 247, 0.06), rgba(103, 212, 247, 0.18));
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.nav-idle::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 999px;
+  background: #67d4f7;
+  transform: translateY(-50%);
+  transition: height 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  opacity: 0;
+  z-index: 1;
+}
+
+.nav-idle:hover::before {
+  transform: scaleX(1);
+}
+
+.nav-idle:hover::after {
+  height: 54%;
+  opacity: 1;
+}
+
+.nav-idle svg,
+.nav-idle span {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease;
+}
+
+.nav-idle:hover svg {
+  transform: translateX(3px) scale(1.1);
+  color: #67d4f7;
+}
+
+.nav-idle:hover span {
+  transform: translateX(3px);
+}
+
+.nav-active {
+  position: relative;
+}
+
+@keyframes fillRTL {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.nav-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--nav-active-bg);
+  transform-origin: right center;
+  animation: fillRTL 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 0;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-in {
+  animation: pageIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes splashIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes loadSweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0%);
+  }
+}
+
+.animate-splash-in {
+  animation: splashIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-load-sweep {
+  animation: loadSweep 2350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (min-width: 768px) {
+  .nav-active::before,
+  .nav-active::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+  }
+
+  .nav-active::before {
+    top: -18px;
+    background: radial-gradient(circle at 0 0, transparent 18px, var(--nav-active-bg) 18.5px);
+  }
+
+  .nav-active::after {
+    bottom: -18px;
+    background: radial-gradient(circle at 0 100%, transparent 18px, var(--nav-active-bg) 18.5px);
+  }
+}

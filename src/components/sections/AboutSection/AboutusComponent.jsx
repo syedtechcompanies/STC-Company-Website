@@ -1,89 +1,29 @@
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import AnimatedNumber from '../../../components/UI/AnimatedNumber.jsx';
-import ScrollReveal from '../../../hooks/ScrollReveal';
+const AboutusComponent = () => (
+    <section className="w-full bg-white py-4 sm:py-6">
+        <div className="relative mx-auto min-h-[360px] w-full max-w-7xl overflow-hidden bg-primary sm:min-h-[460px] lg:min-h-[540px]">
+            <img
+                src="/images/About-image.JPEG"
+                alt="The Syed Tech Company team"
+                className="absolute inset-0 h-full w-full object-cover object-center"
+                loading="eager"
+                onError={(event) => { event.currentTarget.style.display = "none"; }}
+            />
+            {/* Neutral dark overlay keeps the text readable on any photo */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/10" />
 
-const AboutusComponent = () => {
-    const stats = [
-        { value: "85", label: "Across disciplines", name: "Projects" },
-        { value: "90", label: "Relationships nurtured", name: "Satisfaction" },
-        { value: "95", label: "From insight to execution", name: "Approach" },
-    ];
-
-    const headerRef = useRef(null);
-    const statsRef = useRef(null);
-
-    useEffect(() => {
-        const tl = gsap.timeline();
-
-        tl.fromTo(headerRef.current,
-            { y: 100, opacity: 0 },
-            { y: 0, opacity: 1, duration: 1 }
-        )
-            .fromTo(statsRef.current,
-                { y: 100, opacity: 0 },
-                { y: 0, opacity: 1, duration: 1 },
-                "-=0.3"
-            );
-    }, []);
-
-    return (
-        <div className="w-full bg-white px-2 mt-18">
-            <div className="mx-auto">
-                {/* Header */}
-                <div ref={headerRef} className="flex flex-col items-center gap-4 md:gap-6 lg:items-start lg:gap-2">
-                    <h1 className="text-5xl sm:text-6xl lg:text-[80px] font-bold text-black text-center lg:text-left">
-                        Who we are
+            <div className="relative z-10 flex min-h-[360px] items-end px-5 pb-10 pt-24 sm:min-h-[460px] sm:items-center sm:px-10 sm:pb-12 lg:min-h-[540px] lg:px-14">
+                <div className="max-w-[600px]">
+                    <h1 className="text-[44px] font-bold leading-[1] tracking-[-0.04em] text-white sm:text-[60px] lg:text-[72px]">
+                        About Us
                     </h1>
-
-                    <p className="text-md sm:text-lg text-gray-500 text-center lg:text-left max-w-xl">
-                        We combine practical engineering with thoughtful design.
-                        <br />
-                        design and useful features, project after project.
+                    <p className="mt-4 max-w-[520px] text-base font-medium leading-relaxed text-white/90 sm:mt-6 sm:text-lg">
+                        Tools that make your work easier. We focus on smart design and useful
+                        features, project after project.
                     </p>
-                </div>
-
-                {/* Image */}
-                <ScrollReveal className="mt-6 md:mt-8 lg:mt-12">
-                    <img
-                        src="https://res.cloudinary.com/dzo12ba3f/image/upload/v1778054579/file_bzdrsq.webp"
-                        alt="About us"
-                        className="w-full h-auto object-cover rounded-lg"
-                        loading='lazy'
-                    />
-                </ScrollReveal>
-
-                {/* Stats */}
-                <div ref={statsRef} className="mt-8 md:mt-10 lg:mt-16">
-                    <div className="border border-[#D1D1D1] rounded-2xl bg-white overflow-hidden">
-                        <div className="flex flex-row">
-                            {stats.map((item, index) => (
-                                <div key={index} className="min-w-0 flex-1 flex flex-col items-center justify-center text-center px-2 py-5 sm:px-3 md:py-8 relative">
-
-                                    {index !== 0 && (
-                                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-px h-12 md:h-20 bg-[#E5E5E5]" />
-                                    )}
-
-                                    <h2 className="whitespace-nowrap text-2xl sm:text-3xl md:text-5xl lg:text-[64px] font-medium text-[#1a1a1a] flex items-center">
-                                        <AnimatedNumber number={parseInt(item.value)} />
-                                        %
-                                    </h2>
-
-                                    <p className="mt-2 text-[10px] leading-tight text-gray-500 sm:text-xs md:text-sm">
-                                        {item.label}
-                                    </p>
-
-                                    <p className="mt-1 text-xs font-medium text-black sm:text-sm md:text-base">
-                                        {item.name}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
-    );
-};
+    </section>
+);
 
 export default AboutusComponent;

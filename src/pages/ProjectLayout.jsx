@@ -6,11 +6,11 @@ import LayoutCarousal from '../components/sections/ProjectLayout/LayoutCarousal'
 const ProjectLayout = () => {
   return (
 
-    <main>
+    <div>
       <LayoutStart />
       <LayoutDetails />
       <LayoutCarousal/>
-    </main>
+    </div>
 
   )
 }
