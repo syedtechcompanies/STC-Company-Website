@@ -1,10 +1,7 @@
 import { Link } from "react-router-dom";
 import { BsArrowUpRight } from "react-icons/bs";
-import { ArrowBtn } from "../UI/ArrowBtn";
-import AnimatedPaperPlane from "../UI/AnimatedPaperPlane";
 import { SecHeading } from "../UI/Secheading";
 import { UseInViewWrapper } from "../UI/UseInViewWrapper";
-import Marquee from "../UI/Marquee";
 import { ProjectsFullData } from "../../constants/demoData.js";
 
 
@@ -122,24 +119,23 @@ const logos = [
   // ⚪ Light versions using Simple Icons CDN
   {
     name: "GitHub",
-    logo: "https://cdn.simpleicons.org/github/181717",
+    logo: "https://cdn.simpleicons.org/github/ffffff",
   },
   {
     name: "Vercel",
-    logo: "https://cdn.simpleicons.org/vercel/000000",
+    logo: "https://cdn.simpleicons.org/vercel/ffffff",
   },
   {
     name: "Express",
-    logo: "https://cdn.simpleicons.org/express/000000",
+    logo: "https://cdn.simpleicons.org/express/ffffff",
   },
   {
     name: "Socket.io",
-    logo: "https://cdn.simpleicons.org/socketdotio/010101",
+    logo: "https://cdn.simpleicons.org/socketdotio/ffffff",
   },
 ];
 
-// ✅ convert to simple array (IMPORTANT)
-const logoUrls = logos.map(item => item.logo);
+const repeatedLogos = [...logos, ...logos, ...logos];
 
 
 // ─── Projects Data (heading/description text only — NOT the cards) ────────
@@ -178,7 +174,8 @@ const ProjectCard = ({ project }) => {
     <div className={`transition-transform duration-300 ${project.offset ? OFFSET_CLASS[project.offset] : ""}`}>
       <Link
         to={`/projectDetails/${project._id || project.id}`}
-        className="block relative overflow-hidden rounded-lg group aspect-4/3"
+        aria-label={`View project: ${project.title || project.name}`}
+        className="group relative block aspect-[2/1] overflow-hidden rounded-[18px] bg-[#202020] shadow-lg ring-1 ring-black/5 transition-transform duration-500 ease-out hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
       >
         {/* ── Project image ── */}
         <img
@@ -186,9 +183,7 @@ const ProjectCard = ({ project }) => {
           alt={project.title || project.name}
           decoding="async"
           className="
-            w-full h-full object-cover
-            group-hover:rounded-3xl
-            transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
+            h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none
           "
           loading="lazy"
         />
@@ -198,18 +193,17 @@ const ProjectCard = ({ project }) => {
             Slides up + fades in on hover.
         */}
         <div
-          className="
-            absolute inset-0 flex items-center justify-center
-            opacity-0 group-hover:opacity-100
-            translate-y-2 group-hover:translate-y-0
-            transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]
-          "
+          className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-75 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100"
         >
-          <span className="site-cta group text-sm font-semibold">
-            <span>Explore Case Studies</span>
-            <AnimatedPaperPlane Icon={BsArrowUpRight} />
-          </span>
-
+          <div className="absolute inset-x-5 bottom-5 flex translate-y-0 items-end justify-between gap-4 text-left opacity-100 transition-[transform,opacity] duration-500 ease-out md:translate-y-4 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-visible:translate-y-0 md:group-focus-visible:opacity-100 sm:inset-x-6 sm:bottom-6">
+            <div className="min-w-0">
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">Explore Case Studies</p>
+              <h3 className="truncate text-lg font-semibold text-white sm:text-xl">{project.title || project.name}</h3>
+            </div>
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-gray-950 transition-transform duration-300 group-hover:rotate-45 group-focus-visible:rotate-45">
+              <BsArrowUpRight size={20} aria-hidden="true" />
+            </span>
+          </div>
         </div>
       </Link>
     </div>
@@ -223,61 +217,63 @@ const ProjectsSection = () => {
 
 
   return (
-    <section className="py-12 lg:py-16">
+    <section className="-mx-2 bg-[#101010] py-16 text-white sm:-mx-3 sm:py-20 lg:-mx-4 lg:py-28">
       <div className="max-w-[1320px] mx-auto px-6 lg:px-10">
 
 
         <div className="mx-auto w-full min-w-0 grid justify-center items-center">
-          <h3 className="text-text-dark font-semibold text-center text-xl sm:text-2xl my-6">{ProjectsData.topHead}</h3>
+          <h3 className="my-6 text-center text-xl font-semibold text-white sm:text-2xl">{ProjectsData.topHead}</h3>
 
-          <div className="mb-10 overflow-hidden bg-blend-overlay">
-            <div className="flex items-center justify-center mt-auto overflow-hidden relative">
-              <div className=" overflow-x-hidden opacity-70 hover:opacity-100 transition duration-300">
-
-                <Marquee
-                  items={logoUrls.map((url) => ({
-                    icon: (
-                      <img
-                        src={url}
-                        alt=""
-                        className="size-14 object-contain"
-                        loading="lazy"
-                        decoding="async"
-                        onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
-                      />
-                    ),
-                    label: "",
-                  }))}
-                  speed={30}
-                />
-
-
-
-              </div>
+          <div className="relative mb-10 overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#101010] to-transparent sm:w-28" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#101010] to-transparent sm:w-28" />
+            <div
+              className="stc-tech-track flex w-max items-center gap-5"
+              style={{ animationPlayState: "running" }}
+            >
+              {repeatedLogos.map((item, index) => (
+                <div
+                  key={`${item.name}-${index}`}
+                  className="flex shrink-0 items-center justify-center px-2 opacity-75 transition duration-300 hover:scale-110 hover:opacity-100"
+                >
+                  <img
+                    src={item.logo}
+                    alt={`${item.name} logo`}
+                    title={item.name}
+                    className="size-11 object-contain sm:size-14"
+                    loading="lazy"
+                    decoding="async"
+                    onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
+                  />
+                  <span>{item.name}</span>
+                </div>
+              ))}
             </div>
-
           </div>
         </div>
 
 
-        <div className="flex flex-col items-center gap-4 text-center mb-10">
+        <div className="mb-10 mt-12 flex flex-col items-center gap-4 text-center sm:mt-16 lg:mt-20">
           {/* SectionBtn — light variant (light bg section) */}
           <UseInViewWrapper delay={100}>
-            <ArrowBtn label="Our Projects" to="/projects" />
+            <Link to="/projects" className="inline-flex items-center gap-2 text-sm font-medium text-white">
+              <span className="grid size-7 place-items-center rounded-full bg-white text-[#101010]"><BsArrowUpRight size={15} /></span>
+              Our Projects
+            </Link>
           </UseInViewWrapper>
 
           {/* ── Section heading ── */}
           <UseInViewWrapper delay={200}>
-            <div className="mb-4">
+            <div className="mb-4 [&_*]:!text-white">
               <SecHeading
                 title={ProjectsData.heading}
-                text="text-text-dark"
+              text="text-white"
               />
             </div>
 
 
             {/* Subtitle — right side on desktop */}
-            <p className="text-text-label md:max-w-xl font-medium text-base sm:text-xl leading-relaxed">
+            <p className="text-[#A3A3A3] md:max-w-xl font-medium text-base sm:text-xl leading-relaxed">
               {ProjectsData.description}
             </p>
           </UseInViewWrapper>
@@ -288,7 +284,7 @@ const ProjectsSection = () => {
           1 col mobile → 2 col tablet → 3 col desktop
           gap-5
         */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {projects.slice(0, 6).map((project, idx) => (
             <ProjectCard
               key={project._id || project.id || idx}
@@ -296,6 +292,7 @@ const ProjectsSection = () => {
             />
           ))}
         </div>
+
 
       </div>
     </section>

@@ -1,76 +1,130 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import HeroCarousel from "../components/common/Carousel";
+import { ArrowLeft, ArrowUpRight, X } from "lucide-react";
 import { ProjectsFullData } from "../constants/demoData.js";
+
+const imageColors = ["#e1e8ff", "#fff3c8", "#ddf9e8", "#fbe6f2"];
+
+function FeatureList({ features, startIndex }) {
+  return (
+    <div className="w-full">
+      {features.map((feature, index) => {
+        const number = startIndex + index + 1;
+        return (
+          <article
+            key={feature?._id || `${feature?.title || "feature"}-${number}`}
+            className="grid grid-cols-[26px_minmax(0,1fr)] gap-3 border-t border-slate-200 py-4 first:pt-3"
+          >
+            <span className="pt-0.5 text-xs font-bold text-black">
+              {String(number).padStart(2, "0")}
+            </span>
+            <div>
+              <h2 className="text-[15px] font-semibold leading-snug text-slate-900 sm:text-base">
+                {feature?.title || "Project feature"}
+              </h2>
+              {feature?.caption && (
+                <p className="mt-1 text-sm leading-[1.65] text-slate-600">
+                  {feature.caption}
+                </p>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+function ProjectImage({ src, name, index, onOpen }) {
+  if (src) {
+    return (
+      <button
+        type="button"
+        onClick={() => onOpen(src, `${name} project view ${index + 1}`)}
+        className="group block w-full cursor-zoom-in rounded-[20px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-4"
+        aria-label={`Enlarge ${name} project image ${index + 1}`}
+      >
+        <img
+          src={src}
+          alt={`${name} project view ${index + 1}`}
+          loading="lazy"
+          className="aspect-[4/3] w-full rounded-[20px] object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+        />
+      </button>
+    );
+  }
+
+  return (
+    <div
+      className="flex aspect-[4/3] w-full items-center justify-center rounded-[20px] px-5 text-center text-sm text-slate-600"
+      style={{ backgroundColor: imageColors[index % imageColors.length] }}
+      role="img"
+      aria-label={`${name} project image ${index + 1}`}
+    >
+      Project image {index + 1}
+    </div>
+  );
+}
 
 export default function ProjectDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const project = ProjectsFullData.find((item) =>
-      String(item.id) === id ||
-      item.href?.split("/").pop() === id ||
+  const [lightbox, setLightbox] = useState(null);
+  const project = ProjectsFullData.find(
+    (item) =>
+      String(item.id ?? item._id) === id ||
+      item.href?.split("/").filter(Boolean).pop() === id ||
       item.name?.toLowerCase().replaceAll(" ", "-") === id
   );
 
   const features = useMemo(() => {
-    if (Array.isArray(project?.Features)) return project.Features;
     if (Array.isArray(project?.features)) return project.features;
+    if (Array.isArray(project?.Features)) return project.Features;
     return [];
   }, [project]);
 
-  const carouselData = useMemo(() => {
-    if (!project) return [];
-
-    const thumbnailUrl = project?.thumbnail?.url || project?.thumbnailImage || "";
-    const screenshots = Array.isArray(project?.screenshots) ? project.screenshots : [];
-
-    const slides = screenshots
-      .map((item) => (typeof item === "string" ? item : item?.url))
-      .filter(Boolean)
-      .map((url) => ({
-        image: url,
-        title: project?.category || undefined,
-        subtitle: project?.name || undefined,
-      }));
-
-    if (thumbnailUrl) {
-      slides.unshift({
-        image: thumbnailUrl,
-        title: project?.name || undefined,
-        subtitle: project?.category || undefined,
-      });
+  const featureRows = useMemo(() => {
+    const rows = [];
+    for (let index = 0; index < features.length; index += 3) {
+      rows.push(features.slice(index, index + 3));
     }
+    return rows;
+  }, [features]);
 
-    return slides;
-  }, [project]);
+  const projectImages = useMemo(() => {
+    const screenshots = Array.isArray(project?.screenshots)
+      ? project.screenshots
+          .map((image) => (typeof image === "string" ? image : image?.url))
+          .filter(Boolean)
+      : [];
+    const featureImages = features.map((feature) => feature?.image).filter(Boolean);
+    return [...new Set([...featureImages, ...screenshots])];
+  }, [features, project]);
 
-  const meta = useMemo(
-    () => [
-      { label: "Year", value: project?.year || "2026" },
-      { label: "Category", value: project?.category || "-" },
-      { label: "Features", value: `${features.length} Modules` },
-      { label: "Status", value: project?.status || "Completed" },
-    ],
-    [features.length, project]
-  );
+  useEffect(() => {
+    if (!lightbox) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setLightbox(null);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [lightbox]);
 
   if (!project) {
     return (
-      <div
-        className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center"
-        style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
-      >
-        <p className="text-[5rem] sm:text-[7rem] font-black text-gray-100 leading-none select-none">
-          404
-        </p>
-        <p className="text-gray-500 text-base sm:text-lg font-semibold">Project not found</p>
-        <p className="text-gray-400 text-xs sm:text-sm max-w-xs sm:max-w-sm">
-          {id ? `No project with id "${id}"` : "No id in URL."}
-        </p>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
+        <p className="select-none text-7xl font-black leading-none text-gray-100">404</p>
+        <p className="text-lg font-semibold text-gray-600">Project not found</p>
         <button
           onClick={() => navigate(-1)}
-          className="mt-4 text-sm font-semibold text-text-dark hover:text-text-label transition-colors"
+          className="mt-2 text-sm font-semibold text-slate-700 hover:text-indigo-600"
         >
           Go Back
         </button>
@@ -78,146 +132,121 @@ export default function ProjectDetails() {
     );
   }
 
+  const meta = [
+    { label: "Year", value: project.year || "2026" },
+    { label: "Category", value: project.category || "-" },
+    { label: "Features", value: `${features.length} Modules` },
+    { label: "Status", value: project.status || "Completed" },
+  ];
+
   return (
-    <div
-      className="min-h-screen bg-white pt-16 sm:pt-20"
-      style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
-    >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10">
-        {/* Back button — returns to the projects list */}
-        <div className="pt-6 sm:pt-8">
-          <button
-            onClick={() => navigate("/projects")}
-            className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Projects
-          </button>
-        </div>
+    <div className="min-h-screen bg-white pt-20 sm:pt-24" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>
+      <div className="mx-auto max-w-[1100px] px-5 sm:px-8 lg:px-10">
+        <button
+          onClick={() => navigate("/projects")}
+          className="inline-flex items-center gap-1.5 text-sm text-slate-600 transition-colors hover:text-slate-950"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Projects
+        </button>
 
-        {carouselData.length > 0 && (
-          <section className="pt-6 sm:pt-10 pb-8 sm:pb-14">
-            <HeroCarousel data={carouselData} />
-          </section>
-        )}
-
-        <section className="pb-10 sm:pb-16 border-b border-gray-100">
-          {project?.category && (
-            <div className="mb-5 sm:mb-6">
-              <span
-                className="text-[11px] sm:text-xs font-medium text-gray-600 border border-gray-300 px-3.5 sm:px-4 py-1.5 rounded-full"
-                style={{ letterSpacing: "0.03em" }}
-              >
-                {project.category}
-              </span>
-            </div>
+        <header className="pt-14 sm:pt-16">
+          {project.category && (
+            <span className="inline-flex rounded-full border border-slate-300 px-3.5 py-1.5 text-xs text-slate-600">
+              {project.category}
+            </span>
           )}
 
-          <h1
-            className="text-gray-900 leading-[0.95] tracking-tighter mb-6 sm:mb-8 break-words"
-            style={{
-              fontFamily: "'Bricolage Grotesque', sans-serif",
-              fontWeight: 700,
-              fontSize: "clamp(2.2rem, 6vw, 4.5rem)",
-              textTransform: "uppercase",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            {project?.name || "Untitled Project"}
+          <h1 className="mt-8 break-words text-[clamp(2.65rem,9vw,6rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.055em] text-slate-950 sm:mt-16 sm:text-[clamp(3rem,9vw,6rem)]">
+            {project.name || "Untitled Project"}
           </h1>
 
-          {project?.description && (
-            <p
-              className="text-gray-500 mb-10 sm:mb-14 max-w-2xl"
-              style={{
-                fontSize: "14.5px",
-                lineHeight: "1.75",
-                fontWeight: 300,
-              }}
-            >
+          {project.description && (
+            <p className="mt-8 max-w-[640px] text-[15px] leading-[1.7] text-slate-600 sm:mt-14">
               {project.description}
             </p>
           )}
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-6 sm:gap-y-8 gap-x-4">
+          <dl className="mt-8 grid grid-cols-2 gap-x-5 gap-y-5 sm:mt-14 sm:grid-cols-4 sm:gap-x-8 sm:gap-y-6">
             {meta.map(({ label, value }) => (
               <div key={label} className="min-w-0">
-                <p
-                  className="text-gray-400 mb-1 sm:mb-1.5"
-                  style={{ fontSize: "12px", fontWeight: 400 }}
-                >
-                  {label} :
-                </p>
-                <p
-                  className="font-semibold truncate"
-                  style={{ fontSize: "14px", color: "#4f46e5" }}
-                >
+                <dt className="text-xs text-slate-600">{label}</dt>
+                <dd className="mt-0.5 break-words text-sm font-bold text-black sm:truncate" title={value}>
                   {value}
-                </p>
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
 
-          {project?.href && (
+          {project.href && /^https?:\/\//i.test(project.href) && (
             <a
               href={project.href}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 mt-8 sm:mt-10 rounded-full bg-gray-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 group"
+            className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-slate-800 sm:mt-16"
             >
-              Visit Website
-              <span className="transition-transform duration-200 group-hover:translate-x-0.5">
-                →
-              </span>
+              Visit Website <ArrowUpRight className="h-4 w-4" />
             </a>
           )}
-        </section>
+        </header>
 
-        {features.length > 0 && (
-          <section className="pt-2 sm:pt-4 pb-16 sm:pb-24">
-            {features.map((feat, i) => (
-              <div key={feat?._id || `${feat?.title || "feature"}-${i}`}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-12 items-start py-7 sm:py-10">
-                  <div className="flex items-center gap-4 sm:gap-5">
-                    <span
-                      className="flex-shrink-0 flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gray-900 text-white text-xs sm:text-sm font-bold"
-                      style={{ fontFamily: "'Bricolage Grotesque', sans-serif", letterSpacing: "0.02em" }}
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
+        {featureRows.length > 0 && (
+          <section className="space-y-10 py-12 sm:space-y-16 sm:py-16" aria-label="Project features">
+            {featureRows.map((row, rowIndex) => {
+              const imageFirst = rowIndex % 2 === 0;
+              const image = projectImages[rowIndex];
+              const visual = (
+                <ProjectImage
+                  src={image}
+                  name={project.name}
+                  index={rowIndex}
+                  onOpen={(src, alt) => setLightbox({ src, alt })}
+                />
+              );
+              const list = <FeatureList features={row} startIndex={rowIndex * 3} />;
 
-                    <h3
-                      className="text-gray-900"
-                      style={{
-                        fontSize: "clamp(1.05rem, 2.2vw, 1.45rem)",
-                        fontWeight: 600,
-                        letterSpacing: "-0.01em",
-                        lineHeight: 1.25,
-                      }}
-                    >
-                      {feat?.title || "Untitled Feature"}
-                    </h3>
+              return (
+                <div
+                  key={`feature-row-${rowIndex}`}
+                  className="grid grid-cols-1 items-center gap-5 sm:grid-cols-2 sm:gap-12"
+                >
+                  <div className={`order-1 ${imageFirst ? "sm:order-1" : "sm:order-2"}`}>
+                    {visual}
                   </div>
-
-                  {feat?.caption && (
-                    <p
-                      className="text-gray-500 pl-[52px] sm:pl-0"
-                      style={{
-                        fontSize: "14px",
-                        lineHeight: "1.8",
-                        fontWeight: 300,
-                      }}
-                    >
-                      {feat.caption}
-                    </p>
-                  )}
+                  <div className={`order-2 ${imageFirst ? "sm:order-2" : "sm:order-1"}`}>
+                    {list}
+                  </div>
                 </div>
-                {i < features.length - 1 && <div className="w-full h-px bg-gray-100" />}
-              </div>
-            ))}
+              );
+            })}
           </section>
         )}
       </div>
+
+      {lightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Project image preview"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md sm:p-8"
+          onClick={() => setLightbox(null)}
+        >
+          <button
+            type="button"
+            aria-label="Close image preview"
+            onClick={() => setLightbox(null)}
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-7 sm:top-7"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={lightbox.src}
+            alt={lightbox.alt}
+            className="max-h-[88vh] max-w-[94vw] rounded-xl object-contain shadow-2xl sm:max-w-[90vw]"
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      )}
     </div>
   );
 }

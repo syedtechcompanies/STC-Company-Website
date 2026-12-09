@@ -1,5 +1,3 @@
-
-
 // HERO SECTION
 export const HeroData = {
     title: "UIX, Development and branding",
@@ -231,7 +229,7 @@ export const PricingData = {
 export const successStoryData = {
     heading: "Voices from our partnerships",
     description: "Useful solutions begin with honest collaboration and shared ambition.",
-    image: "/images/hero-about-image.JPEG",
+    image: "https://res.cloudinary.com/dzblxtvh9/image/upload/v1776410357/about-hero_a6dxph.webp",
     list: [
         {
             name: "Syed Muneeb",

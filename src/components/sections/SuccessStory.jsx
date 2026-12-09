@@ -1,6 +1,4 @@
-import { ArrowBtn } from "../UI/ArrowBtn.jsx";
 import AnimatedNumber from "../UI/AnimatedNumber"; // ← your own CountUp component
-import { SecHeading } from "../UI/Secheading.jsx";
 import { UseInViewWrapper } from "../UI/UseInViewWrapper.jsx"; // ← your own useInView hook
 import { successStoryData } from "../../constants/HomeData.js";
 
@@ -29,19 +27,19 @@ const StarRating = () => (
 
 // ─── SuccessSection ───────────────────────────────────────────────────────────
 const SuccessStory = () => (
-  <section className="bg-bg-main py-8 md:py-12 lg:py-16">
-    <div className="max-w-330 mx-auto px-6 lg:px-0">
+  <section className="bg-white py-12 md:py-16 lg:py-24">
+    <div className="mx-auto w-full max-w-[1320px] px-6 lg:px-0">
       {/* GRID */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 *:text-lg gap-6">
+      <div className="grid grid-cols-1 items-stretch gap-6 *:text-lg md:grid-cols-2 lg:auto-rows-[500px] lg:grid-cols-3">
         {/* ───────── CARD 1 ───────── */}
-        <UseInViewWrapper>
+        <UseInViewWrapper className="h-full md:col-span-2 lg:col-span-1">
           <div
-            className="flex h-full flex-col justify-between rounded-2xl border border-brand/15 bg-[linear-gradient(145deg,rgba(239,248,255,.92),rgba(211,232,255,.78))] p-6 shadow-soft backdrop-blur-sm
-                        min-h-[280px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[400px] md:col-span-2 lg:col-span-1"
+            className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl bg-[#f8f8f6] p-7 shadow-soft sm:min-h-[320px] md:min-h-[360px] lg:min-h-0 sm:p-8"
           >
             {/* Top Left */}
             <div>
-              <SecHeading title="STC" subtitle={successStoryData.heading} />
+              <h2 className="text-[clamp(2.5rem,3.5vw,3.25rem)] font-normal leading-[1.08] tracking-[-0.045em] text-black">STC</h2>
+              <h3 className="text-[clamp(2rem,2.8vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.045em] text-black">{successStoryData.heading}</h3>
             </div>
 
             {/* Bottom Right */}
@@ -55,18 +53,18 @@ const SuccessStory = () => (
 
         {/* ───────── CARD 2 (MATCHED DESIGN) ───────── */}
         {/* <UseInViewWrapper delay={700}> */}
-        <article className="group relative min-h-[280px] overflow-hidden rounded-2xl border border-brand/15 bg-brand/10 shadow-soft sm:min-h-[320px] md:min-h-[360px] lg:min-h-[400px]">
+        <article className="group relative h-full min-h-[280px] overflow-hidden rounded-2xl bg-[#eee] shadow-soft sm:min-h-[320px] md:min-h-[360px] lg:min-h-0">
           {/* Background Image */}
           <img
             src={successStoryData.image}
             alt="Client testimonial"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             loading="lazy"
           />
 
-          {/* Details stay hidden until hover on desktop, visible on mobile touchscreens. */}
-          <div className="absolute inset-0 z-10 flex translate-y-8 flex-col justify-end bg-[linear-gradient(to_top,rgba(221,240,255,.96)_0%,rgba(198,224,255,.72)_45%,rgba(166,208,255,.28)_72%,rgba(166,208,255,0)_100%)] p-6 opacity-0 backdrop-blur-[14px] transition-all duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 max-md:translate-y-0 max-md:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 md:p-8 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none">
-            <div className="max-w-md translate-y-5 opacity-0 transition-all delay-100 duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 max-md:translate-y-0 max-md:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none">
+          {/* Testimonial content remains visible over the soft image fade. */}
+          <div className="absolute inset-0 z-10 flex flex-col justify-end bg-[linear-gradient(to_top,rgba(255,255,255,.98)_0%,rgba(255,255,255,.76)_42%,rgba(255,255,255,.12)_78%,transparent_100%)] p-6 opacity-100 transition-opacity duration-500 sm:p-8">
+            <div className="max-w-md">
               <p className="text-text-dark text-base leading-relaxed md:text-lg">
                 {successStoryData.list[0].feedback}
               </p>
@@ -85,16 +83,15 @@ const SuccessStory = () => (
         {/* </UseInViewWrapper> */}
 
         {/* ───────── CARD 3 ───────── */}
-        <UseInViewWrapper delay={150}>
+        <UseInViewWrapper delay={150} className="h-full">
           <div
-            className="flex h-full flex-col justify-between rounded-2xl border border-brand/15 bg-[linear-gradient(145deg,rgba(239,248,255,.92),rgba(211,232,255,.78))] p-6 shadow-soft backdrop-blur-sm
-                        min-h-[280px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[400px]"
+            className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl bg-[#f2f3f5] p-7 shadow-soft sm:min-h-[320px] md:min-h-[360px] lg:min-h-0"
           >
             {/* TOP */}
             <div className="flex flex-col gap-4">
               <StarRating />
 
-              <p className="text-text-dark text-lg font-medium">
+              <p className="text-text-dark text-lg font-normal leading-relaxed sm:text-xl">
                 {successStoryData.list[1].feedback}
               </p>
             </div>
@@ -104,7 +101,7 @@ const SuccessStory = () => (
               {/* Stats */}
               <div className="flex items-center gap-8">
                 <div>
-                  <p className="text-4xl font-medium tracking-wide flex items-end gap-0.5">
+                  <p className="flex items-end gap-0.5 text-5xl font-normal tracking-wide sm:text-6xl">
                     <AnimatedNumber steps={45} number={7} />
                     <span className="text-3xl mb-1">+</span>
                   </p>

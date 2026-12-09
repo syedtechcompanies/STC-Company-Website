@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import AnimatedPaperPlane from "../UI/AnimatedPaperPlane";
 import { FaUsers } from "react-icons/fa";
 import { TeamGlassCard as TeamCard } from "./TeamGalleryGlass.jsx";
+import { UseInViewWrapper } from "../UI/UseInViewWrapper";
 
 const GAP = 24;
 
@@ -82,18 +83,30 @@ export default function TeamSection({ members = [], isPage = false }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="mb-3 text-sm font-semibold text-text-label">Our team</p>
+            <UseInViewWrapper distance={20} duration={600} className="mb-3">
+              <div className="group inline-flex items-center gap-2 text-base font-medium text-text-dark sm:text-lg">
+                <span className="grid size-7 place-items-center overflow-hidden rounded-full bg-black text-white">
+                  <span className="relative grid size-full place-items-center">
+                    <ArrowUpRight size={17} aria-hidden="true" className="absolute transition-all duration-500 group-hover:translate-x-5 group-hover:-translate-y-5 group-hover:opacity-0" />
+                    <ArrowUpRight size={17} aria-hidden="true" className="absolute -translate-x-4 translate-y-4 opacity-0 transition-all duration-500 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
+                  </span>
+                </span>
+                <span className="relative overflow-hidden leading-tight">
+                  <span className="block transition-transform duration-300 group-hover:-translate-y-full">Our Team</span>
+                  <span aria-hidden="true" className="absolute inset-0 translate-y-full transition-transform duration-300 group-hover:translate-y-0">Our Team</span>
+                </span>
+              </div>
+            </UseInViewWrapper>
             <Heading className="text-[30px] font-semibold leading-[1.08] tracking-[-0.035em] text-text-dark sm:text-[38px] lg:text-[44px]">
               The people who plan, build and deliver your project
             </Heading>
           </div>
-          {canSlide && <div className="hidden lg:block">{Controls}</div>}
         </div>
 
         {members.length > 0 ? (
           <>
             <div
-              className="-mx-3 mt-10 overflow-hidden px-3 pb-8 pt-3"
+              className="relative -mx-3 mt-10 overflow-hidden px-3 pb-8 pt-3"
               onTouchStart={(event) => {
                 touchStartX.current = event.touches[0].clientX;
               }}
@@ -121,6 +134,11 @@ export default function TeamSection({ members = [], isPage = false }) {
                   />
                 ))}
               </div>
+              {canSlide && (
+                <div className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
+                  <ArrowControl direction="right" onClick={() => goTo(activeIndex + 1)} disabled={activeIndex >= maxIndex} />
+                </div>
+              )}
             </div>
 
             {canSlide && <div className="flex justify-center lg:hidden">{Controls}</div>}

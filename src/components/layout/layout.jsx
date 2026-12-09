@@ -17,7 +17,7 @@ const Layout = () => {
                 <Navbar2 />
             </header>
 
-            <main id="main-content" className='w-full max-w-[1600px] mx-auto px-2 sm:px-3 lg:px-4 pb-2 overflow-x-clip'>
+            <main id="main-content" className='w-full mx-auto px-2 sm:px-3 lg:px-4 pb-2 overflow-x-clip'>
                 {/* Suspense lives here so the navbar and footer never disappear while a page chunk loads */}
                 <Suspense
                     fallback={<div className="min-h-[50vh]" aria-hidden="true" />}
