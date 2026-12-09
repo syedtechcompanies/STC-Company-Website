@@ -17,6 +17,8 @@ if (!cloud || !key || !secret) {
 const base = `https://api.cloudinary.com/v1_1/${cloud}/upload_presets`;
 const body = JSON.stringify({
   name, unsigned: true, unique_filename: true, overwrite: false,
+  folder: "stc",
+  disallow_public_id: true,
   allowed_formats: "jpg,jpeg,png,webp,gif,svg,avif,mp4,webm,mov",
 });
 const call = (url, method) => fetch(url, {
@@ -28,4 +30,4 @@ let res = await call(base, "POST");
 let text = await res.text();
 if (!res.ok && /exist/i.test(text)) { res = await call(`${base}/${name}`, "PUT"); text = await res.text(); }
 if (!res.ok) { console.error("❌ Cloudinary error:", res.status, text); process.exit(1); }
-console.log(`✅ Preset "${name}" ready (unsigned, image + video). Ab .env se API KEY/SECRET wali lines mita do.`);
+console.log(`✅ Preset "${name}" ready (unsigned; stc folder; allowed formats set). File-size limits remain client-side because unsigned presets don't enforce a per-preset max. Ab .env se API KEY/SECRET wali lines mita do.`);

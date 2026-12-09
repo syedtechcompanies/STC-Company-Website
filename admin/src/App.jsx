@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import {
   AlertCircle,
-  Bell,
   Camera,
   Database,
   FolderKanban,
@@ -11,10 +10,7 @@ import {
   LayoutDashboard,
   Mail,
   Menu,
-  Moon,
-  Search,
   ShieldCheck,
-  Sun,
   Users,
   Wrench,
 } from "lucide-react";
@@ -38,9 +34,9 @@ const PAGE_NAV = [
 
 function PageSetupPlaceholder({ title }) {
   return (
-    <section className="bg-white dark:bg-[#16242f] border border-[#d9e5ec] dark:border-[#253947] rounded-2xl p-6 shadow-[0_2px_10px_rgba(24,52,66,0.05)]">
+    <section className="bg-white border border-[#d9e5ec] rounded-2xl p-6 shadow-[0_2px_10px_rgba(24,52,66,0.05)]">
       <h2 className="text-lg font-bold">{title}</h2>
-      <p className="mt-2 text-sm text-[#647d89] dark:text-[#8da6b4]">
+      <p className="mt-2 text-sm text-[#647d89]">
         Content will be added here.
       </p>
     </section>
@@ -49,10 +45,7 @@ function PageSetupPlaceholder({ title }) {
 
 export default function App() {
   const location = useLocation();
-  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(() => localStorage.getItem("stc_admin_theme") === "dark");
-  const [globalQ, setGlobalQ] = useState("");
   const [avatar, setAvatar] = useState(() => localStorage.getItem("stc_admin_avatar") || import.meta.env.VITE_ADMIN_AVATAR || "/avatar.png");
   const [avatarErr, setAvatarErr] = useState(false);
   const [splash, setSplash] = useState("show");
@@ -80,34 +73,22 @@ export default function App() {
     setOpen(false);
   }, [location.pathname]);
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-    localStorage.setItem("stc_admin_theme", dark ? "dark" : "light");
-  }, [dark]);
-
   const seg = location.pathname.split("/").filter(Boolean)[0] || "dashboard";
   const cfg = SCHEMA[seg];
   const activePage = PAGE_NAV.find((page) => page.path === location.pathname);
-
-  const onSearchSubmit = (e) => {
-    e.preventDefault();
-    if (seg === "dashboard" && globalQ.trim()) {
-      navigate(`/projects?q=${encodeURIComponent(globalQ.trim())}`);
-    }
-  };
 
   return (
     <div className="flex min-h-screen">
       {splash !== "done" && (
         <div
-          className={`fixed inset-0 z-50 grid place-items-center p-4 bg-[#eaf2f6]/75 dark:bg-[#0f1921]/80 backdrop-blur-md transition-all duration-400 ${splash === "fade" ? "opacity-0 scale-[1.02] pointer-events-none" : "opacity-100"
+          className={`fixed inset-0 z-50 grid place-items-center p-4 bg-[#eaf2f6]/75 backdrop-blur-md transition-all duration-400 ${splash === "fade" ? "opacity-0 scale-[1.02] pointer-events-none" : "opacity-100"
             }`}
         >
-          <div className="relative flex flex-col items-center text-center max-w-sm w-full px-8 py-9 rounded-3xl bg-white/55 dark:bg-[#16242f]/65 backdrop-blur-2xl border border-white/70 dark:border-white/15 shadow-[0_20px_60px_rgba(33,66,82,0.18)] animate-splash-in overflow-hidden">
+          <div className="relative flex flex-col items-center text-center max-w-sm w-full px-8 py-9 rounded-3xl bg-white/55 backdrop-blur-2xl border border-white/70 shadow-[0_20px_60px_rgba(33,66,82,0.18)] animate-splash-in overflow-hidden">
             <div className="pointer-events-none absolute -top-14 -left-14 w-36 h-36 rounded-full bg-[#4da3c4]/30 blur-2xl" />
             <div className="pointer-events-none absolute -bottom-14 -right-14 w-36 h-36 rounded-full bg-[#68a89d]/30 blur-2xl" />
 
-            <div className="relative w-20 h-20 rounded-full overflow-hidden bg-gradient-to-br from-[#4da3c4] to-[#87cde6] text-[#0e2430] font-extrabold text-xl grid place-items-center mb-4 shadow-lg ring-4 ring-white/70 dark:ring-[#4da3c4]/30">
+            <div className="relative w-20 h-20 rounded-full overflow-hidden bg-gradient-to-br from-[#4da3c4] to-[#87cde6] text-[#0e2430] font-extrabold text-xl grid place-items-center mb-4 shadow-lg ring-4 ring-white/70">
               {!avatarErr && avatar ? (
                 <img
                   src={avatar}
@@ -120,14 +101,14 @@ export default function App() {
               )}
             </div>
 
-            <h2 className="relative text-xl font-extrabold tracking-tight text-[#1b3440] dark:text-white">
+            <h2 className="relative text-xl font-extrabold tracking-tight text-[#1b3440]">
               Welcome to STC Admin
             </h2>
-            <p className="relative text-xs font-medium text-[#647d89] dark:text-[#9ab7c5] mt-1 mb-5">
+            <p className="relative text-xs font-medium text-[#647d89] mt-1 mb-5">
               Managment System
             </p>
 
-            <div className="relative w-44 h-1.5 rounded-full bg-[#214252]/12 dark:bg-white/12 overflow-hidden">
+            <div className="relative w-44 h-1.5 rounded-full bg-[#214252]/12 overflow-hidden">
               <div className="h-full w-full rounded-full bg-gradient-to-r from-[#2d5a6f] via-[#4da3c4] to-[#68a89d] animate-load-sweep" />
             </div>
           </div>
@@ -142,7 +123,7 @@ export default function App() {
       )}
 
       <aside
-        className={`fixed md:sticky top-0 z-30 h-screen w-60 flex-none flex flex-col bg-[#214252] dark:bg-[#0d171f] text-[#cde0e9] pt-6 pb-4 pl-4 md:rounded-r-3xl overflow-y-auto overflow-x-hidden transition-transform duration-200 ${open ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        className={`fixed md:sticky top-0 z-30 h-screen w-60 flex-none flex flex-col bg-[#214252] text-[#cde0e9] pt-6 pb-4 pl-4 md:rounded-r-3xl overflow-y-auto overflow-x-hidden transition-transform duration-200 ${open ? "translate-x-0" : "-translate-x-full md:translate-x-0"
           }`}
       >
         <div className="flex flex-col items-center text-center pr-4 pb-5 mb-5 border-b border-white/10">
@@ -174,7 +155,7 @@ export default function App() {
             to="/dashboard"
             className={({ isActive }) =>
               `nav-item flex items-center gap-3 px-4 py-3 rounded-l-2xl font-medium ${isActive
-                ? "nav-active text-[#1b3440] dark:text-[#67d4f7] font-bold"
+                ? "nav-active text-[#1b3440] font-bold"
                 : "nav-idle text-[#cfe1ea] hover:text-white rounded-xl mr-3"
               }`
             }
@@ -195,7 +176,7 @@ export default function App() {
                 to={path}
                 className={({ isActive }) =>
                   `nav-item flex items-center gap-3 px-4 py-3 rounded-l-2xl font-medium ${isActive
-                    ? "nav-active text-[#1b3440] dark:text-[#67d4f7] font-bold"
+                    ? "nav-active text-[#1b3440] font-bold"
                     : "nav-idle text-[#cfe1ea] hover:text-white rounded-xl mr-3"
                   }`
                 }
@@ -224,10 +205,10 @@ export default function App() {
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-3 z-10 mx-4 md:mx-7 mt-3 md:mt-4 rounded-2xl flex items-center justify-between gap-4 px-4 md:px-6 py-3.5 bg-white dark:bg-[#16242f] border border-[#d9e5ec] dark:border-[#253947] shadow-[0_2px_10px_rgba(24,52,66,0.05)]">
+        <header className="sticky top-3 z-10 mx-4 md:mx-7 mt-3 md:mt-4 rounded-2xl flex items-center justify-between gap-4 px-4 md:px-6 py-3.5 bg-white border border-[#d9e5ec] shadow-[0_2px_10px_rgba(24,52,66,0.05)]">
           <div className="flex items-center gap-3">
             <button
-              className="md:hidden inline-flex items-center justify-center p-2 rounded-lg bg-[#f4f8fa] dark:bg-[#1c2d3a] border border-[#d9e5ec] dark:border-[#253947] cursor-pointer"
+              className="md:hidden inline-flex items-center justify-center p-2 rounded-lg bg-[#f4f8fa] border border-[#d9e5ec] cursor-pointer"
               onClick={() => setOpen(!open)}
               aria-label="Menu"
             >
@@ -237,69 +218,27 @@ export default function App() {
               <h1 className="text-lg md:text-xl font-bold tracking-tight">
                 {cfg ? cfg.label : activePage?.label || "Welcome Admin!"}
               </h1>
-              <p className="text-xs text-[#647d89] dark:text-[#8da6b4]">
+              <p className="text-xs text-[#647d89]">
                 {cfg
                   ? `Manage your ${cfg.label.toLowerCase()} data`
                   : activePage
                     ? `Manage your ${activePage.label.toLowerCase()} page content`
-                    : "Team & Projects management overview"}
+                    : "Manage your website pages and today's updates"}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <form
-              onSubmit={onSearchSubmit}
-              className="hidden sm:flex items-center gap-2 bg-[#f4f8fa] dark:bg-[#1c2d3a] border border-[#d9e5ec] dark:border-[#253947] rounded-full px-3.5 py-1.5 text-[#647d89]"
-            >
-              <input
-                className="bg-transparent border-0 outline-none w-44 text-sm text-[#1b3440] dark:text-[#e8f1f5] placeholder:text-[#647d89]"
-                placeholder={cfg ? `Search ${cfg.label.toLowerCase()}…` : "Search projects…"}
-                value={globalQ}
-                onChange={(e) => setGlobalQ(e.target.value)}
-              />
-              <Search size={16} />
-            </form>
-
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 bg-[#f4f8fa] dark:bg-[#1c2d3a] border border-[#d9e5ec] dark:border-[#253947] rounded-full p-1 cursor-pointer"
-              onClick={() => setDark(!dark)}
-              title={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            >
-              <span
-                className={`w-6.5 h-6 rounded-full grid place-items-center transition-colors ${!dark ? "bg-[#2d5a6f] text-white" : "text-[#8da6b4]"
-                  }`}
-              >
-                <Sun size={14} />
-              </span>
-              <span
-                className={`w-6.5 h-6 rounded-full grid place-items-center transition-colors ${dark ? "bg-[#4da3c4] text-white" : "text-[#647d89]"
-                  }`}
-              >
-                <Moon size={14} />
-              </span>
-            </button>
-
-            <NavLink
-              to="/dashboard"
-              className="w-9 h-9 rounded-full bg-[#f4f8fa] dark:bg-[#1c2d3a] border border-[#d9e5ec] dark:border-[#253947] grid place-items-center hover:bg-[#e3eff5] dark:hover:bg-[#253947] transition-colors"
-              title="Overview"
-            >
-              <Bell size={18} />
-            </NavLink>
-          </div>
         </header>
 
         <main className="p-4 md:p-7 max-w-[1240px] w-full">
           {!firebaseReady && (
-            <div className="flex items-start gap-2.5 bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700/60 px-4 py-3 rounded-xl mb-5 text-sm">
+            <div className="flex items-start gap-2.5 bg-amber-100 text-amber-900 border border-amber-300 px-4 py-3 rounded-xl mb-5 text-sm">
               <AlertCircle size={18} className="shrink-0 mt-0.5" />
               <div>
                 <b>Preview Mode:</b> Firebase abhi connected nahi hai (missing:{" "}
                 {missing.filter((k) => k.startsWith("VITE_FB_")).join(", ")}). UI dekh sakte hain; real data save karne ke liye{" "}
-                <code className="bg-amber-200/70 dark:bg-amber-900 px-1.5 py-0.5 rounded text-xs">admin/.env</code> mein keys daal kar{" "}
-                <code className="bg-amber-200/70 dark:bg-amber-900 px-1.5 py-0.5 rounded text-xs">npm run dev</code> restart karein.
+                <code className="bg-amber-200/70 px-1.5 py-0.5 rounded text-xs">admin/.env</code> mein keys daal kar{" "}
+                <code className="bg-amber-200/70 px-1.5 py-0.5 rounded text-xs">npm run dev</code> restart karein.
               </div>
             </div>
           )}
@@ -310,12 +249,12 @@ export default function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/home" element={<HomeAdmin />} />
               <Route path="/about" element={<AboutAdmin />} />
-              <Route path="/team" element={<Manager key="team" name="team" cfg={SCHEMA.team} globalQuery={globalQ} />} />
-              <Route path="/team/new" element={<Manager key="team-new" name="team" cfg={SCHEMA.team} mode="new" globalQuery={globalQ} />} />
-              <Route path="/team/edit/:id" element={<Manager key="team-edit" name="team" cfg={SCHEMA.team} mode="edit" globalQuery={globalQ} />} />
-              <Route path="/projects" element={<Manager key="projects" name="projects" cfg={SCHEMA.projects} globalQuery={globalQ} />} />
-              <Route path="/projects/new" element={<Manager key="projects-new" name="projects" cfg={SCHEMA.projects} mode="new" globalQuery={globalQ} />} />
-              <Route path="/projects/edit/:id" element={<Manager key="projects-edit" name="projects" cfg={SCHEMA.projects} mode="edit" globalQuery={globalQ} />} />
+              <Route path="/team" element={<Manager key="team" name="team" cfg={SCHEMA.team} />} />
+              <Route path="/team/new" element={<Manager key="team-new" name="team" cfg={SCHEMA.team} mode="new" />} />
+              <Route path="/team/edit/:id" element={<Manager key="team-edit" name="team" cfg={SCHEMA.team} mode="edit" />} />
+              <Route path="/projects" element={<Manager key="projects" name="projects" cfg={SCHEMA.projects} />} />
+              <Route path="/projects/new" element={<Manager key="projects-new" name="projects" cfg={SCHEMA.projects} mode="new" />} />
+              <Route path="/projects/edit/:id" element={<Manager key="projects-edit" name="projects" cfg={SCHEMA.projects} mode="edit" />} />
               <Route path="/services" element={<ServicesAdmin />} />
               <Route path="/contact" element={<ContactAdmin />} />
               <Route path="*" element={<Navigate to="/dashboard" replace />} />

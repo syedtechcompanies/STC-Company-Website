@@ -10,7 +10,7 @@ import {
 import { uploadFile } from "./cloudinary";
 
 const inputCls =
-  "w-full px-3 py-2.5 border border-[#d9e5ec] dark:border-[#253947] rounded-xl text-sm bg-[#f4f8fa] dark:bg-[#1c2d3a] text-[#1b3440] dark:text-[#e8f1f5] focus:outline-none focus:ring-2 focus:ring-[#2d5a6f]/30 focus:border-[#2d5a6f] focus:bg-white dark:focus:bg-[#16242f]";
+  "w-full px-3 py-2.5 border border-[#d9e5ec] rounded-xl text-sm bg-[#f4f8fa] text-[#1b3440] focus:outline-none focus:ring-2 focus:ring-[#2d5a6f]/30 focus:border-[#2d5a6f] focus:bg-white";
 
 function Tags({ value, onChange }) {
   const [s, setS] = useState((value || []).join(", "));
@@ -110,8 +110,8 @@ function Media({ f, value, onChange }) {
       <label
         className={`block border-2 border-dashed rounded-xl p-4 text-center cursor-pointer mb-2 transition-colors ${
           over
-            ? "border-[#2d5a6f] bg-[#e3eff5] dark:bg-[#1d3545] text-[#2d5a6f] dark:text-[#4da3c4]"
-            : "border-[#d9e5ec] dark:border-[#253947] bg-[#f4f8fa] dark:bg-[#1c2d3a] text-[#647d89] dark:text-[#8da6b4] hover:border-[#2d5a6f]"
+            ? "border-[#2d5a6f] bg-[#e3eff5] text-[#2d5a6f]"
+            : "border-[#d9e5ec] bg-[#f4f8fa] text-[#647d89] hover:border-[#2d5a6f]"
         }`}
         onDragOver={(e) => {
           e.preventDefault();
@@ -134,7 +134,7 @@ function Media({ f, value, onChange }) {
         />
         {pct !== null ? (
           <>
-            <div className="h-2 bg-[#d9e5ec] dark:bg-[#253947] rounded-full overflow-hidden mb-1.5">
+            <div className="h-2 bg-[#d9e5ec] rounded-full overflow-hidden mb-1.5">
               <i
                 className="block h-full bg-[#2d5a6f] transition-all"
                 style={{ width: pct + "%" }}
@@ -165,7 +165,7 @@ function Media({ f, value, onChange }) {
         </div>
       )}
       {err && (
-        <small className="text-red-600 dark:text-red-400 block mt-1">
+        <small className="text-red-600 block mt-1">
           {err}
         </small>
       )}
@@ -228,7 +228,7 @@ export default function Field({ f, value, onChange }) {
           {rows.map((r, i) => (
             <div
               key={i}
-              className="border border-dashed border-[#d9e5ec] dark:border-[#253947] bg-[#f4f8fa] dark:bg-[#1c2d3a] rounded-xl p-3.5 mb-2.5"
+              className="border border-dashed border-[#d9e5ec] bg-[#f4f8fa] rounded-xl p-3.5 mb-2.5"
             >
               <div className="flex items-center justify-between mb-2.5 text-xs">
                 <strong>
@@ -236,7 +236,7 @@ export default function Field({ f, value, onChange }) {
                 </strong>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 hover:bg-red-50 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
                   onClick={() => onChange(rows.filter((_, j) => j !== i))}
                 >
                   <Trash2 size={13} /> Remove
@@ -260,7 +260,7 @@ export default function Field({ f, value, onChange }) {
           ))}
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d9e5ec] dark:border-[#253947] bg-white dark:bg-[#1c2d3a] text-xs font-semibold hover:bg-[#f4f8fa] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d9e5ec] bg-white text-xs font-semibold hover:bg-[#f4f8fa] cursor-pointer"
             onClick={() => onChange([...rows, {}])}
           >
             <Plus size={14} /> Add {f.label}

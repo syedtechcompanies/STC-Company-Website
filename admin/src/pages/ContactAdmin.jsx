@@ -79,7 +79,7 @@ const fieldMap = Object.fromEntries(CONTACT_FIELDS.map((f) => [f.key, f]));
 
 // ─── Shared styles ────────────────────────────────────────────────────────────
 const cardCls =
-  "bg-white dark:bg-[#16242f] border border-[#d9e5ec] dark:border-[#253947] rounded-2xl shadow-[0_2px_10px_rgba(24,52,66,0.05)]";
+  "bg-white border border-[#d9e5ec] rounded-2xl shadow-[0_2px_10px_rgba(24,52,66,0.05)]";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function ContactAdmin() {
@@ -116,7 +116,7 @@ export default function ContactAdmin() {
     return (
       <div className={`${cardCls} p-5 flex flex-col gap-3`}>
         {[1, 2, 3].map((n) => (
-          <div key={n} className="h-16 rounded-xl bg-[#f4f8fa] dark:bg-[#1c2d3a] animate-pulse" />
+          <div key={n} className="h-16 rounded-xl bg-[#f4f8fa] animate-pulse" />
         ))}
       </div>
     );
@@ -128,8 +128,8 @@ export default function ContactAdmin() {
       <div className={`${cardCls} flex items-center justify-between gap-4 px-5 py-3.5 flex-wrap`}>
         <div>
           <h2 className="text-base font-bold">Contact Page Content</h2>
-          <p className="text-xs text-[#647d89] dark:text-[#8da6b4]">
-            Stored in <code className="bg-[#f4f8fa] dark:bg-[#1c2d3a] px-1.5 py-0.5 rounded text-[11px]">contact/main</code>
+          <p className="text-xs text-[#647d89]">
+            Stored in <code className="bg-[#f4f8fa] px-1.5 py-0.5 rounded text-[11px]">contact/main</code>
           </p>
         </div>
         <button
@@ -145,7 +145,7 @@ export default function ContactAdmin() {
       {/* Grouped field sections */}
       {FIELD_GROUPS.map((group) => (
         <div key={group.id} className={`${cardCls} p-5`}>
-          <h3 className="text-sm font-bold pb-4 mb-5 border-b border-[#d9e5ec] dark:border-[#253947]">
+          <h3 className="text-sm font-bold pb-4 mb-5 border-b border-[#d9e5ec]">
             {group.title}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

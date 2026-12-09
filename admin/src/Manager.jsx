@@ -9,9 +9,9 @@ const sortRows = (a, b) =>
   (a.order ?? 999) - (b.order ?? 999) || (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0);
 
 const cardCls =
-  "bg-white dark:bg-[#16242f] border border-[#d9e5ec] dark:border-[#253947] rounded-2xl shadow-[0_2px_10px_rgba(24,52,66,0.05)]";
+  "bg-white border border-[#d9e5ec] rounded-2xl shadow-[0_2px_10px_rgba(24,52,66,0.05)]";
 
-export default function Manager({ name, cfg, mode, globalQuery = "" }) {
+export default function Manager({ name, cfg, mode }) {
   const navigate = useNavigate();
   const { id: routeId } = useParams();
   const [searchParams] = useSearchParams();
@@ -19,58 +19,75 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
   const [items, setItems] = useState([]);
   const [edit, setEdit] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [q, setQ] = useState(() => searchParams.get("q") || "");
   const [filterVal, setFilterVal] = useState("All");
   const [confirmItem, setConfirmItem] = useState(null);
 
-  const flash = (m) => { setMsg(m); setTimeout(() => setMsg(""), 3500); };
+  const flash = useCallback((m) => {
+    setMsg(m);
+    setTimeout(() => setMsg(""), 3500);
+  }, []);
 
   const loadList = useCallback(async () => {
     if (!db) {
-      setItems([]);
+      setLoadError("Firebase connect nahi hai; data load nahi ho sakta.");
       setLoading(false);
       return;
     }
     setLoading(true);
+    setLoadError("");
     try {
       const snap = await getDocs(collection(db, name));
       setItems(snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(sortRows));
     } catch (e) {
-      flash("Error: " + e.message);
+      setLoadError(e.message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, [name]);
+
+  const loadRecord = useCallback(async () => {
+    if (!db) {
+      setLoadError("Firebase connect nahi hai; data load nahi ho sakta.");
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setLoadError("");
+    try {
+      const snap = await getDoc(doc(db, name, routeId));
+      if (snap.exists()) setEdit({ id: snap.id, ...snap.data() });
+      else {
+        flash("Item nahi mila");
+        navigate(`/${name}`, { replace: true });
+      }
+    } catch (e) {
+      setEdit(null);
+      setLoadError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [name, routeId, navigate, flash]);
 
   useEffect(() => {
     if (mode === "new") {
+      setLoadError("");
       setEdit({});
       setLoading(false);
       return;
     }
     if (mode === "edit" && routeId) {
-      if (!db) {
-        setEdit({ id: routeId });
-        setLoading(false);
-        return;
-      }
-      setLoading(true);
-      getDoc(doc(db, name, routeId))
-        .then((snap) => {
-          if (snap.exists()) setEdit({ id: snap.id, ...snap.data() });
-          else {
-            flash("Item nahi mila");
-            navigate(`/${name}`, { replace: true });
-          }
-        })
-        .catch((e) => flash("Error: " + e.message))
-        .finally(() => setLoading(false));
+      setEdit(null);
+      loadRecord();
       return;
     }
     setEdit(null);
     loadList();
-  }, [mode, routeId, name, loadList, navigate]);
+  }, [mode, routeId, loadList, loadRecord]);
 
   const save = async (e) => {
     e.preventDefault();
@@ -117,14 +134,32 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
       {msg}
     </div>
   );
+  const retryLoad = () =>
+    mode === "edit" && routeId ? loadRecord() : loadList();
 
   if (loading) {
     return (
       <div className={`${cardCls} p-5 flex flex-col gap-3`}>
         {[1, 2, 3].map((n) => (
-          <div key={n} className="h-16 rounded-xl bg-[#f4f8fa] dark:bg-[#1c2d3a] animate-pulse" />
+          <div key={n} className="h-16 rounded-xl bg-[#f4f8fa] animate-pulse" />
         ))}
       </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <section className={`${cardCls} p-5`} role="alert">
+        <h3 className="text-base font-bold">Data load nahi hua</h3>
+        <p className="text-sm text-[#647d89] mt-1 mb-4">{loadError}</p>
+        <button
+          type="button"
+          onClick={retryLoad}
+          className="px-4 py-2 rounded-xl bg-[#2d5a6f] hover:bg-[#1f4354] text-white text-sm font-semibold cursor-pointer"
+        >
+          Dobara koshish karein
+        </button>
+      </section>
     );
   }
 
@@ -132,11 +167,11 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
     return (
       <>
         <form onSubmit={save} className={`${cardCls} p-5 md:p-6`}>
-          <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-[#d9e5ec] dark:border-[#253947] flex-wrap">
+          <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-[#d9e5ec] flex-wrap">
             <div className="flex items-center gap-3">
               <Link
                 to={`/${name}`}
-                className="p-2 rounded-xl border border-[#d9e5ec] dark:border-[#253947] bg-white dark:bg-[#1c2d3a] hover:bg-[#f4f8fa] dark:hover:bg-[#253947]"
+                className="p-2 rounded-xl border border-[#d9e5ec] bg-white hover:bg-[#f4f8fa]"
                 title="Back"
               >
                 <ArrowLeft size={16} />
@@ -145,14 +180,14 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
                 <h3 className="text-base font-bold">
                   {edit.id ? `Edit ${cfg.singular || cfg.label}` : `New ${cfg.singular || cfg.label}`}
                 </h3>
-                <span className="text-xs text-[#647d89] dark:text-[#8da6b4]">{cfg.label} details neeche fill karein</span>
+                <span className="text-xs text-[#647d89]">{cfg.label} details neeche fill karein</span>
               </div>
             </div>
 
             <div className="flex gap-2">
               <Link
                 to={`/${name}`}
-                className="px-4 py-2 rounded-xl border border-[#d9e5ec] dark:border-[#253947] bg-white dark:bg-[#1c2d3a] text-sm font-semibold hover:bg-[#f4f8fa] dark:hover:bg-[#253947]"
+                className="px-4 py-2 rounded-xl border border-[#d9e5ec] bg-white text-sm font-semibold hover:bg-[#f4f8fa]"
               >
                 Cancel
               </Link>
@@ -189,7 +224,7 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
     ? ["All", ...new Set(items.map((it) => it[cfg.badge]).filter(Boolean))]
     : [];
 
-  const term = (q || globalQuery).trim().toLowerCase();
+  const term = q.trim().toLowerCase();
   const shown = items.filter((it) => {
     const matchText = `${it[cfg.title] ?? ""} ${it[cfg.sub] ?? ""} ${it[cfg.badge] ?? ""}`.toLowerCase().includes(term);
     const matchBadge = filterVal === "All" || it[cfg.badge] === filterVal;
@@ -207,15 +242,15 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
             >
               <Plus size={16} /> Add {cfg.singular || cfg.label}
             </Link>
-            <span className="text-xs font-semibold text-[#647d89] dark:text-[#8da6b4] bg-[#f4f8fa] dark:bg-[#1c2d3a] px-2.5 py-1 rounded-full">
+            <span className="text-xs font-semibold text-[#647d89] bg-[#f4f8fa] px-2.5 py-1 rounded-full">
               {shown.length} of {items.length}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 bg-[#f4f8fa] dark:bg-[#1c2d3a] border border-[#d9e5ec] dark:border-[#253947] rounded-xl px-3 py-1.5 text-[#647d89]">
+          <div className="flex items-center gap-2 bg-[#f4f8fa] border border-[#d9e5ec] rounded-xl px-3 py-1.5 text-[#647d89]">
             <Search size={15} />
             <input
-              className="bg-transparent border-0 outline-none w-52 text-sm text-[#1b3440] dark:text-[#e8f1f5]"
+              className="bg-transparent border-0 outline-none w-52 text-sm text-[#1b3440]"
               placeholder={`Search ${cfg.label.toLowerCase()}…`}
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -224,7 +259,7 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
         </div>
 
         {filterOptions.length > 1 && (
-          <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-[#d9e5ec] dark:border-[#253947]">
+          <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-[#d9e5ec]">
             {filterOptions.map((opt) => (
               <button
                 key={opt}
@@ -233,7 +268,7 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
                 className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   filterVal === opt
                     ? "bg-[#2d5a6f] text-white"
-                    : "bg-[#f4f8fa] dark:bg-[#1c2d3a] text-[#647d89] dark:text-[#8da6b4] hover:bg-[#e3eff5]"
+                    : "bg-[#f4f8fa] text-[#647d89] hover:bg-[#e3eff5]"
                 }`}
               >
                 {opt}
@@ -245,11 +280,11 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
 
       {shown.length === 0 ? (
         <div className={`${cardCls} text-center py-14 px-5`}>
-          <div className="w-14 h-14 rounded-2xl bg-[#e3eff5] dark:bg-[#1d3545] text-[#2d5a6f] dark:text-[#4da3c4] grid place-items-center mx-auto mb-3">
+          <div className="w-14 h-14 rounded-2xl bg-[#e3eff5] text-[#2d5a6f] grid place-items-center mx-auto mb-3">
             <SectionIcon size={28} />
           </div>
           <h4 className="text-base font-bold mb-1">Koi {cfg.singular || "item"} nahi mila</h4>
-          <p className="text-sm text-[#647d89] dark:text-[#8da6b4] mb-4">
+          <p className="text-sm text-[#647d89] mb-4">
             {items.length === 0
               ? `Shuru karne ke liye "+ Add ${cfg.singular || cfg.label}" par click karein.`
               : "Search ya filter change karke dubara check karein."}
@@ -275,7 +310,7 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
                     <img src={it[mf.key]} alt="" className="w-15 h-15 rounded-xl object-cover block" />
                   )
                 ) : (
-                  <div className="w-15 h-15 rounded-xl bg-[#e3eff5] dark:bg-[#1d3545] text-[#2d5a6f] dark:text-[#4da3c4] grid place-items-center">
+                  <div className="w-15 h-15 rounded-xl bg-[#e3eff5] text-[#2d5a6f] grid place-items-center">
                     <SectionIcon size={22} />
                   </div>
                 )}
@@ -285,21 +320,21 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
                 <div className="flex items-center gap-2 flex-wrap">
                   <strong className="text-sm font-bold">{it[cfg.title] || "(untitled)"}</strong>
                   {cfg.badge && it[cfg.badge] && (
-                    <span className="text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full bg-[#e3eff5] dark:bg-[#1d3545] text-[#2d5a6f] dark:text-[#4da3c4]">
+                    <span className="text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full bg-[#e3eff5] text-[#2d5a6f]">
                       {it[cfg.badge]}
                     </span>
                   )}
                 </div>
-                {cfg.sub && <p className="text-xs text-[#647d89] dark:text-[#8da6b4] mt-0.5 truncate">{it[cfg.sub] || "—"}</p>}
+                {cfg.sub && <p className="text-xs text-[#647d89] mt-0.5 truncate">{it[cfg.sub] || "—"}</p>}
                 {it.order !== undefined && it.order !== "" && (
-                  <span className="text-[11px] text-[#647d89] dark:text-[#8da6b4]">Order #{it.order}</span>
+                  <span className="text-[11px] text-[#647d89]">Order #{it.order}</span>
                 )}
               </div>
 
               <div className="flex items-center gap-1.5">
                 {it.link && (
                   <a
-                    className="p-2 rounded-xl border border-[#d9e5ec] dark:border-[#253947] bg-white dark:bg-[#1c2d3a] hover:bg-[#f4f8fa] dark:hover:bg-[#253947]"
+                    className="p-2 rounded-xl border border-[#d9e5ec] bg-white hover:bg-[#f4f8fa]"
                     href={it.link}
                     target="_blank"
                     rel="noreferrer"
@@ -310,13 +345,13 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
                 )}
                 <Link
                   to={`/${name}/edit/${it.id}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d9e5ec] dark:border-[#253947] bg-white dark:bg-[#1c2d3a] text-xs font-semibold hover:bg-[#f4f8fa] dark:hover:bg-[#253947]"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d9e5ec] bg-white text-xs font-semibold hover:bg-[#f4f8fa]"
                 >
                   <Pencil size={14} /> Edit
                 </Link>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
                   onClick={() => setConfirmItem(it)}
                   title="Delete"
                 >
@@ -335,14 +370,14 @@ export default function Manager({ name, cfg, mode, globalQuery = "" }) {
               <AlertTriangle size={20} />
               <h4 className="font-bold text-base">Delete {cfg.singular || "Item"}?</h4>
             </div>
-            <p className="text-sm text-[#647d89] dark:text-[#8da6b4] mb-4">
+            <p className="text-sm text-[#647d89] mb-4">
               Kya aap pakka <b>"{confirmItem[cfg.title] || "this item"}"</b> ko delete karna chahte hain? Ye wapas nahi aayega.
             </p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmItem(null)}
-                className="px-4 py-2 rounded-xl border border-[#d9e5ec] dark:border-[#253947] text-sm font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#d9e5ec] text-sm font-semibold cursor-pointer"
               >
                 Cancel
               </button>

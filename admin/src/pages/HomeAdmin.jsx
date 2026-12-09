@@ -115,7 +115,7 @@ const HOME_SECTIONS = [
 
 // ─── Shared styles ────────────────────────────────────────────────────────────
 const cardCls =
-  "bg-white dark:bg-[#16242f] border border-[#d9e5ec] dark:border-[#253947] rounded-2xl shadow-[0_2px_10px_rgba(24,52,66,0.05)]";
+  "bg-white border border-[#d9e5ec] rounded-2xl shadow-[0_2px_10px_rgba(24,52,66,0.05)]";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function HomeAdmin() {
@@ -165,7 +165,7 @@ export default function HomeAdmin() {
     return (
       <div className={`${cardCls} p-5 flex flex-col gap-3`}>
         {[1, 2, 3].map((n) => (
-          <div key={n} className="h-16 rounded-xl bg-[#f4f8fa] dark:bg-[#1c2d3a] animate-pulse" />
+          <div key={n} className="h-16 rounded-xl bg-[#f4f8fa] animate-pulse" />
         ))}
       </div>
     );
@@ -177,8 +177,8 @@ export default function HomeAdmin() {
       <div className={`${cardCls} flex items-center justify-between gap-4 px-5 py-3.5 flex-wrap`}>
         <div>
           <h2 className="text-base font-bold">Home Page Content</h2>
-          <p className="text-xs text-[#647d89] dark:text-[#8da6b4]">
-            Stored in <code className="bg-[#f4f8fa] dark:bg-[#1c2d3a] px-1.5 py-0.5 rounded text-[11px]">homeSections/main</code>
+          <p className="text-xs text-[#647d89]">
+            Stored in <code className="bg-[#f4f8fa] px-1.5 py-0.5 rounded text-[11px]">homeSections/main</code>
           </p>
         </div>
         <button
@@ -202,7 +202,7 @@ export default function HomeAdmin() {
               className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-left whitespace-nowrap transition-colors cursor-pointer w-full ${
                 activeTab === s.id
                   ? "bg-[#2d5a6f] text-white"
-                  : "text-[#647d89] dark:text-[#8da6b4] hover:bg-[#f4f8fa] dark:hover:bg-[#1c2d3a]"
+                  : "text-[#647d89] hover:bg-[#f4f8fa]"
               }`}
             >
               <ChevronRight size={14} className={activeTab === s.id ? "opacity-100" : "opacity-0"} />
@@ -215,9 +215,9 @@ export default function HomeAdmin() {
         <div className="flex-1 min-w-0">
           {activeSection && (
             <div className={`${cardCls} p-5`}>
-              <div className="pb-4 mb-5 border-b border-[#d9e5ec] dark:border-[#253947]">
+              <div className="pb-4 mb-5 border-b border-[#d9e5ec]">
                 <h3 className="text-base font-bold">{activeSection.title}</h3>
-                <p className="text-xs text-[#647d89] dark:text-[#8da6b4] mt-0.5">{activeSection.description}</p>
+                <p className="text-xs text-[#647d89] mt-0.5">{activeSection.description}</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {activeSection.fields.map((f) => {
