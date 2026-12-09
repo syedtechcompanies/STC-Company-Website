@@ -61,7 +61,7 @@ export const TeamGlassCard = forwardRef(function TeamGlassCard(
         {(member.linkedin || member.email) && (
           <div className="mt-5 flex gap-2">
             {member.linkedin && (
-              <a href={member.linkedin} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+              <a href={member.linkedin} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black">
                 LinkedIn
               </a>
             )}

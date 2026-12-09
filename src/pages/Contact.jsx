@@ -209,7 +209,7 @@ const ContactPage = () => {
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-text-label">
                 Contact Syed Tech Company
               </p>
-              <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight text-text-dark sm:text-5xl lg:text-6xl">
+              <h1 className="max-w-3xl text-3xl font-semibold leading-[1.08] tracking-tight text-text-dark sm:text-4xl lg:text-5xl">
                 Let&apos;s talk about your next project.
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-text-label md:text-lg">
@@ -220,7 +220,7 @@ const ContactPage = () => {
           </header>
 
           <div className="grid min-w-0 gap-6 xl:grid-cols-2 xl:gap-8">
-            <div className="relative h-[360px] min-w-0 overflow-hidden rounded-3xl border border-border-light bg-white sm:h-[440px]">
+            <div className="relative h-[280px] min-w-0 overflow-hidden rounded-3xl border border-border-light bg-white sm:h-[340px]">
               <img
                 src="/images/About-image.JPEG"
                 alt="Syed Tech Company office in Bannu"
@@ -317,7 +317,7 @@ const ContactPage = () => {
               </div>
               <p className="text-sm text-text-label">Bannu, KPK, Pakistan</p>
             </div>
-            <div className="h-[300px] overflow-hidden rounded-3xl border border-border-light bg-white shadow-sm sm:h-[380px] lg:h-[440px]">
+            <div className="h-[260px] overflow-hidden rounded-3xl border border-border-light bg-white shadow-sm sm:h-[320px] lg:h-[360px]">
               <iframe
                 title="Syed Tech Company location map - Bannu, Pakistan"
                 src="https://www.google.com/maps?q=32.98346808626968,70.48658987237324&z=15&output=embed"

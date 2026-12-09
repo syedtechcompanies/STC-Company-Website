@@ -27,6 +27,7 @@ const InfiniteScroller = ({
     if (!track || !items) return;
 
     // ── Animation loop ──────────────────────────────────────────────────────
+    let isInView = false;
     const animate = (timestamp) => {
       if (!isPausedRef.current) {
         if (lastTimestampRef.current === null) lastTimestampRef.current = timestamp;
@@ -55,7 +56,9 @@ const InfiniteScroller = ({
         lastTimestampRef.current = timestamp;
       }
 
-      animFrameRef.current = requestAnimationFrame(animate);
+      animFrameRef.current = isInView && !document.hidden
+        ? requestAnimationFrame(animate)
+        : null;
     };
 
     // ── Measure one set width from DOM ──────────────────────────────────────
@@ -76,7 +79,27 @@ const InfiniteScroller = ({
     // ── Start loop ──────────────────────────────────────────────────────────
     lastTimestampRef.current = null;
     cancelAnimationFrame(animFrameRef.current);
-    animFrameRef.current = requestAnimationFrame(animate);
+    const observer = new IntersectionObserver(([entry]) => {
+      isInView = entry.isIntersecting;
+      if (isInView && !document.hidden && animFrameRef.current === null) {
+        lastTimestampRef.current = null;
+        animFrameRef.current = requestAnimationFrame(animate);
+      } else if (!isInView && animFrameRef.current !== null) {
+        cancelAnimationFrame(animFrameRef.current);
+        animFrameRef.current = null;
+      }
+    });
+    observer.observe(track);
+    const onVisibilityChange = () => {
+      if (!document.hidden && isInView && animFrameRef.current === null) {
+        lastTimestampRef.current = null;
+        animFrameRef.current = requestAnimationFrame(animate);
+      } else if (document.hidden && animFrameRef.current !== null) {
+        cancelAnimationFrame(animFrameRef.current);
+        animFrameRef.current = null;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     // ── Measure strategy ────────────────────────────────────────────────────
     if (isSvg || preloaded) {
@@ -97,7 +120,11 @@ const InfiniteScroller = ({
       });
     }
 
-    return () => cancelAnimationFrame(animFrameRef.current);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      cancelAnimationFrame(animFrameRef.current);
+    };
   }, [items, isSvg, preloaded, direction, speed, isVertical, isReverse]);
 
   if (!items) return null;

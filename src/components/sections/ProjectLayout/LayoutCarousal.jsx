@@ -106,7 +106,7 @@ const LayoutCarousal = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-8 sm:mb-12">
                 <div className="max-w-2xl">
-                    <h2 className="text-3xl sm:text-4xl lg:text-[52px] font-medium text-gray-900 tracking-tight mb-3 leading-tight">
+                    <h2 className="text-2xl sm:text-3xl lg:text-[42px] font-medium text-gray-900 tracking-tight mb-3 leading-tight">
                         Selected work across diverse industries
                     </h2>
                     <p className="text-[20px] text-gray-500 leading-relaxed tracking-relaxed ">

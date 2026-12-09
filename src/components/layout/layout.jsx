@@ -1,7 +1,6 @@
 import React, { Suspense } from 'react'
 import Navbar2 from './Navbar2'
 import Footer from './Footer'
-import Loader from '../UI/Loader'
 import { Outlet } from 'react-router-dom'
 
 const Layout = () => {
@@ -21,11 +20,7 @@ const Layout = () => {
             <main id="main-content" className='w-full max-w-[1600px] mx-auto px-2 sm:px-3 lg:px-4 pb-2 overflow-x-clip'>
                 {/* Suspense lives here so the navbar and footer never disappear while a page chunk loads */}
                 <Suspense
-                    fallback={
-                        <div className="flex min-h-[70vh] items-center justify-center">
-                            <Loader />
-                        </div>
-                    }
+                    fallback={<div className="min-h-[50vh]" aria-hidden="true" />}
                 >
                     <Outlet />
                 </Suspense>

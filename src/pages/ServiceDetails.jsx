@@ -57,7 +57,7 @@ const DetailHero = ({ title, subtitle }) => (
                 ]
               : [title]
           }
-          text="lg:text-5xl font-extrabold"
+          text="lg:text-4xl font-extrabold"
           as="h1"
         />
 
@@ -163,7 +163,7 @@ const AboutSection = ({ content, benefits }) => {
 
           {/* ── Right: Benefits list ── */}
           <div>
-            <p className="text-text-dark text-lg md:text-3xl font-semibold uppercase tracking-widest mb-2">
+            <p className="text-text-dark text-base md:text-2xl font-semibold uppercase tracking-widest mb-2">
               Benefits
             </p>
 
@@ -203,7 +203,7 @@ const TuningSection = ({ content }) => {
           }}
           className="max-w-3xl"
         >
-          <h3 className="text-text-dark font-bold text-2xl md:text-3xl lg:text-4xl leading-tight tracking-tight mb-7">
+          <h3 className="text-text-dark font-bold text-xl md:text-2xl lg:text-3xl leading-tight tracking-tight mb-6">
             {content.tuningHeading}
           </h3>
 
@@ -236,7 +236,7 @@ const RichImage = ({ src }) => {
             opacity: isInView ? 1 : 0,
             transform: isInView ? "translateY(0)" : "translateY(28px)",
             transition: "opacity 0.7s ease, transform 0.7s cubic-bezier(0.22,1,0.36,1)",
-            height: "clamp(320px, 56vw, 660px)",
+            height: "clamp(280px, 42vw, 520px)",
           }}
           className="rounded-xl overflow-hidden w-full border border-border-light"
         >
@@ -272,7 +272,7 @@ const WhySection = ({ content }) => {
           }}
           className="max-w-full"
         >
-          <h3 className="text-text-dark font-medium text-2xl md:text-3xl lg:text-4xl leading-tight tracking-tight mb-7">
+          <h3 className="text-text-dark font-medium text-xl md:text-2xl lg:text-3xl leading-tight tracking-tight mb-6">
             {content.whyHeading}
           </h3>
 

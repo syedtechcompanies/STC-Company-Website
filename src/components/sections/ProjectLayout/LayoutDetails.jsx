@@ -2,8 +2,7 @@ import ScrollReveal from "../../../hooks/ScrollReveal.jsx"
 import { steps } from "../../../constants/Projectsdata.js"
 import { step2 } from "../../../constants/Projectsdata.js"
 import { step3 } from "../../../constants/Projectsdata.js"
-import { projects } from "../../../constants/Projectsdata.js" // Import projects data
-import { useEffect, useRef, useState } from "react" // Added useState
+import { useEffect, useRef } from "react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 
@@ -13,8 +12,6 @@ gsap.registerPlugin(ScrollTrigger)
 
 const LayoutDetails = () => {
 
-    const containerRef = useRef(null);
-
     // Refs for About Project section
     const aboutTitleRef = useRef(null);
     const aboutDescRef = useRef(null);
@@ -23,33 +20,6 @@ const LayoutDetails = () => {
     const stepsContainerRef1 = useRef(null);
     const stepsContainerRef2 = useRef(null);
     const stepsContainerRef3 = useRef(null);
-
-    // Projects Slider State
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [isMobile, setIsMobile] = useState(false);
-    const sliderRef = useRef(null);
-
-    // Check screen size for slider
-    useEffect(() => {
-        const checkMobile = () => {
-            setIsMobile(window.innerWidth < 768);
-        };
-
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
-
-    const itemsPerView = isMobile ? 1 : 2;
-    const maxIndex = Math.max(0, projects.length - itemsPerView);
-
-    const nextSlide = () => {
-        setCurrentIndex((prev) => Math.min(prev + 1, maxIndex));
-    };
-
-    const prevSlide = () => {
-        setCurrentIndex((prev) => Math.max(prev - 1, 0));
-    };
 
     useEffect(() => {
         // Store ScrollTrigger instances for cleanup
@@ -227,7 +197,7 @@ const LayoutDetails = () => {
 
             {/* Full Width Image - NO ANIMATION */}
             <ScrollReveal className="w-full px-4 sm:px-6 lg:px-16 xl:px-25 pt-8 sm:pt-10 lg:pt-14 pb-6 sm:pb-8 lg:pb-10">
-                <div className="relative w-full h-[40vh] sm:h-[50vh] md:h-[60vh] lg:h-[80vh] rounded-3xl overflow-hidden">
+                <div className="relative w-full h-[32vh] min-h-64 sm:h-[42vh] md:h-[50vh] lg:h-[58vh] max-h-[620px] rounded-3xl overflow-hidden">
                     <img
                         src="/images/Projects/project-7.webp"
                         alt="Project"
@@ -249,7 +219,7 @@ const LayoutDetails = () => {
                                     {step.number}
                                 </span>
                             </div>
-                            <span className="step-title text-lg sm:text-xl md:text-2xl lg:text-3xl font-medium text-gray-900 tracking-tighter wrap-break-words">
+                            <span className="step-title text-base sm:text-lg md:text-xl lg:text-2xl font-medium text-gray-900 tracking-tighter wrap-break-words">
                                 {step.title}
                             </span>
                         </div>
@@ -269,24 +239,24 @@ const LayoutDetails = () => {
                         <img
                             src="/images/Projects/project-8.webp"
                             alt="Project 8"
-                            className="w-full h-64 sm:h-80 md:h-96 lg:h-[28rem] xl:h-[32rem] object-cover rounded-xl"
+                            className="w-full h-56 sm:h-72 md:h-80 lg:h-[22rem] xl:h-[26rem] object-cover rounded-xl"
                         />
                         <img
                             src="/images/Projects/project-9.webp"
                             alt="Project 9"
-                            className="w-full h-64 sm:h-80 md:h-96 lg:h-[28rem] xl:h-[32rem] object-cover rounded-xl"
+                            className="w-full h-56 sm:h-72 md:h-80 lg:h-[22rem] xl:h-[26rem] object-cover rounded-xl"
                         />
                     </ScrollReveal>
                     <ScrollReveal className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
                         <img
                             src="/images/Projects/project-10.webp"
                             alt="Project 10"
-                            className="w-full h-64 sm:h-80 md:h-96 lg:h-[28rem] xl:h-[32rem] object-cover rounded-xl"
+                            className="w-full h-56 sm:h-72 md:h-80 lg:h-[22rem] xl:h-[26rem] object-cover rounded-xl"
                         />
                         <img
                             src="/images/Projects/project-11.webp"
                             alt="Project 11"
-                            className="w-full h-64 sm:h-80 md:h-96 lg:h-[28rem] xl:h-[32rem] object-cover rounded-xl"
+                            className="w-full h-56 sm:h-72 md:h-80 lg:h-[22rem] xl:h-[26rem] object-cover rounded-xl"
                         />
                     </ScrollReveal>
                 </div>
@@ -305,7 +275,7 @@ const LayoutDetails = () => {
                                     {step.number}
                                 </span>
                             </div>
-                            <span className="step-title text-lg sm:text-xl md:text-2xl lg:text-3xl font-medium text-gray-900 tracking-tighter wrap-break-words">
+                            <span className="step-title text-base sm:text-lg md:text-xl lg:text-2xl font-medium text-gray-900 tracking-tighter wrap-break-words">
                                 {step.title}
                             </span>
                         </div>
@@ -320,7 +290,7 @@ const LayoutDetails = () => {
 
             {/* Full Width Image - NO ANIMATION */}
             <ScrollReveal className="w-full px-4 sm:px-6 lg:px-16 xl:px-25 pt-8 sm:pt-10 lg:pt-14 pb-6 sm:pb-8 lg:pb-10">
-                <div className="relative w-full h-[40vh] sm:h-[50vh] md:h-[60vh] lg:h-[80vh] rounded-3xl overflow-hidden">
+                <div className="relative w-full h-[32vh] min-h-64 sm:h-[42vh] md:h-[50vh] lg:h-[58vh] max-h-[620px] rounded-3xl overflow-hidden">
                     <img
                         src="/images/Projects/project-7.webp"
                         alt="Project"
@@ -342,7 +312,7 @@ const LayoutDetails = () => {
                                     {step.number}
                                 </span>
                             </div>
-                            <span className="step-title text-lg sm:text-xl md:text-2xl lg:text-3xl font-medium text-gray-900 tracking-tighter wrap-break-words">
+                            <span className="step-title text-base sm:text-lg md:text-xl lg:text-2xl font-medium text-gray-900 tracking-tighter wrap-break-words">
                                 {step.title}
                             </span>
                         </div>
@@ -363,24 +333,24 @@ const LayoutDetails = () => {
                         <img
                             src="/images/Projects/project-15.webp"
                             alt="Project 15"
-                            className="w-full h-64 sm:h-80 md:h-96 lg:h-[28rem] xl:h-[32rem] object-cover rounded-xl"
+                            className="w-full h-56 sm:h-72 md:h-80 lg:h-[22rem] xl:h-[26rem] object-cover rounded-xl"
                         />
                         <img
                             src="/images/Projects/project-13.webp"
                             alt="Project 13"
-                            className="w-full h-64 sm:h-80 md:h-96 lg:h-[28rem] xl:h-[32rem] object-cover rounded-xl"
+                            className="w-full h-56 sm:h-72 md:h-80 lg:h-[22rem] xl:h-[26rem] object-cover rounded-xl"
                         />
                     </ScrollReveal>
                     <ScrollReveal className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
                         <img
                             src="/images/Projects/project-14.webp"
                             alt="Project 14"
-                            className="w-full h-64 sm:h-80 md:h-96 lg:h-[28rem] xl:h-[32rem] object-cover rounded-xl"
+                            className="w-full h-56 sm:h-72 md:h-80 lg:h-[22rem] xl:h-[26rem] object-cover rounded-xl"
                         />
                         <img
                             src="/images/Projects/project-12.webp"
                             alt="Project 12"
-                            className="w-full h-64 sm:h-80 md:h-96 lg:h-[28rem] xl:h-[32rem] object-cover rounded-xl"
+                            className="w-full h-56 sm:h-72 md:h-80 lg:h-[22rem] xl:h-[26rem] object-cover rounded-xl"
                         />
                     </ScrollReveal>
                 </div>

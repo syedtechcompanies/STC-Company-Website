@@ -14,7 +14,7 @@ const CTASection = () => (
                     {/* ── Center content ── */}
                     <div className="flex flex-col items-center text-center gap-6 px-0 lg:px-8 pb-4">
 
-                        <h2 className="text-text-primary text-4xl md:text-5xl font-medium tracking-tight">
+                        <h2 className="text-text-primary text-3xl sm:text-4xl font-medium tracking-tight">
                             Have a project in mind?
                         </h2>
 

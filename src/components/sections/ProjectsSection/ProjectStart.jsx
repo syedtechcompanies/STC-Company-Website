@@ -27,7 +27,7 @@ const ProjectStart = () => {
                     ref={headerRef}
                     className="flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-20"
                 >
-                    <h1 className="text-5xl sm:text-6xl lg:text-[96px] font-semibold text-black text-center lg:text-left tracking-tighter">
+                    <h1 className="text-4xl sm:text-5xl lg:text-[64px] font-semibold text-black text-center lg:text-left tracking-tighter">
                         Projects
                     </h1>
 

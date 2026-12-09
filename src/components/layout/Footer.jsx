@@ -1,6 +1,6 @@
 import { createElement, useId, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUp, Check, Loader2 } from "lucide-react";
+import { ArrowRight, ArrowUp, Check } from "lucide-react";
 import { UseInViewWrapper } from "../UI/UseInViewWrapper";
 
 import { NAV_COLUMNS, FooterLists } from "../../constants/footerData.js";
@@ -33,31 +33,28 @@ const NewsletterForm = () => {
   const messageId = useId();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("idle"); // idle | error | success
-  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (!EMAIL_REGEX.test(email.trim())) {
+    const normalizedEmail = email.trim();
+    if (!EMAIL_REGEX.test(normalizedEmail)) {
       setStatus("error");
       return;
     }
 
-    setLoading(true);
-    try {
-      // TODO: replace with your real API call
-      await new Promise((res) => setTimeout(res, 800));
+    const message = encodeURIComponent(`Please add ${normalizedEmail} to STC updates.`);
+    const popup = window.open(`https://wa.me/923213268095?text=${message}`, "_blank");
+    if (popup) {
+      popup.opener = null;
       setStatus("success");
       setEmail("");
-    } catch {
+    } else {
       setStatus("error");
-    } finally {
-      setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="w-full max-w-md">
+    <form onSubmit={handleSubmit} className="w-full max-w-md">
       <label
         htmlFor={inputId}
         className="mb-3 block text-base font-semibold text-text-primary"
@@ -93,7 +90,6 @@ const NewsletterForm = () => {
         />
         <button
           type="submit"
-          disabled={loading}
           aria-label="Subscribe to newsletter"
           className="
             flex h-11 w-11 shrink-0 items-center justify-center rounded-full
@@ -101,14 +97,9 @@ const NewsletterForm = () => {
             transition-colors duration-200
             hover:bg-white
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
-            disabled:cursor-not-allowed disabled:opacity-60
           "
         >
-          {loading ? (
-            <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-          ) : (
-            <ArrowRight size={18} aria-hidden="true" />
-          )}
+          <ArrowRight size={18} aria-hidden="true" />
         </button>
       </div>
 
@@ -123,10 +114,10 @@ const NewsletterForm = () => {
         {status === "success" && (
           <>
             <Check size={14} aria-hidden="true" />
-            You're subscribed. Thanks for joining us.
+            WhatsApp opened. Send the message to request updates.
           </>
         )}
-        {status === "error" && "Enter a valid email address and try again."}
+        {status === "error" && "We couldn't open WhatsApp. Please try again."}
       </p>
     </form>
   );

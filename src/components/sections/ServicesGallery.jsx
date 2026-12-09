@@ -136,7 +136,7 @@ export default function ServicesGallery() {
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.12em] text-text-label">
           Our Services
         </p>
-        <h1 className="text-[34px] font-bold leading-[1.05] tracking-[-0.04em] text-text-dark sm:text-[42px] lg:text-[48px]">
+        <h1 className="text-[30px] font-bold leading-[1.08] tracking-[-0.04em] text-text-dark sm:text-[36px] lg:text-[42px]">
           Services We Offer
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-text-label sm:text-[15px] lg:text-base">
@@ -154,7 +154,7 @@ export default function ServicesGallery() {
         onMouseLeave={() => setHover(false)}
         onTouchStart={(event) => { touchX.current = event.touches[0].clientX; }}
         onTouchEnd={onTouchEnd}
-        className="relative h-[540px] overflow-hidden rounded-3xl bg-primary outline-none focus-visible:ring-4 focus-visible:ring-primary/30 sm:h-[460px] lg:h-[500px]"
+        className="relative h-[360px] overflow-hidden rounded-3xl bg-primary outline-none focus-visible:ring-4 focus-visible:ring-primary/30 sm:h-[420px] lg:h-[460px]"
       >
         {SERVICES.map((service, index) => {
           const active = index === cur;
@@ -188,7 +188,7 @@ export default function ServicesGallery() {
                 <div className="text-xs font-bold uppercase tracking-[.14em] text-white/70">
                   Service 0{index + 1}
                 </div>
-                <h2 className="mb-3 mt-2 text-[clamp(1.6rem,3.4vw,2.6rem)] font-extrabold leading-[1.1] tracking-[-.02em]">
+                <h2 className="mb-3 mt-2 text-[clamp(1.45rem,2.8vw,2.2rem)] font-extrabold leading-[1.1] tracking-[-.02em]">
                   {service.title}
                 </h2>
                 <p className="max-w-[440px] text-sm text-white/85 sm:text-base">{service.desc}</p>

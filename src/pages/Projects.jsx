@@ -8,7 +8,6 @@ import { ProjectsFullData } from "../constants/demoData.js";
 import SEO from "../services/SEO";
 
 function projectCountLabel(count) {
-  if (count === null) return "LOADING PROJECTS";
   if (count === 0) return "NO PROJECTS YET";
   return count + " PROJECT" + (count !== 1 ? "S" : "") + " COMPLETED";
 }
@@ -145,25 +144,10 @@ const ProjectCard = forwardRef(function ProjectCard(
 
 // ─── Skeleton ──────────────────────────────────────────────────────────────
 
-function ProjectSkeleton({ count = 4 }) {
-  return (
-    <div className="grid grid-cols-1 gap-x-3 gap-y-8 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-14">
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="w-full animate-pulse">
-          <div className="w-full aspect-[16/9] rounded-xl sm:rounded-2xl bg-border-light" />
-          <div className="mt-3 sm:mt-5 h-4 sm:h-6 rounded bg-border-light w-2/3" />
-          <div className="mt-2 h-2.5 sm:h-3 rounded bg-border-light w-1/3" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
 // ─── Projects Page ──────────────────────────────────────────────────────
 
 function Projects() {
   const projects = ProjectsFullData;
-  const loading = false;
 
   const hasProjects = projects.length > 0;
   const isEmpty = projects.length === 0;
@@ -217,15 +201,13 @@ function Projects() {
               <SecHeading title="Digital work." subtitle="Designed with intent." as="h1" />
 
               <p className="mt-3 text-xs font-bold tracking-[0.18em] text-text-muted uppercase">
-                {projectCountLabel(loading ? null : projects.length)}
+                {projectCountLabel(projects.length)}
               </p>
 
             </div>
           </div>
 
           {/* Loading */}
-          {loading && <ProjectSkeleton count={4} />}
-
           {/* Empty */}
           {isEmpty && (
             <div className="flex flex-col items-center justify-center min-h-[280px] py-10">

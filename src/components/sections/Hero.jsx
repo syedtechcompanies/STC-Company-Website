@@ -1,8 +1,14 @@
 import { Link } from "react-router-dom";
 import { BsArrowUpRight } from "react-icons/bs";
+import { SiBlender, SiReact, SiShopify } from "react-icons/si";
 import AnimatedPaperPlane from "../UI/AnimatedPaperPlane";
 
 const FONT = "'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif";
+const BRAND_ICONS = {
+  blender: SiBlender,
+  react: SiReact,
+  shopify: SiShopify,
+};
 
 const STYLES = `
 @keyframes stc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
@@ -17,57 +23,44 @@ const STYLES = `
 
 const ICONS = [
   {
-    name: "code",
+    name: "blender",
     position: "left-[3%] -top-14",
     tilt: "-rotate-6",
     delay: "0s",
     entrance: "down",
     entranceDelay: "0.1s",
-    shape: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />,
+    brand: "blender",
+    color: "text-[#EA7600]",
   },
   {
-    name: "design",
+    name: "premiere-pro",
     position: "right-[3%] -top-14",
     tilt: "rotate-6",
     delay: "-1.5s",
     entrance: "down",
     entranceDelay: "0.24s",
-    shape: (
-      <>
-        <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-1 2-2.2-.3-1.5.6-2.8 2.2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z" />
-        <circle cx="7.5" cy="11" r="1" />
-        <circle cx="10.5" cy="7.5" r="1" />
-        <circle cx="15" cy="8" r="1" />
-      </>
-    ),
+    brand: "premiere",
+    color: "text-[#00005B]",
   },
   {
-    name: "mobile",
+    name: "react",
     position: "left-[8%] -bottom-8",
     tilt: "rotate-6",
     delay: "-3s",
     entrance: "up",
     entranceDelay: "0.38s",
-    shape: (
-      <>
-        <rect x="6" y="3" width="12" height="18" rx="2.5" />
-        <path d="M12 17.5h.01" />
-      </>
-    ),
+    brand: "react",
+    color: "text-[#61DAFB]",
   },
   {
-    name: "video",
+    name: "shopify",
     position: "right-[8%] -bottom-8",
     tilt: "-rotate-6",
     delay: "-4.5s",
     entrance: "up",
     entranceDelay: "0.52s",
-    shape: (
-      <>
-        <rect x="3" y="4" width="18" height="16" rx="2.5" />
-        <path d="M8 4v16M16 4v16M3 12h18M3 8h5M3 16h5M16 8h5M16 16h5" />
-      </>
-    ),
+    brand: "shopify",
+    color: "text-[#7AB55C]",
   },
 ];
 
@@ -87,7 +80,31 @@ const DOTS = [
   "left-[61%] top-[93%]",
 ];
 
-function Icon({ children, className }) {
+function Icon({ children, className, brand }) {
+  if (brand === "premiere") {
+    return (
+      <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+        <rect x="1" y="1" width="22" height="22" rx="4" fill="currentColor" />
+        <text
+          x="12"
+          y="16"
+          fill="#9999FF"
+          fontFamily="Arial, sans-serif"
+          fontSize="12"
+          fontWeight="700"
+          textAnchor="middle"
+        >
+          Pr
+        </text>
+      </svg>
+    );
+  }
+
+  const BrandIcon = BRAND_ICONS[brand];
+  if (BrandIcon) {
+    return <BrandIcon aria-hidden="true" className={className} />;
+  }
+
   return (
     <svg
       viewBox="0 0 24 24"
@@ -112,13 +129,13 @@ export default function Hero({
     <section
       aria-labelledby="hero-title"
       style={{ fontFamily: FONT }}
-      className="relative flex items-center overflow-hidden bg-white px-5 pb-14 pt-24 text-[#101828] sm:px-8 sm:pb-16 sm:pt-24 lg:min-h-[94svh] lg:pb-28 lg:pt-28"
+      className="relative flex items-center overflow-hidden bg-white px-5 pb-14 pt-24 text-[#101828] sm:px-8 sm:pb-16 sm:pt-24 lg:min-h-[100svh] lg:pb-28 lg:pt-28"
     >
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-6 bottom-0 z-0 rounded-[24px] border border-[#DDEEFF] bg-[#F3F9FF] sm:inset-x-1.5 sm:top-8 sm:bottom-0 sm:rounded-[28px] lg:inset-x-3 lg:top-[60px] lg:bottom-0 lg:rounded-[32px] 2xl:rounded-[40px]"
+        className="pointer-events-none absolute inset-x-0 top-6 bottom-0 z-0 rounded-[24px] border border-[#DDEEFF] bg-gradient-to-b from-[#F3F9FF] to-white sm:inset-x-1.5 sm:top-8 sm:bottom-0 sm:rounded-[28px] lg:inset-x-3 lg:top-[82px] lg:bottom-0 lg:rounded-[32px] 2xl:rounded-[40px]"
       />
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
@@ -131,7 +148,7 @@ export default function Hero({
       </div>
 
       <div className="relative z-20 mx-auto w-full max-w-[1320px]">
-        {ICONS.map(({ name, position, tilt, delay, entrance, entranceDelay, shape }) => (
+        {ICONS.map(({ name, position, tilt, delay, entrance, entranceDelay, shape, brand, color }) => (
           <div
             key={name}
             aria-hidden="true"
@@ -142,7 +159,9 @@ export default function Hero({
               style={{ animationDelay: entranceDelay }}
               className={`flex h-20 w-20 items-center justify-center rounded-[20px] border border-[#E4E7EC] bg-white shadow-[0_14px_30px_-4px_rgba(16,24,40,0.13)] ${tilt} stc-icon-enter-${entrance}`}
             >
-              <Icon className="h-10 w-10 text-[#0062F7]">{shape}</Icon>
+              <Icon className={`h-10 w-10 ${color || "text-[#0062F7]"}`} brand={brand}>
+                {shape}
+              </Icon>
             </div>
           </div>
         ))}
@@ -165,14 +184,14 @@ export default function Hero({
           <div className="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
             <Link
               to={startProjectHref}
-              className="site-cta group text-base font-semibold"
+              className="site-cta group min-h-[46px] text-sm font-semibold"
             >
               Start a Project
               <AnimatedPaperPlane Icon={BsArrowUpRight} />
             </Link>
             <Link
               to={expertiseHref}
-              className="site-cta group text-base font-semibold"
+              className="site-cta group min-h-[46px] text-sm font-semibold"
             >
               View Our Expertise
               <AnimatedPaperPlane Icon={BsArrowUpRight} />
@@ -180,12 +199,14 @@ export default function Hero({
           </div>
 
           <div aria-hidden="true" className="mt-8 flex justify-center gap-3 sm:gap-4 xl:hidden">
-            {ICONS.map(({ name, shape }) => (
+            {ICONS.map(({ name, shape, brand, color }) => (
               <div
                 key={name}
                 className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E4E7EC] bg-white shadow-[0_8px_20px_-4px_rgba(16,24,40,0.12)]"
               >
-                <Icon className="h-7 w-7 text-[#0062F7]">{shape}</Icon>
+                <Icon className={`h-7 w-7 ${color || "text-[#0062F7]"}`} brand={brand}>
+                  {shape}
+                </Icon>
               </div>
             ))}
           </div>

@@ -137,7 +137,7 @@ export default function HeroCarousel({ data = [] }) {
         className="hero-carousel-root relative w-full overflow-hidden"
         style={{
           borderRadius: "20px",
-          height: "clamp(320px, 56vw, 660px)",
+          height: "clamp(280px, 42vw, 520px)",
           cursor: "zoom-in",
           background: "#000",
           touchAction: "pan-y",

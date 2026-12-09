@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import { ArrowBtn } from '../../UI/ArrowBtn';
 import { cardsData } from "../../../constants/aboutdata.js"
 
@@ -23,7 +22,7 @@ const ValuesComponent = () => {
 
             {/* Main Heading */}
             <div className="w-full flex items-center justify-center text-center px-4">
-                <h1 className='text-[32px] sm:text-[40px] md:text-[48px] lg:text-[52px] font-medium tracking-tighter text-white leading-tight'>
+                <h1 className='text-[28px] sm:text-[34px] md:text-[40px] lg:text-[44px] font-medium tracking-tighter text-white leading-tight'>
                     Selected work across diverse industries
                 </h1>
             </div>

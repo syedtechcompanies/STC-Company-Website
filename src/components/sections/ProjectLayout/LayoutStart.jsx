@@ -35,7 +35,7 @@ const LayoutStart = () => {
                         ref={titleRef}
                         className="shrink-0 lg:text-left"
                     >
-                        <h1 className="text-[52px] sm:text-7xl lg:text-[52px]  font-medium text-black tracking-tighter leading-[1.1] md:leading-[1.2]">
+                        <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-medium text-black tracking-tighter leading-[1.1] md:leading-[1.2]">
                             Lune
                         </h1>
                     </div>

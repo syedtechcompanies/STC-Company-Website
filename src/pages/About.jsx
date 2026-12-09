@@ -49,6 +49,14 @@ import StoryComponent from "../components/sections/AboutSection/StoryComponent.j
 import OurTeam from "../components/sections/OurTeam";
 import Testimonial from "../components/sections/AboutSection/Testimonial.jsx";
 import SEO from "../services/SEO";
+import { AboutData, TeamData } from "../constants/HomeData.js";
+import { demoServices } from "../constants/demoData.js";
+
+const aboutStats = [
+  { value: AboutData.stats.projectsCompleted, caption: "Real projects", label: "Delivered" },
+  { value: String(TeamData.Members.length), caption: "People", label: "On our team" },
+  { value: String(demoServices.length), caption: "Service areas", label: "Designed around your needs" },
+];
 
 const About = () => {
   return (
@@ -84,6 +92,17 @@ const About = () => {
 
       <div className="pt-2">
         <AboutusComponent />
+        <section aria-label="Syed Tec Company at a glance" className="bg-white px-4 py-8 sm:px-6 sm:py-12">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-slate-200 rounded-2xl border border-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            {aboutStats.map((stat) => (
+              <div key={stat.label} className="flex min-h-32 flex-col items-center justify-center px-4 py-6 text-center sm:min-h-40 sm:py-7">
+                <p className="text-4xl font-semibold leading-none tracking-tight text-slate-900 sm:text-5xl">{stat.value}</p>
+                <p className="mt-3 text-sm text-slate-500">{stat.caption}</p>
+                <p className="mt-1 text-sm font-medium text-slate-800">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
         <StoryComponent />
         <OurTeam />
         <Testimonial />

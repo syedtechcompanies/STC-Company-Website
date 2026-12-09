@@ -75,25 +75,11 @@
 
 
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import ScrollReveal from '../../../hooks/ScrollReveal.jsx';
 import { Link } from 'react-router-dom';
 import { ArrowBtn } from '../../UI/ArrowBtn.jsx';
 import { ProjectsFullData } from '../../../constants/demoData.js';
-
-const ProjectSkeleton = () => {
-  return (
-    <div className="animate-pulse">
-      <div className="rounded-3xl overflow-hidden bg-gray-200 h-72 w-full" />
-
-      <div className="mt-4 space-y-3">
-        <div className="h-6 w-2/3 rounded bg-gray-200" />
-        <div className="h-4 w-full rounded bg-gray-200" />
-        <div className="h-4 w-4/5 rounded bg-gray-200" />
-      </div>
-    </div>
-  );
-};
 
 const EmptyProjectsCard = () => {
   return (
@@ -130,23 +116,13 @@ const EmptyProjectsCard = () => {
 };
 
 const ProjectDetails = () => {
-  const [projects, setProjects] = useState(ProjectsFullData);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setProjects(ProjectsFullData);
-    setLoading(false);
-  }, []);
+  const projects = ProjectsFullData;
 
   return (
     <div className="relative z-10 -mt-20 pt-10 pb-20 backdrop-blur-xs bg-white/90 rounded-t-3xl">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 
-        {loading ? (
-          [...Array(4)].map((_, index) => (
-            <ProjectSkeleton key={index} />
-          ))
-        ) : projects.length > 0 ? (
+        {projects.length > 0 ? (
           projects.map((item) => (
             <Link
               key={item._id}
@@ -157,7 +133,7 @@ const ProjectDetails = () => {
                 <img
                   src={item?.thumbnail?.url}
                   alt={item?.name}
-                  className="w-full h-auto object-cover transition duration-500 hover:scale-105"
+                  className="aspect-[16/10] w-full object-cover transition duration-500 hover:scale-105"
                 />
               </ScrollReveal>
 

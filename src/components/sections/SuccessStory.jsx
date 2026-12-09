@@ -37,7 +37,7 @@ const SuccessStory = () => (
         <UseInViewWrapper>
           <div
             className="flex h-full flex-col justify-between rounded-2xl border border-brand/15 bg-[linear-gradient(145deg,rgba(239,248,255,.92),rgba(211,232,255,.78))] p-6 shadow-soft backdrop-blur-sm
-                        min-h-[320px] sm:min-h-[360px] md:min-h-[400px] lg:min-h-[480px] md:col-span-2 lg:col-span-1"
+                        min-h-[280px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[400px] md:col-span-2 lg:col-span-1"
           >
             {/* Top Left */}
             <div>
@@ -55,7 +55,7 @@ const SuccessStory = () => (
 
         {/* ───────── CARD 2 (MATCHED DESIGN) ───────── */}
         {/* <UseInViewWrapper delay={700}> */}
-        <article className="group relative min-h-[320px] overflow-hidden rounded-2xl border border-brand/15 bg-brand/10 shadow-soft sm:min-h-[360px] md:min-h-[400px] lg:min-h-[480px]">
+        <article className="group relative min-h-[280px] overflow-hidden rounded-2xl border border-brand/15 bg-brand/10 shadow-soft sm:min-h-[320px] md:min-h-[360px] lg:min-h-[400px]">
           {/* Background Image */}
           <img
             src={successStoryData.image}
@@ -88,7 +88,7 @@ const SuccessStory = () => (
         <UseInViewWrapper delay={150}>
           <div
             className="flex h-full flex-col justify-between rounded-2xl border border-brand/15 bg-[linear-gradient(145deg,rgba(239,248,255,.92),rgba(211,232,255,.78))] p-6 shadow-soft backdrop-blur-sm
-                        min-h-[320px] sm:min-h-[360px] md:min-h-[400px] lg:min-h-[480px]"
+                        min-h-[280px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[400px]"
           >
             {/* TOP */}
             <div className="flex flex-col gap-4">
@@ -104,9 +104,9 @@ const SuccessStory = () => (
               {/* Stats */}
               <div className="flex items-center gap-8">
                 <div>
-                  <p className="text-5xl font-medium tracking-wide flex items-end gap-0.5">
+                  <p className="text-4xl font-medium tracking-wide flex items-end gap-0.5">
                     <AnimatedNumber steps={45} number={7} />
-                    <span className="text-4xl mb-1">+</span>
+                    <span className="text-3xl mb-1">+</span>
                   </p>
                   <p className="text-xs text-text-label mt-1">
                     Presence in countries.
@@ -114,9 +114,9 @@ const SuccessStory = () => (
                 </div>
 
                 <div>
-                  <p className="text-5xl font-medium tracking-wide flex items-end gap-0.5">
+                  <p className="text-4xl font-medium tracking-wide flex items-end gap-0.5">
                     <AnimatedNumber steps={45} number={12} />
-                    <span className="text-4xl mb-1">+</span>
+                    <span className="text-3xl mb-1">+</span>
                   </p>
                   <p className="text-xs text-text-label mt-1">Experience</p>
                 </div>

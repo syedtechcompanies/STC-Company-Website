@@ -83,7 +83,7 @@ export default function TeamSection({ members = [], isPage = false }) {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="mb-3 text-sm font-semibold text-text-label">Our team</p>
-            <Heading className="text-[34px] font-semibold leading-[1.05] tracking-[-0.035em] text-text-dark sm:text-[46px] lg:text-[54px]">
+            <Heading className="text-[30px] font-semibold leading-[1.08] tracking-[-0.035em] text-text-dark sm:text-[38px] lg:text-[44px]">
               The people who plan, build and deliver your project
             </Heading>
           </div>

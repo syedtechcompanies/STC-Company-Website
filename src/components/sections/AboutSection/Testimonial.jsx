@@ -58,7 +58,7 @@ const Testimonial = () => {
 
         {/* Image Section */}
         <div ref={imageRef} className="w-full lg:w-auto flex justify-center">
-          <div className="h-72 sm:h-80 md:h-96 lg:h-[420px] w-full sm:w-auto">
+            <div className="h-64 sm:h-72 md:h-80 lg:h-[360px] w-full sm:w-auto">
             <img
               src={current.img}
               className="rounded-[40px] w-full sm:w-80 md:w-90 lg:w-100 h-full object-cover shadow-2xl grayscale"
@@ -87,7 +87,7 @@ const Testimonial = () => {
               Testimonials
             </p>
 
-            <h2 className="text-[28px] sm:text-[36px] md:text-[44px] lg:text-[52px] font-medium tracking-tighter leading-[1.2] md:leading-[1.2]">
+            <h2 className="text-[24px] sm:text-[30px] md:text-[36px] lg:text-[40px] font-medium tracking-tighter leading-[1.2]">
               {current.h1}
             </h2>
 

@@ -1,7 +1,6 @@
 import React from 'react'
 import AppRoutes from './routes/AppRoutes'
 import { ToastContainer } from "react-toastify";
-import { BackToTop } from './components/common/BackToTop'
 
 const App = () => {
 
@@ -9,10 +8,6 @@ const App = () => {
   return (
     <>
       <AppRoutes />
-
-      {/* Back to top */}
-      <BackToTop />
-
 
       <ToastContainer
         position="top-right"
