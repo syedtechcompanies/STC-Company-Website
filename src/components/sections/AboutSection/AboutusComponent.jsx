@@ -3,14 +3,8 @@ const AboutusComponent = () => (
         <div className="relative mx-auto aspect-[16/9] w-full overflow-hidden rounded-2xl bg-primary">
             <img
                 src="/assets/hero.png"
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl brightness-75"
-            />
-            <img
-                src="/assets/hero.png"
                 alt="Syed Tech Company founder in his office"
-                className="absolute inset-0 h-full w-full scale-100 object-cover object-center md:scale-[0.88]"
+                className="absolute inset-0 h-full w-full object-cover object-center"
                 loading="eager"
                 fetchPriority="high"
             />
