@@ -11,20 +11,24 @@ const ScrollReveal = ({ children, className = '', delay = 0 }) => {
 
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
-    // Start hidden (before first paint) so the content never "pops" and then re-hides.
-    gsap.set(el, { clipPath: 'inset(0% 0% 100% 0%)' });
+    // Keep the element measurable by IntersectionObserver while hiding its content.
+    gsap.set(el, { opacity: 0 });
 
     let tween;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        tween = gsap.to(el, {
+        tween = gsap.fromTo(el, {
+          clipPath: 'inset(0% 0% 100% 0%)',
+          opacity: 0,
+        }, {
           clipPath: 'inset(0% 0% 0% 0%)',
+          opacity: 1,
           duration: 1.1,
           delay,
           ease: 'power3.out',
-          clearProps: 'clipPath',
+          clearProps: 'clipPath,opacity',
         });
       },
       { threshold: 0.05, rootMargin: '0px 0px -10% 0px' }
@@ -34,7 +38,7 @@ const ScrollReveal = ({ children, className = '', delay = 0 }) => {
     return () => {
       observer.disconnect();
       tween?.kill();
-      gsap.set(el, { clearProps: 'clipPath' });
+      gsap.set(el, { clearProps: 'clipPath,opacity' });
     };
   }, [delay]);
 

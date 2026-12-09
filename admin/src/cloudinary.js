@@ -1,7 +1,7 @@
 // Image + Video upload (unsigned preset). Bade videos chunks mein jate hain, progress milta hai.
 const e = import.meta.env;
 const MB = 1024 * 1024;
-export const LIMITS = { image: 10 * MB, video: 100 * MB }; // Cloudinary free plan ki hadd; plan upgrade par badha lo
+export const LIMITS = { image: 10 * MB, video: 100 * MB }; // Client-side only; unsigned presets can't enforce byte limits.
 const CHUNK = 20 * MB;
 
 const post = (url, fd, headers, onSent) => new Promise((resolve, reject) => {
@@ -10,14 +10,31 @@ const post = (url, fd, headers, onSent) => new Promise((resolve, reject) => {
   Object.entries(headers).forEach(([k, v]) => x.setRequestHeader(k, v));
   x.upload.onprogress = (ev) => ev.lengthComputable && onSent(ev.loaded);
   x.onload = () => {
-    let d = {}; try { d = JSON.parse(x.responseText); } catch { /* ignore */ }
-    x.status < 300 ? resolve(d) : reject(new Error(d.error?.message || `Upload failed (${x.status})`));
+    let data;
+    try {
+      data = JSON.parse(x.responseText);
+    } catch {
+      data = null;
+    }
+    if (x.status < 200 || x.status >= 300) {
+      reject(new Error(data?.error?.message || `Upload failed (${x.status})`));
+      return;
+    }
+    if (typeof data?.secure_url !== "string" || !data.secure_url) {
+      reject(new Error("Upload failed: Cloudinary returned no secure URL"));
+      return;
+    }
+    resolve(data);
   };
   x.onerror = () => reject(new Error("Network error"));
+  x.onabort = () => reject(new Error("Upload cancelled"));
   x.send(fd);
 });
 
 export async function uploadFile(file, kind, onProgress = () => {}) {
+  if (!file || !Number.isFinite(file.size) || file.size <= 0) {
+    throw new Error("Khali file upload nahi ho sakti");
+  }
   if (!e.VITE_CLOUDINARY_CLOUD || !e.VITE_CLOUDINARY_PRESET) throw new Error(".env mein Cloudinary keys bharo");
   if (!file.type.startsWith(kind + "/")) throw new Error(`yahan sirf ${kind} file chalti hai`);
   if (file.size > LIMITS[kind]) throw new Error(`file badi hai (max ${LIMITS[kind] / MB}MB)`);
@@ -30,7 +47,6 @@ export async function uploadFile(file, kind, onProgress = () => {}) {
     const fd = new FormData();
     fd.append("file", file.slice(start, end), file.name);
     fd.append("upload_preset", e.VITE_CLOUDINARY_PRESET);
-    fd.append("folder", `stc/${kind}s`);
     const headers = file.size > CHUNK
       ? { "X-Unique-Upload-Id": id, "Content-Range": `bytes ${start}-${end - 1}/${file.size}` } : {};
     data = await post(url, fd, headers, (sent) => onProgress(Math.min(100, Math.round(((start + sent) / file.size) * 100))));
