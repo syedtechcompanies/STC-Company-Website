@@ -49,13 +49,12 @@ import StoryComponent from "../components/sections/AboutSection/StoryComponent.j
 import OurTeam from "../components/sections/OurTeam";
 import Testimonial from "../components/sections/AboutSection/Testimonial.jsx";
 import SEO from "../services/SEO";
-import { AboutData, TeamData } from "../constants/HomeData.js";
-import { demoServices } from "../constants/demoData.js";
+import AnimatedNumber from "../components/UI/AnimatedNumber.jsx";
 
 const aboutStats = [
-  { value: AboutData.stats.projectsCompleted, caption: "Real projects", label: "Delivered" },
-  { value: String(TeamData.Members.length), caption: "People", label: "On our team" },
-  { value: String(demoServices.length), caption: "Service areas", label: "Designed around your needs" },
+  { value: 85, caption: "build Real", label: "Projects" },
+  { value: 90, caption: "Clients", label: "Satisfaction" },
+  { value: 95, caption: "Practical Training", label: "Approach" },
 ];
 
 const About = () => {
@@ -92,15 +91,23 @@ const About = () => {
 
       <div className="pt-2">
         <AboutusComponent />
-        <section aria-label="Syed Tec Company at a glance" className="bg-white px-4 py-8 sm:px-6 sm:py-12">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-slate-200 rounded-2xl border border-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            {aboutStats.map((stat) => (
-              <div key={stat.label} className="flex min-h-32 flex-col items-center justify-center px-4 py-6 text-center sm:min-h-40 sm:py-7">
-                <p className="text-4xl font-semibold leading-none tracking-tight text-slate-900 sm:text-5xl">{stat.value}</p>
-                <p className="mt-3 text-sm text-slate-500">{stat.caption}</p>
-                <p className="mt-1 text-sm font-medium text-slate-800">{stat.label}</p>
+        <section aria-label="Company achievements" className="mt-8 bg-white px-2 py-8 sm:px-3 md:mt-10 lg:mt-16 lg:px-5">
+          <div className="overflow-hidden rounded-[22px] border border-[#d1d1d1] bg-white">
+            <div className="flex items-stretch">
+            {aboutStats.map((stat, index) => (
+              <div key={stat.label} className="relative flex min-w-0 flex-1 flex-col items-center justify-center px-1.5 py-4 text-center sm:px-4 sm:py-6 md:py-8">
+                {index > 0 && (
+                  <div aria-hidden="true" className="absolute left-0 top-1/2 h-12 w-px -translate-y-1/2 bg-[#e5e5e5] sm:h-16 md:h-20" />
+                )}
+                <h2 className="inline-flex w-max max-w-full items-center justify-center text-2xl font-medium leading-none text-[#1a1a1a] sm:text-5xl lg:text-[64px]">
+                  <AnimatedNumber number={stat.value} />
+                  <span>%</span>
+                </h2>
+                <p className="mt-2 text-[10px] leading-tight text-gray-500 sm:text-sm">{stat.caption}</p>
+                <p className="mt-1 text-[11px] font-medium leading-tight text-black sm:text-base">{stat.label}</p>
               </div>
             ))}
+            </div>
           </div>
         </section>
         <StoryComponent />

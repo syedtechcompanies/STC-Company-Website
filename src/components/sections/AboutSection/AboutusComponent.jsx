@@ -1,24 +1,31 @@
 const AboutusComponent = () => (
-    <section className="w-full bg-white px-3 pt-1 sm:px-4">
-        <div className="relative mx-auto min-h-[360px] w-full max-w-7xl overflow-hidden rounded-b-2xl bg-primary sm:min-h-[480px] lg:min-h-[600px]">
+    <section className="mt-28 w-full bg-white px-2 sm:px-3">
+        <div className="relative mx-auto aspect-[16/9] w-full overflow-hidden rounded-2xl bg-primary">
             <img
-                src="https://res.cloudinary.com/dzo12ba3f/image/upload/v1778054308/ssi-frontend-media/file_l3rctm.jpg"
-                alt="Syed Tec Company founder at work"
-                className="absolute inset-0 h-full w-full object-cover object-top sm:left-[14%] sm:w-[120%] sm:max-w-none"
+                src="/assets/hero.png"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl brightness-75"
+            />
+            <img
+                src="/assets/hero.png"
+                alt="Syed Tech Company founder in his office"
+                className="absolute inset-0 h-full w-full scale-100 object-cover object-center md:scale-[0.88]"
                 loading="eager"
                 fetchPriority="high"
-                onError={(event) => { event.currentTarget.style.display = "none"; }}
             />
-            {/* Neutral dark overlay keeps the text readable on any photo */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/10" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/95 via-black/75 via-45% to-transparent to-75% sm:from-black/95 sm:via-black/80 sm:via-42% sm:to-transparent sm:to-62%" />
 
-            <div className="relative z-10 flex min-h-[360px] items-center px-5 py-12 sm:min-h-[480px] sm:px-10 lg:min-h-[600px] lg:translate-y-10 lg:px-14">
-                <div className="max-w-[600px]">
-                    <h1 className="text-5xl font-bold leading-[1.02] tracking-[-0.04em] text-white sm:text-6xl lg:text-[72px]">
+            <div className="absolute inset-0 z-10 flex items-center p-5 sm:p-8 lg:p-16">
+                <div className="flex max-w-[560px] flex-col items-start text-left lg:max-w-[40%]">
+                    <h1 className="text-4xl font-bold leading-none tracking-tight text-white sm:text-6xl lg:text-7xl">
                         About Us
                     </h1>
-                    <p className="mt-5 max-w-[520px] text-base font-medium leading-relaxed text-white/95 sm:text-lg">
-                        We build reliable websites, mobile apps and software that make everyday work easier. Our team turns business ideas into clear, useful digital products.
+                    <p className="mt-2.5 max-w-[215px] text-[10px] leading-snug text-white/90 sm:hidden">
+                        Practical IT training and custom software engineering in Bannu—turning ambitious learners into builders through real projects, modern tech stacks, and hands-on mentorship.
+                    </p>
+                    <p className="mt-3 hidden max-w-[220px] text-xs leading-relaxed text-white/95 sm:mt-5 sm:block sm:max-w-[440px] sm:text-base lg:text-lg">
+                        Where hands-on technology training and custom software engineering come together in Bannu. We bridge the gap between classroom theory and industry demand through real-world projects, modern development workflows, and direct mentorship—helping students build job-ready portfolios and freelancing careers while delivering reliable web platforms and digital solutions that help businesses launch, operate, and scale with confidence.
                     </p>
                 </div>
             </div>
