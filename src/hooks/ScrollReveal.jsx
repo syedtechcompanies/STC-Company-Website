@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 
-// Wipe-down reveal when the element scrolls into view.
+// Fade-up reveal when the element scrolls into view.
 const ScrollReveal = ({ children, className = '', delay = 0 }) => {
   const wrapperRef = useRef(null);
 
@@ -10,9 +10,10 @@ const ScrollReveal = ({ children, className = '', delay = 0 }) => {
     if (!el) return;
 
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
 
-    // Start hidden (before first paint) so the content never "pops" and then re-hides.
-    gsap.set(el, { clipPath: 'inset(0% 0% 100% 0%)' });
+    // Keep geometry observable so the IntersectionObserver can detect entry.
+    gsap.set(el, { opacity: 0, y: 24 });
 
     let tween;
     const observer = new IntersectionObserver(
@@ -20,11 +21,12 @@ const ScrollReveal = ({ children, className = '', delay = 0 }) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
         tween = gsap.to(el, {
-          clipPath: 'inset(0% 0% 0% 0%)',
-          duration: 1.1,
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
           delay,
           ease: 'power3.out',
-          clearProps: 'clipPath',
+          clearProps: 'opacity,transform',
         });
       },
       { threshold: 0.05, rootMargin: '0px 0px -10% 0px' }
@@ -34,7 +36,7 @@ const ScrollReveal = ({ children, className = '', delay = 0 }) => {
     return () => {
       observer.disconnect();
       tween?.kill();
-      gsap.set(el, { clearProps: 'clipPath' });
+      gsap.set(el, { clearProps: 'opacity,transform' });
     };
   }, [delay]);
 

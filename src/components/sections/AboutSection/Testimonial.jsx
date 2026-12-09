@@ -52,16 +52,16 @@ const Testimonial = () => {
   return (
     <section
       ref={sectionRef}
-      className="min-h-0 bg-[#171717] w-full flex justify-center items-center text-white py-10 md:py-12 lg:py-14 px-4 md:px-6 lg:px-8"
+      className="relative left-1/2 -mb-2 flex min-h-[100svh] w-screen -translate-x-1/2 items-center justify-center overflow-hidden bg-[#171717] px-4 py-10 text-white md:px-6 md:py-12 lg:px-8 lg:py-14"
     >
-      <div className="flex flex-col lg:flex-row gap-8 md:gap-12 lg:gap-15 items-center justify-center max-w-7xl mx-auto">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col items-center justify-center gap-8 md:gap-12 lg:flex-row lg:gap-12 xl:gap-16">
 
         {/* Image Section */}
-        <div ref={imageRef} className="w-full lg:w-auto flex justify-center">
-            <div className="h-64 sm:h-72 md:h-80 lg:h-[360px] w-full sm:w-auto">
+      <div ref={imageRef} className="flex w-full justify-center lg:w-[min(34vw,420px)] lg:shrink-0">
+        <div className="h-72 w-full max-w-[350px] sm:h-[400px] sm:max-w-[380px] lg:h-[min(70vh,520px)] lg:max-w-none">
             <img
               src={current.img}
-              className="rounded-[40px] w-full sm:w-80 md:w-90 lg:w-100 h-full object-cover shadow-2xl grayscale"
+            className="h-full w-full rounded-[40px] object-cover object-center shadow-2xl grayscale"
               alt={current.name || "Client testimonial"}
               decoding="async"
             />
@@ -69,7 +69,7 @@ const Testimonial = () => {
         </div>
 
         {/* Content Section */}
-        <div ref={contentRef} className="w-full lg:w-[60%] flex justify-center flex-col gap-6 md:gap-8 lg:gap-10 text-center lg:text-left">
+        <div ref={contentRef} className="flex w-full flex-col justify-center gap-6 text-center md:gap-8 lg:flex-1 lg:gap-10 lg:text-left">
 
           {/* Quote Icon */}
           <div className="flex justify-center lg:justify-start">
@@ -87,7 +87,7 @@ const Testimonial = () => {
               Testimonials
             </p>
 
-            <h2 className="text-[24px] sm:text-[30px] md:text-[36px] lg:text-[40px] font-medium tracking-tighter leading-[1.2]">
+            <h2 className="text-[24px] font-medium leading-[1.2] tracking-tighter sm:text-[30px] md:text-[36px] lg:text-[40px] xl:text-[52px]">
               {current.h1}
             </h2>
 
