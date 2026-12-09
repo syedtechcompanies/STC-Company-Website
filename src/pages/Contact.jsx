@@ -189,7 +189,7 @@ const ContactPage = () => {
         // Social Media
         twitterCard="summary_large_image"
         // ✅ Schema Options
-        isLocalBusiness={true} // ✅ Local Business Schema
+        isLocalBusiness={false}
         isBreadcrumb={true} // ✅ Breadcrumb Schema
         breadcrumbItems={[
           { name: "Home", url: "https://www.ssibannu.com/" },
@@ -222,8 +222,8 @@ const ContactPage = () => {
           <div className="grid min-w-0 gap-6 xl:grid-cols-2 xl:gap-8">
             <div className="relative h-[280px] min-w-0 overflow-hidden rounded-3xl border border-border-light bg-white sm:h-[340px]">
               <img
-                src="/images/About-image.JPEG"
-                alt="Syed Tech Company office in Bannu"
+                src="https://res.cloudinary.com/dzo12ba3f/image/upload/v1778054308/ssi-frontend-media/file_l3rctm.jpg"
+                alt="Syed Tech Company founder at work"
                 className="absolute inset-0 h-full w-full object-cover object-top"
                 loading="lazy"
               />

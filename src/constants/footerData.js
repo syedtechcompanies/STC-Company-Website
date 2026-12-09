@@ -2,7 +2,7 @@
 
 export const NAV_COLUMNS = [
     {
-        heading: "Explore",
+        heading: "Navigations",
         links: [
             { label: "Home", href: "/" },
             { label: "About us", href: "/about" },
@@ -33,19 +33,6 @@ export const NAV_COLUMNS = [
 
 
 export const FooterLists = {
-    brand: {
-        name: "STC",
-        description:
-            "Turning business challenges into clear, capable digital experiences.",
-        logo: "logo.svg",
-    },
-
-    newsletter: {
-        heading: "Product ideas, delivered",
-        placeholder: "Your work email",
-        button: "Join updates",
-    },
-
     copyright: {
         text: `© ${new Date().getFullYear()} Syed Tec Company. All rights reserved.`,
     },
