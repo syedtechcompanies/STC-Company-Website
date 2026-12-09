@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowBtn } from "../UI/ArrowBtn";
 import { SecHeading } from "../UI/Secheading";
 import { ServicesData } from "../../constants/HomeData.js";
-import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { FaChevronDown } from "react-icons/fa";
 
 const VISIBLE_TAGS = 3;
 
@@ -61,25 +61,10 @@ const ServiceRow = ({
                 {/* RIGHT: ICON */}
                 <div className="relative shrink-0 w-7 h-7 sm:w-8 sm:h-8">
 
-                    {/* Default */}
-                    <span
-                        className="absolute right-0 sm:right-4 flex items-center justify-center transition-opacity duration-300"
-                        style={{ opacity: isExpanded ? 0 : 1 }}
-                    >
+                    <span className="absolute right-0 sm:right-4 flex items-center justify-center">
                         <ArrowBtn
-                            Icon={isExpanded ? FaChevronUp : FaChevronDown}
-                            tabIndex={-1}
-                            aria-hidden="true"
-                        />
-                    </span>
-
-                    {/* Expanded */}
-                    <span
-                        className="absolute right-0 sm:right-4 flex items-center justify-end transition-opacity duration-300"
-                        style={{ opacity: isExpanded ? 1 : 0 }}
-                    >
-                        <ArrowBtn
-                            Icon={isExpanded ? FaChevronUp : FaChevronDown}
+                            Icon={FaChevronDown}
+                            className={`service-toggle ${isExpanded ? "is-expanded" : ""}`}
                             tabIndex={-1}
                             aria-hidden="true"
                         />
@@ -162,13 +147,14 @@ const Services = () => {
         hoveredId === id || activeId === id;
 
     return (
-        <section className="bg-white py-8 lg:py-10 px-4">
+        <section className="services-section bg-white py-8 lg:py-10 px-4">
             <div className="max-w-330 mx-auto">
 
                 {/* HEADER */}
                 <div className="mb-5">
                     <ArrowBtn
                         label="Our Services"
+                        className="services-intro-cta"
                         iconBg="bg-black"
                         iconColor="text-white"
                         textColor="text-black"

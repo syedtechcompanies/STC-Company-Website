@@ -24,11 +24,11 @@ const pickDomProps = (props) =>
         )
     );
 
-export const ArrowBtn = ({ label, onClick, disabled = false, Icon, to, ...props }) => {
+export const ArrowBtn = ({ label, onClick, disabled = false, Icon, to, className: customClassName = "", ...props }) => {
     const btnRef = useRef(null);
     const rest = pickDomProps(props);
     const ButtonIcon = Icon || ICON_BY_LABEL[label] || BsArrowUpRight;
-    const className = `site-cta group text-sm font-semibold disabled:transform-none ${label ? "" : "site-cta-iconly"}`;
+    const className = `site-cta group text-sm font-semibold disabled:transform-none ${label ? "" : "site-cta-iconly"} ${customClassName}`;
 
     // Layout effect = the start state is applied before the first paint (no flicker).
     useLayoutEffect(() => {

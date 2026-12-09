@@ -202,6 +202,60 @@
   .site-cta-contact::before {
     background: rgb(255 255 255 / 0.08);
   }
+
+  .services-section .services-intro-cta {
+    min-height: 60px;
+    padding: 6px 7px 6px 22px;
+    gap: 14px;
+    letter-spacing: -0.01em;
+  }
+
+  .services-section .services-intro-cta .site-cta-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .services-section .service-toggle {
+    width: 60px;
+    height: 60px;
+    min-height: 60px;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .services-section .service-toggle .site-cta-icon {
+    width: 44px !important;
+    height: 44px !important;
+    border: 1px solid rgb(255 255 255 / 0.9);
+    color: #1f2937;
+    background: #d8dadd;
+    transition: background-color 250ms ease, transform 350ms var(--ease-smooth);
+  }
+
+  @media (hover: hover) {
+    .services-section .service-toggle:hover .site-cta-icon {
+      background: white;
+      transform: scale(1.06);
+    }
+  }
+
+  .services-section .service-toggle.is-expanded .site-cta-icon {
+    transform: rotate(180deg);
+    background: white;
+  }
+
+  .services-section .service-toggle.is-expanded:hover .site-cta-icon {
+    transform: rotate(180deg) scale(1.06);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .services-section .service-toggle,
+    .services-section .service-toggle .site-cta-icon {
+      transition: none;
+    }
+  }
 }
 
 @keyframes marquee {
