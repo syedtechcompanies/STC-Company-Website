@@ -1,12 +1,9 @@
-import { createElement, useId, useState } from "react";
+import { createElement } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUp, Check } from "lucide-react";
 import { UseInViewWrapper } from "../UI/UseInViewWrapper";
 
 import { NAV_COLUMNS, FooterLists } from "../../constants/footerData.js";
 import { socialLinks } from "../../constants/socialLinks.js";
-
-const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
 
 // ─── SocialIcon ───────────────────────────────────────────────────────────────
 const SocialIcon = ({ href, label, Icon }) => (
@@ -16,112 +13,14 @@ const SocialIcon = ({ href, label, Icon }) => (
     rel="noopener noreferrer"
     aria-label={label}
     className="
-      flex h-10 w-10 items-center justify-center rounded-full
-      border border-border-dark bg-white/[0.03] text-text-muted
-      transition-colors duration-200
-      hover:border-white/30 hover:bg-white/10 hover:text-white
+      flex items-center justify-center text-text-muted
+      transition-colors duration-200 hover:text-white
       focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
     "
   >
-    {createElement(Icon, { size: 17, "aria-hidden": true })}
+    {createElement(Icon, { size: 21, "aria-hidden": true })}
   </a>
 );
-
-// ─── NewsletterForm ───────────────────────────────────────────────────────────
-const NewsletterForm = () => {
-  const inputId = useId();
-  const messageId = useId();
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState("idle"); // idle | error | success
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const normalizedEmail = email.trim();
-    if (!EMAIL_REGEX.test(normalizedEmail)) {
-      setStatus("error");
-      return;
-    }
-
-    const message = encodeURIComponent(`Please add ${normalizedEmail} to STC updates.`);
-    const popup = window.open(`https://wa.me/923213268095?text=${message}`, "_blank");
-    if (popup) {
-      popup.opener = null;
-      setStatus("success");
-      setEmail("");
-    } else {
-      setStatus("error");
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="w-full max-w-md">
-      <label
-        htmlFor={inputId}
-        className="mb-3 block text-base font-semibold text-text-primary"
-      >
-        Get our latest updates
-      </label>
-
-      <div
-        className={`
-          flex items-center gap-2 rounded-full border bg-white/[0.03] p-1.5 pl-5
-          transition-colors duration-200
-          focus-within:border-white/40
-          ${status === "error" ? "border-accent" : "border-border-dark"}
-        `}
-      >
-        <input
-          id={inputId}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            if (status !== "idle") setStatus("idle");
-          }}
-          placeholder="you@example.com"
-          aria-invalid={status === "error"}
-          aria-describedby={messageId}
-          className="
-            min-w-0 flex-1 bg-transparent py-2.5 text-sm
-            text-text-primary outline-none placeholder:text-text-label
-          "
-        />
-        <button
-          type="submit"
-          aria-label="Subscribe to newsletter"
-          className="
-            flex h-11 w-11 shrink-0 items-center justify-center rounded-full
-            bg-secondary text-text-dark
-            transition-colors duration-200
-            hover:bg-white
-            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
-          "
-        >
-          <ArrowRight size={18} aria-hidden="true" />
-        </button>
-      </div>
-
-      <p
-        id={messageId}
-        role="status"
-        aria-live="polite"
-        className={`mt-3 flex min-h-5 items-center gap-1.5 text-sm ${
-          status === "error" ? "text-accent" : "text-text-muted"
-        }`}
-      >
-        {status === "success" && (
-          <>
-            <Check size={14} aria-hidden="true" />
-            WhatsApp opened. Send the message to request updates.
-          </>
-        )}
-        {status === "error" && "We couldn't open WhatsApp. Please try again."}
-      </p>
-    </form>
-  );
-};
 
 // ─── FooterLink (internal → router Link, external/anchor → <a>) ──────────────
 const FooterLink = ({ href, label }) => {
@@ -150,33 +49,27 @@ const Footer = () => (
         <div
           className="
             grid grid-cols-1 gap-12 py-14
-            lg:grid-cols-12 lg:gap-8 lg:py-16
+            lg:grid-cols-[minmax(0,1fr)_132px_297px] lg:gap-x-10 lg:gap-y-0 lg:pt-28 lg:pb-24
           "
         >
           {/* Brand */}
-          <div className="lg:col-span-4">
+          <div>
             <Link
               to="/"
               aria-label="Syed Tec Company home"
-              className="inline-flex items-center gap-3"
+              className="inline-flex items-center gap-4"
             >
               <img
                 src="/assets/stclogo-transparent.png"
                 alt="Syed Tec Company"
-                className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20"
+                className="h-16 w-16 shrink-0 object-contain sm:h-[76px] sm:w-[76px]"
               />
-              <span className="text-3xl font-bold tracking-wide text-white sm:text-4xl">
+              <span className="text-5xl font-bold tracking-wide text-white sm:text-6xl">
                 STC
               </span>
             </Link>
 
-            {FooterLists.brand?.description && (
-              <p className="mt-5 max-w-xs text-sm leading-relaxed text-text-muted">
-                {FooterLists.brand.description}
-              </p>
-            )}
-
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-6 flex items-center gap-6">
               {socialLinks.map((s) => (
                 <SocialIcon key={s.label} {...s} />
               ))}
@@ -188,11 +81,11 @@ const Footer = () => (
             aria-label="Footer"
             className="
               grid grid-cols-2 gap-x-8 gap-y-10
-              sm:gap-x-12 lg:col-span-4 lg:col-start-6
+              sm:gap-x-12 lg:contents
             "
           >
             {NAV_COLUMNS.map((col) => (
-              <div key={col.heading}>
+              <div key={col.heading} className="lg:pt-2">
                 <h3 className="mb-4 font-semibold tracking-wide text-text-primary">
                   {col.heading}
                 </h3>
@@ -206,45 +99,16 @@ const Footer = () => (
               </div>
             ))}
           </nav>
-
-          {/* Newsletter */}
-          <div className="lg:col-span-3 lg:justify-self-end">
-            <NewsletterForm />
-          </div>
         </div>
       </UseInViewWrapper>
 
       {/* Bottom bar */}
       <div
         className="
-          flex flex-col items-center justify-between gap-4
-          border-t border-border-dark py-6 text-center
-          sm:flex-row sm:text-left
+          border-t border-border-dark py-8 text-center
         "
       >
         <p className="text-sm text-text-muted">{FooterLists.copyright.text}</p>
-
-        <button
-          type="button"
-          onClick={() =>
-            window.scrollTo({
-              top: 0,
-              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                ? "auto"
-                : "smooth",
-            })
-          }
-          className="
-            inline-flex items-center gap-2 rounded-full border border-border-dark
-            px-4 py-2 text-sm text-text-muted
-            transition-colors duration-200
-            hover:border-white/30 hover:text-text-primary
-            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white
-          "
-        >
-          Back to top
-          <ArrowUp size={14} aria-hidden="true" />
-        </button>
       </div>
     </div>
   </footer>

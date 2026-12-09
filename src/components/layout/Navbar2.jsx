@@ -72,10 +72,10 @@ function Navbar2() {
     };
   }, [menuOpen]);
 
-  // Close mobile menu on viewport resize past the lg breakpoint
+  // Close mobile menu on viewport resize past the md breakpoint
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) {
+      if (window.innerWidth >= 768) {
         setMenuOpen(false);
       }
     };
@@ -113,7 +113,7 @@ function Navbar2() {
       key={label}
       to={path}
       aria-current={isActive(path) ? "page" : undefined}
-      className="relative px-4 py-2 text-base font-medium rounded-full group"
+      className="relative px-2.5 py-2 text-sm font-medium rounded-full group"
     >
       <span
         className={`block transition-all duration-300 ease-smooth group-hover:-translate-y-full group-hover:opacity-0 ${
@@ -149,13 +149,13 @@ function Navbar2() {
       <nav
         ref={navbarRef}
         aria-label="Primary"
-        className="fixed top-3 sm:top-5 left-1/2 -translate-x-1/2 z-50 flex items-center bg-white/95 backdrop-blur-md rounded-full border border-gray-200 shadow-lg max-w-[calc(100vw-24px)]"
+        className={`fixed top-3 sm:top-6 left-1/2 -translate-x-1/2 z-50 flex h-[68px] w-max items-center bg-white/95 backdrop-blur-md rounded-full border border-gray-200 shadow-lg max-w-[calc(100vw-24px)] transition-[width] duration-[400ms] ease-smooth md:h-[54px] ${
+          isExpanded ? "md:w-[700px]" : "md:w-[250px]"
+        }`}
         style={{
-          height: "68px",
           paddingLeft: "14px",
           paddingRight: "14px",
-          width: "max-content",
-          justifyContent: "space-between",
+          justifyContent: "flex-start",
           gap: "12px",
           overflow: "visible",
         }}
@@ -165,8 +165,8 @@ function Navbar2() {
           aria-label="Syed Tec Company home"
           className="block rounded-full overflow-hidden bg-white border border-gray-200 shrink-0"
           style={{
-            width: isExpanded ? "56px" : "40px",
-            height: isExpanded ? "56px" : "40px",
+            width: isExpanded ? "44px" : "40px",
+            height: isExpanded ? "44px" : "40px",
             transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
           }}
         >
@@ -198,9 +198,9 @@ function Navbar2() {
 
         {/* Desktop Links */}
         <div
-          className="items-center shrink-0 lg:flex hidden"
+          className="items-center min-w-0 flex-1 md:flex hidden"
           style={{
-            gap: "8px",
+            justifyContent: "space-around",
             opacity: isExpanded ? 1 : 0,
             maxWidth: isExpanded ? "600px" : "0px",
             overflow: "visible",
@@ -210,8 +210,8 @@ function Navbar2() {
         >
           {navLink("HOME", "/")}
           {navLink("ABOUT", "/about")}
-          {navLink("PROJECTS", "/projects")}
           {navLink("SERVICES", "/services")}
+          {navLink("PROJECTS", "/projects")}
           {navLink("TEAM", "/team")}
         </div>
 
@@ -220,7 +220,7 @@ function Navbar2() {
           {/* Contact */}
           <Link
             to="/contact"
-            className="site-cta site-cta-contact navbar-contact-cta group lg:flex hidden text-sm font-semibold"
+            className="site-cta site-cta-contact navbar-contact-cta navbar-contact-cta-desktop md:flex hidden text-xs font-semibold"
             style={{
               opacity: isExpanded ? 1 : 0,
               maxWidth: isExpanded ? "160px" : "0px",
@@ -231,7 +231,6 @@ function Navbar2() {
             }}
           >
             CONTACT
-            <AnimatedPaperPlane />
           </Link>
 
           {/* Hamburger */}
@@ -243,7 +242,7 @@ function Navbar2() {
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="lg:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 rounded-full hover:bg-gray-100"
+            className="md:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 rounded-full hover:bg-gray-100"
           >
             <span
               className={`w-5 h-0.5 bg-gray-800 rounded-full transition-all duration-300 ${
@@ -268,12 +267,12 @@ function Navbar2() {
       {menuOpen && (
         <>
           <div
-            className="fixed inset-0 bg-black/20 z-40 lg:hidden animate-fadeIn"
+            className="fixed inset-0 bg-black/20 z-40 md:hidden animate-fadeIn"
             onClick={() => setMenuOpen(false)}
           />
           <div
             id="mobile-menu"
-            className="fixed z-50 lg:hidden bg-white rounded-2xl border border-gray-200 shadow-xl animate-slideDown overflow-hidden flex flex-col top-[calc(88px+env(safe-area-inset-top))] sm:top-[calc(96px+env(safe-area-inset-top))]"
+            className="fixed z-50 md:hidden bg-white rounded-2xl border border-gray-200 shadow-xl animate-slideDown overflow-hidden flex flex-col top-[calc(88px+env(safe-area-inset-top))] sm:top-[calc(96px+env(safe-area-inset-top))]"
             style={{
               left: "50%",
               transform: "translateX(-50%)",
@@ -296,8 +295,8 @@ function Navbar2() {
             >
             {mobileLink("HOME", "/")}
             {mobileLink("ABOUT", "/about")}
-            {mobileLink("PROJECTS", "/projects")}
             {mobileLink("SERVICES", "/services")}
+            {mobileLink("PROJECTS", "/projects")}
             {mobileLink("TEAM", "/team")}
 
             <div className="h-px bg-gray-100 my-1" />
@@ -330,6 +329,12 @@ function Navbar2() {
           min-height: 46px;
           gap: 8px;
           padding: 6px 8px 6px 16px;
+        }
+        .navbar-contact-cta-desktop {
+          min-height: 38px;
+          gap: 0;
+          justify-content: center;
+          padding: 8px 20px;
         }
         .navbar-contact-cta .site-cta-icon {
           width: 34px;
