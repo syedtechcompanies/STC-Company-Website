@@ -1,197 +1,80 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { BsArrowUpRight } from "react-icons/bs";
-import Folder from "../UI/Folder";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Code2, ShoppingCart, Smartphone, WandSparkles } from "lucide-react";
 import { demoServiceDetails, demoServices } from "../../constants/demoData.js";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Responsive folder size (spread pages must fit the screen width)
-// ─────────────────────────────────────────────────────────────────────────────
-const getFolderSize = () => {
-  if (typeof window === "undefined") return 1.3;
-  if (window.innerWidth < 480) return 0.75;
-  if (window.innerWidth < 1024) return 1;
-  return 1.3;
-};
+const CATEGORY_ICONS = [Code2, Smartphone, WandSparkles, ShoppingCart];
 
-const useFolderSize = () => {
-  const [size, setSize] = useState(getFolderSize);
-
-  useEffect(() => {
-    const onResize = () => setSize(getFolderSize());
-    window.addEventListener("resize", onResize, { passive: true });
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  return size;
-};
-
-// Scales with the folder size (--folder-scale is set by the Folder component)
-const px = (n) => `calc(${n}px * var(--folder-scale, 1))`;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Page shown inside the folder (one per sub service).
-// Clicking the card only zooms it. Details open from the arrow button.
-// ─────────────────────────────────────────────────────────────────────────────
-const ServicePage = ({ title, subtitle, image, onOpen }) => {
-  const btnRef = useRef(null);
-
-  // Folder starts a drag on pointerdown. Stop it here so the button click works.
-  useEffect(() => {
-    const node = btnRef.current;
-    if (!node) return undefined;
-    const stop = (event) => event.stopPropagation();
-    node.addEventListener("pointerdown", stop);
-    return () => node.removeEventListener("pointerdown", stop);
-  }, []);
-
-  return (
-    <div className="flex h-full flex-col bg-white">
-      <img
-        src={image}
-        alt=""
-        draggable={false}
-        loading="lazy"
-        className="pointer-events-none w-full shrink-0 object-cover"
-        style={{ height: px(46) }}
-      />
-
-      <div
-        className="flex flex-1 flex-col"
-        style={{ gap: px(4), padding: px(8) }}
-      >
-        <span
-          className="line-clamp-2 font-semibold text-text-dark"
-          style={{ fontSize: px(10.5), lineHeight: 1.15 }}
-        >
-          {title}
-        </span>
-
-        {subtitle && (
-          <span
-            className="line-clamp-2 text-text-label"
-            style={{ fontSize: px(8.5), lineHeight: 1.3 }}
-          >
-            {subtitle}
-          </span>
-        )}
-
-        <button
-          ref={btnRef}
-          type="button"
-          aria-label={`View details: ${title}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onOpen();
-          }}
-          onKeyDown={(event) => event.stopPropagation()}
-          className="mt-auto flex w-full cursor-pointer items-center justify-between rounded-full bg-primary text-white transition-colors duration-200 hover:bg-accent-dark"
-          style={{
-            padding: `${px(3)} ${px(3)} ${px(3)} ${px(8)}`,
-            fontSize: px(8.5),
-          }}
-        >
-          <span className="font-medium">View details</span>
-          <span
-            className="flex items-center justify-center rounded-full bg-white text-primary"
-            style={{ width: px(16), height: px(16) }}
-          >
-            <BsArrowUpRight style={{ width: px(8), height: px(8) }} />
-          </span>
-        </button>
-      </div>
-    </div>
-  );
-};
-
-const buildFolderItems = (category, onOpen) =>
-  (category.subCategories ?? []).map((sub) => {
-    const details = demoServiceDetails[sub.id];
-    return {
-      id: sub.id,
-      title: sub.title,
-      content: (
-        <ServicePage
-          title={sub.title}
-          subtitle={details?.subtitle}
-          image={details?.images?.[0] ?? category.thumbnail}
-          onOpen={() => onOpen(sub.id, category._id)}
-        />
-      ),
-    };
-  });
-
-// ─────────────────────────────────────────────────────────────────────────────
-// ServicesFolders Section
-// ─────────────────────────────────────────────────────────────────────────────
 const ServicesFolders = () => {
-  const navigate = useNavigate();
-  const size = useFolderSize();
+  const [selectedId, setSelectedId] = useState(demoServices[0]?._id);
+  const selected = demoServices.find((item) => item._id === selectedId) ?? demoServices[0];
+  const subService = selected?.subCategories?.[0];
+  const details = subService ? demoServiceDetails[subService.id] : null;
 
-  const folders = useMemo(() => {
-    const openService = (subId, categoryId) =>
-      navigate(`/services/${subId}/${categoryId}`);
-
-    return demoServices.map((category) => ({
-      category,
-      items: buildFolderItems(category, openService),
-    }));
-  }, [navigate]);
+  if (!selected || !subService) return null;
 
   return (
-    <section id="services-folders" className="pb-16 lg:pb-20">
-      <div className="max-w-330 mx-auto px-3">
-        <div className="px-2 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
-          <div className="mx-auto mb-8 max-w-xl text-center lg:mb-12">
-            <h2 className="text-3xl font-semibold tracking-tight text-text-dark md:text-4xl">
-              Open a folder, pick a service
-            </h2>
-            <p className="mt-3 text-text-label md:text-lg">
-              Click a folder to open it, click a page to bring it forward, then
-              use its arrow button to see the full service details.
-            </p>
-          </div>
+    <section id="services-folders" className="bg-white px-4 pb-20 pt-8 sm:px-6 lg:px-8 lg:pb-24">
+      <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-[300px_minmax(0,1fr)] md:gap-8">
+        <nav aria-label="Service categories" className="flex flex-col gap-2">
+          {demoServices.map((category, index) => {
+            const Icon = CATEGORY_ICONS[index] ?? Code2;
+            const isSelected = category._id === selected._id;
 
-          <div className="flex flex-wrap justify-center gap-x-8 gap-y-12 sm:gap-y-16">
-            {folders.map(({ category, items }) => (
-              <div
+            return (
+              <button
                 key={category._id}
-                className="flex w-full min-w-0 flex-col items-center pt-2 sm:w-[calc(50%-1rem)] sm:pt-4 lg:w-[calc(33.333%-1.34rem)]"
+                type="button"
+                onClick={() => setSelectedId(category._id)}
+                aria-pressed={isSelected}
+                className={`flex min-h-[52px] items-center gap-3 rounded-2xl px-4 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
+                  isSelected
+                    ? "bg-[#101729] text-white"
+                    : "bg-[#f0f4f8] text-[#101729] hover:bg-[#e5edf7]"
+                }`}
               >
-                <Folder
-                  label={category.title}
-                  items={items}
-                  mode="flap"
-                  variant="glass"
-                  layout="spread"
-                  color="#0062F7"
-                  paperColor="#ffffff"
-                  tabPosition="right"
-                  openOn="click"
-                  size={size}
-                  frost={0.8}
-                  tilt={0.5}
-                  speed={1}
-                  bounce={0.4}
-                  peek
-                  intro
-                  draggable
-                  zoomOnClick
-                  theme="light"
-                />
+                <Icon className={`h-5 w-5 shrink-0 ${isSelected ? "text-white" : "text-blue-600"}`} strokeWidth={1.8} />
+                <span>{category.title}</span>
+              </button>
+            );
+          })}
+        </nav>
 
-                <div className="mt-8 text-center">
-                  <h3 className="text-xl font-semibold tracking-tight text-text-dark">
-                    {category.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-text-label">
-                    {items.length} {items.length === 1 ? "service" : "services"}
-                  </p>
-                </div>
-              </div>
-            ))}
+        <article className="grid min-h-[360px] gap-8 rounded-[26px] border border-[#e1e8f0] bg-white p-7 sm:p-9 md:grid-cols-[minmax(0,1fr)_minmax(240px,360px)] md:items-center md:p-10">
+          <div className="flex flex-col items-start">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">
+              {`Service ${String(demoServices.indexOf(selected) + 1).padStart(2, "0")}`}
+            </span>
+            <h2 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-[#101729] sm:text-3xl">
+              {selected.title}
+            </h2>
+            <p className="mt-4 max-w-lg text-sm leading-6 text-slate-600 sm:text-base">
+              {details?.subtitle ?? `Explore our ${selected.title.toLowerCase()} services, planned around your business needs.`}
+            </p>
+            <span className="mt-4 inline-flex rounded-full border border-[#d8e0eb] px-3 py-1 text-xs text-slate-700">
+              {subService.title}
+            </span>
+            <Link
+              to="/contact"
+              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#101729] px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+            >
+              Get in touch
+            </Link>
           </div>
-        </div>
+
+          <div className="relative min-h-[260px] overflow-hidden rounded-2xl bg-[#fff3c4] md:min-h-[330px]">
+            {details?.images?.[0] ? (
+              <img
+                src={details.images[0]}
+                alt={`${selected.title} service`}
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            ) : (
+              <div className="grid h-full min-h-[220px] place-items-center text-sm text-slate-600">Service image</div>
+            )}
+          </div>
+        </article>
       </div>
     </section>
   );
