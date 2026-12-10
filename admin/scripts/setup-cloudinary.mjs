@@ -3,7 +3,14 @@
 import fs from "node:fs";
 
 const env = {};
-for (const line of fs.readFileSync(new URL("../.env", import.meta.url), "utf8").split(/\r?\n/)) {
+let raw;
+try {
+  raw = fs.readFileSync(new URL("../.env", import.meta.url), "utf8");
+} catch {
+  console.error("❌ admin/.env nahi mili. Pehle: cp .env.example .env");
+  process.exit(1);
+}
+for (const line of raw.split(/\r?\n/)) {
   const i = line.indexOf("=");
   if (i > 0 && !line.trim().startsWith("#")) env[line.slice(0, i).trim()] = line.slice(i + 1).trim();
 }
@@ -19,7 +26,7 @@ const body = JSON.stringify({
   name, unsigned: true, unique_filename: true, overwrite: false,
   folder: "stc",
   disallow_public_id: true,
-  allowed_formats: "jpg,jpeg,png,webp,gif,svg,avif,mp4,webm,mov",
+  allowed_formats: "jpg,jpeg,png,webp,gif,avif,mp4,webm,mov", // no svg: it can carry scripts
 });
 const call = (url, method) => fetch(url, {
   method, body,
