@@ -175,7 +175,7 @@ const ProjectCard = ({ project }) => {
       <Link
         to={`/projectDetails/${project._id || project.id}`}
         aria-label={`View project: ${project.title || project.name}`}
-        className="group relative block aspect-[2/1] overflow-hidden rounded-[18px] bg-[#202020] shadow-lg ring-1 ring-black/5 transition-transform duration-500 ease-out hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
+        className="group relative block aspect-[4/3] overflow-hidden rounded-[18px] bg-[#202020] shadow-lg ring-1 ring-black/5 transition-transform duration-500 ease-out hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none sm:aspect-[16/10]"
       >
         {/* ── Project image ── */}
         <img
@@ -240,12 +240,11 @@ const ProjectsSection = () => {
                     src={item.logo}
                     alt={`${item.name} logo`}
                     title={item.name}
-                    className="size-11 object-contain sm:size-14"
+                    className="size-14 object-contain sm:size-16"
                     loading="lazy"
                     decoding="async"
                     onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
                   />
-                  <span>{item.name}</span>
                 </div>
               ))}
             </div>

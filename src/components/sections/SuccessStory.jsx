@@ -58,7 +58,7 @@ const SuccessStory = () => (
           <img
             src={successStoryData.image}
             alt="Client testimonial"
-            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             loading="lazy"
           />
 
@@ -126,7 +126,7 @@ const SuccessStory = () => (
                   alt={successStoryData.list[1].name}
                   loading="lazy"
                   decoding="async"
-                  className="w-12 h-12 rounded-full object-cover shrink-0"
+                  className="w-12 h-12 rounded-full object-cover object-top shrink-0"
                 />
                 <div>
                   <p className="text-sm font-semibold text-text-dark">

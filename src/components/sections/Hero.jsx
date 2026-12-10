@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { SiGithub, SiReact, SiFirebase } from "react-icons/si";
+import { SiGithub, SiReact } from "react-icons/si";
+import { FaFireFlameCurved } from "react-icons/fa6";
 import { VscVscode } from "react-icons/vsc";
 import {
   FiGlobe,
@@ -16,7 +17,7 @@ const FONT = "'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif";
 const BRAND_ICONS = {
   github: SiGithub,
   react: SiReact,
-  firebase: SiFirebase,
+  firebase: FaFireFlameCurved,
   vscode: VscVscode,
 };
 const STYLES = `
@@ -35,7 +36,7 @@ const STYLES = `
 const ICONS = [
   { name: "github", position: "left-[6%] top-[13%]", tilt: "-rotate-6", delay: "0s", entrance: "down", entranceDelay: "0.1s", brand: "github", color: "text-[#181717]" },
   { name: "react", position: "right-[6%] top-[12%]", tilt: "rotate-6", delay: "-1.5s", entrance: "down", entranceDelay: "0.24s", brand: "react", color: "text-[#61DAFB]" },
-  { name: "firebase", position: "left-[6%] top-[60%]", tilt: "rotate-6", delay: "-3s", entrance: "up", entranceDelay: "0.38s", brand: "firebase", color: "text-[#FFCA28]" },
+  { name: "firebase", position: "left-[6%] top-[60%]", tilt: "rotate-6", delay: "-3s", entrance: "up", entranceDelay: "0.38s", brand: "firebase", color: "text-[#FF9100]" },
   { name: "vscode", position: "right-[6%] top-[60%]", tilt: "-rotate-6", delay: "-4.5s", entrance: "up", entranceDelay: "0.52s", brand: "vscode", color: "text-[#007ACC]" },
 ];
 
@@ -100,7 +101,7 @@ export default function Hero({
               style={{ animationDelay: entranceDelay }}
               className={`flex h-[84px] w-[84px] items-center justify-center rounded-[20px] border border-[#E4E7EC] bg-white shadow-[0_14px_30px_-4px_rgba(16,24,40,0.13)] ${tilt} stc-icon-enter-${entrance}`}
             >
-              <Icon className={`h-10 w-10 ${color}`} brand={brand} />
+              <Icon className={`${brand === "firebase" || brand === "vscode" ? "h-14 w-14" : "h-12 w-12"} ${color}`} brand={brand} />
             </div>
           </div>
         ))}
@@ -139,7 +140,7 @@ export default function Hero({
           </div>
 
           {/* Service icons on smaller screens */}
-          <div aria-hidden="true" className="mt-10 flex justify-center gap-3 sm:gap-4 xl:hidden">
+          <div aria-hidden="true" className="mt-10 hidden justify-center gap-3 sm:flex sm:gap-4 xl:hidden">
             {ICONS.map(({ name, brand, color }) => (
               <div
                 key={name}

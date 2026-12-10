@@ -27,7 +27,7 @@ export const AboutData = {
         note: "Every engagement is measured by the value it creates for the client.",
     },
     clientsMarquee: ["client1.png", "client2.png", "client3.png"],
-    image:"/images/story-image.JPEG",
+    image:"https://res.cloudinary.com/dzblxtvh9/image/upload/v1776410357/about-hero_a6dxph.webp",
 };
 
 // PROJECTS SECTION
@@ -242,7 +242,7 @@ export const successStoryData = {
             role: "Founder, Syed Tec Company",
             feedback:
                 "We combine practical engineering with thoughtful design to make useful products.",
-            avatar: "https://res.cloudinary.com/dzblxtvh9/image/upload/v1776410358/image-1_ziuspi",
+            avatar: "https://res.cloudinary.com/dzblxtvh9/image/upload/v1776410357/about-hero_a6dxph.webp",
         },
     ],
 };

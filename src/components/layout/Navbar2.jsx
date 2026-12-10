@@ -149,14 +149,10 @@ function Navbar2() {
       <nav
         ref={navbarRef}
         aria-label="Primary"
-        className={`fixed top-3 sm:top-6 left-1/2 -translate-x-1/2 z-50 flex h-[68px] w-max items-center bg-white/95 backdrop-blur-md rounded-full border border-gray-200 shadow-lg max-w-[calc(100vw-24px)] transition-[width] duration-[400ms] ease-smooth md:h-[54px] ${
-          isExpanded ? "md:w-[700px]" : "md:w-[250px]"
+        className={`fixed top-3 sm:top-6 left-1/2 -translate-x-1/2 z-50 flex h-[68px] w-[min(320px,calc(100vw-16px))] items-center justify-between gap-2 px-2.5 sm:gap-3 sm:px-3.5 bg-white/95 backdrop-blur-md rounded-full border border-gray-200 shadow-lg max-w-[calc(100vw-16px)] transition-[width] duration-[400ms] ease-smooth md:h-[54px] ${
+          isExpanded ? "md:w-[700px]" : "md:w-[260px]"
         }`}
         style={{
-          paddingLeft: "14px",
-          paddingRight: "14px",
-          justifyContent: "flex-start",
-          gap: "12px",
           overflow: "visible",
         }}
       >
@@ -179,7 +175,7 @@ function Navbar2() {
 
         {/* Status */}
         <div
-          className="items-center gap-2 px-3 py-1.5 bg-green-50 rounded-full shrink-0 hidden sm:flex"
+          className="navbar-work-status flex items-center gap-2 px-3 py-1.5 bg-green-50 rounded-full shrink-0 md:translate-x-[5px]"
           style={{
             whiteSpace: "nowrap",
             opacity: isExpanded ? 0 : 1,
@@ -220,7 +216,7 @@ function Navbar2() {
           {/* Contact */}
           <Link
             to="/contact"
-            className="site-cta site-cta-contact navbar-contact-cta navbar-contact-cta-desktop md:flex hidden text-xs font-semibold"
+            className="site-cta site-cta-contact navbar-contact-cta navbar-contact-cta-desktop group md:flex hidden text-xs font-semibold"
             style={{
               opacity: isExpanded ? 1 : 0,
               maxWidth: isExpanded ? "160px" : "0px",
@@ -231,6 +227,7 @@ function Navbar2() {
             }}
           >
             CONTACT
+            <AnimatedPaperPlane />
           </Link>
 
           {/* Hamburger */}
@@ -325,16 +322,28 @@ function Navbar2() {
       )}
 
       <style>{`
+        @media (max-width: 767px) {
+          .navbar-work-status {
+            max-width: 220px !important;
+            opacity: 1 !important;
+            padding: 6px 10px !important;
+            pointer-events: auto !important;
+          }
+        }
         .navbar-contact-cta {
           min-height: 46px;
           gap: 8px;
           padding: 6px 8px 6px 16px;
         }
         .navbar-contact-cta-desktop {
-          min-height: 38px;
-          gap: 0;
+          min-height: 31px;
+          gap: 8px;
           justify-content: center;
-          padding: 8px 20px;
+          padding: 2px 5px 2px 14px;
+        }
+        .navbar-contact-cta-desktop .site-cta-icon {
+          width: 25px;
+          height: 25px;
         }
         .navbar-contact-cta .site-cta-icon {
           width: 34px;

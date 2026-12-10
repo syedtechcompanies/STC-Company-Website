@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import gsap from 'gsap';
-import { FaReact, FaCss } from "react-icons/fa6";
-import { BsFiletypeHtml } from "react-icons/bs";
-import { IoLogoJavascript } from "react-icons/io5";
+import { FaReact, FaHtml5, FaCss3Alt, FaJs, FaNodeJs, FaGitAlt, FaGithub, FaDocker } from "react-icons/fa6";
+import { SiMongodb, SiTailwindcss, SiTypescript, SiVite } from "react-icons/si";
 import AnimatedNumber from '../UI/AnimatedNumber';
 import ScrollReveal from '../../hooks/ScrollReveal';
 import { ArrowBtn } from '../UI/ArrowBtn';
@@ -24,124 +23,20 @@ const LINES = [`${AboutData.heading}`, `${AboutData.highlight}`];
 // const logos = ClientLogos.map((logo, i) => (
 //   <img key={i} src={`/images/clients/${logo}`} alt={`Client ${i + 1}`} className="h-8 sm:h-12 object-contain" />
 // ));
-const logos = [
-  {
-    name: "React",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
-  },
-  {
-    name: "HTML",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg",
-  },
-  {
-    name: "CSS",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg",
-  },
-  {
-    name: "JavaScript",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg",
-  },
-  {
-    name: "Node.js",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg",
-  },
-  {
-    name: "Express",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg",
-  },
-  {
-    name: "MongoDB",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg",
-  },
-  // ✅ Newly Added
-  {
-    name: "Redux",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redux/redux-original.svg",
-  },
-  {
-    name: "Git",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg",
-  },
-  {
-    name: "GitHub",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg",
-  },
-  {
-    name: "Cloudinary",
-    logo: "https://res.cloudinary.com/cloudinary-marketing/image/upload/v1599098500/creative_source/Logo/PNG/cloudinary_logo_blue_0720_2x.png",
-  },
-  {
-    name: "Tailwind CSS",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg",
-  },
-  {
-    name: "TypeScript",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg",
-  },
-  {
-    name: "Postman",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postman/postman-original.svg",
-  },
-  {
-    name: "VS Code",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg",
-  },
-
-  // 🗄️ Database & Backend
-  {
-    name: "Mongoose",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongoose/mongoose-original.svg",
-  },
-  {
-    name: "MySQL",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg",
-  },
-  {
-    name: "Firebase",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg",
-  },
-
-  // ⚙️ Dev Tools & Build
-  {
-    name: "Vite",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitejs/vitejs-original.svg",
-  },
-  {
-    name: "npm",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/npm/npm-original-wordmark.svg",
-  },
-  {
-    name: "Webpack",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/webpack/webpack-original.svg",
-  },
-
-  // ☁️ Cloud & Deployment
-  {
-    name: "Docker",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg",
-  },
-  {
-    name: "AWS",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
-  },
-  {
-    name: "Vercel",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vercel/vercel-original.svg",
-  },
-
-  // 🔌 Real-time & Auth
-  {
-    name: "Socket.io",
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/socketio/socketio-original.svg",
-  },
-  {
-    name: "JWT",
-    logo: "https://cdn.worldvectorlogo.com/logos/jwt-3.svg",
-  },
+const techIcons = [
+  { Icon: FaReact, color: "text-[#61DAFB]" },
+  { Icon: FaHtml5, color: "text-[#E34F26]" },
+  { Icon: FaCss3Alt, color: "text-[#1572B6]" },
+  { Icon: FaJs, color: "text-[#F7DF1E]" },
+  { Icon: FaNodeJs, color: "text-[#5FA04E]" },
+  { Icon: SiMongodb, color: "text-[#47A248]" },
+  { Icon: SiTailwindcss, color: "text-[#06B6D4]" },
+  { Icon: SiTypescript, color: "text-[#3178C6]" },
+  { Icon: FaGitAlt, color: "text-[#F05032]" },
+  { Icon: FaGithub, color: "text-[#181717]" },
+  { Icon: SiVite, color: "text-[#646CFF]" },
+  { Icon: FaDocker, color: "text-[#2496ED]" },
 ];
-
-// ✅ convert to simple array (IMPORTANT)
-const logoUrls = logos.map(item => item.logo);
 
 
 const About = () => {
@@ -242,10 +137,10 @@ const About = () => {
   let letterIdx = 0;
 
   return (
-    <div className='flex items-center justify-center mt-10 lg:mt-26 pb-10'>
+    <div className='flex items-center justify-center mt-8 lg:mt-16 pb-8'>
       <section
         ref={sectionRef}
-        className="bg-bg-light w-[97%] min-h-screen px-2 md:px-10 pt-10 md:pt-15 pb-10 relative rounded-4xl"
+        className="w-[97%] min-h-[calc(100vh-5rem)] px-2 md:px-10 pt-8 md:pt-10 pb-8 relative rounded-4xl bg-gradient-to-br from-[#f5faff] via-[#f2f8ff] to-[#edf6ff]"
       >
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row items-start md:flex-col md:items-center md:justify-center lg:flex-row lg:items-start mb-6 md:mb-9">
@@ -285,21 +180,22 @@ const About = () => {
         </div>
 
         {/* Content Section */}
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-20 items-start md:items-center">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-14 items-start">
           {/* Image Section */}
           <div className="w-full lg:w-auto lg:shrink-0 md:flex md:justify-center">
-            <ScrollReveal className="w-full md:w-105 h-85 sm:h-105 md:h-140 rounded-3xl overflow-hidden bg-[#1e1e2e]">
+            <ScrollReveal className="aspect-[4/5] w-full rounded-3xl overflow-hidden bg-[#1e1e2e] md:aspect-auto md:h-[22rem] md:w-[32rem] lg:h-[32rem]">
               <img
                 src={AboutData.image}
                 alt="Profile"
                 className="w-full h-full object-cover object-top"
+                onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "https://res.cloudinary.com/dzblxtvh9/image/upload/v1776410357/about-hero_a6dxph.webp"; }}
               />
             </ScrollReveal>
           </div>
 
 
           {/* Stats Section */}
-          <div className="w-full grid justify-center items-center lg:justify-start gap-2 pt-2 md:px-2 md:py-4 font-thin mr-6">
+          <div className="w-full grid justify-center items-center lg:justify-start gap-2 pt-2 md:px-2 md:py-4 font-thin min-w-0">
 
             <div className='mx-auto lg:mx-0'>
               <p ref={descRef} className="text-[14px] sm:text-[15px] md:text-[20px] text-text-muted flex flex-col tracking-tighter leading-relaxed pb-12">
@@ -313,7 +209,7 @@ const About = () => {
             </div>
 
 
-            <div ref={statsCardRef} className='grid lg:grid-cols-2 gap-2 bg-bg-white max-w-full'>
+            <div ref={statsCardRef} className='grid lg:grid-cols-2 gap-2 bg-bg-white max-w-full w-full'>
 
               {/* Left Column */}
               <div className="flex flex-col gap-1 overflow-hidden">
@@ -325,7 +221,7 @@ const About = () => {
                   <span className="text-text-muted text-sm font-mono">01</span>
                 </div>
 
-                <div className="bg-white rounded-2xl p-8 flex flex-col justify-between h-80 w-full">
+                <div className="bg-white rounded-2xl p-6 flex flex-col justify-between min-h-52 lg:min-h-60 w-full">
                   <div className="text-right">
                     <h3 className="text-xl font-medium text-gray-800 leading-tight">Success project <br /> completed</h3>
                   </div>
@@ -345,7 +241,7 @@ const About = () => {
                   <span className="text-gray-400 text-sm font-mono">02</span>
                 </div>
 
-                <div className=" cards bg-white rounded-2xl p-8 flex flex-col justify-between h-80 w-full">
+                <div className=" cards bg-white rounded-2xl p-6 flex flex-col justify-between min-h-52 lg:min-h-60 w-full">
                   <div className="text-right">
                     <h3 className="text-xl font-medium text-gray-800 leading-tight">Customer <br /> satisfaction rate</h3>
                   </div>
@@ -354,8 +250,8 @@ const About = () => {
                     <div className="w-full opacity-70 hover:opacity-100 transition duration-300">
 
                       <Marquee
-                        items={logoUrls.map((url) => ({
-                          icon: <img src={url} alt="logo" className="size-8" />,
+                        items={techIcons.map(({ Icon, color }) => ({
+                          icon: <Icon aria-hidden="true" className={`size-10 ${color}`} />,
                           label: "",
                         }))}
                         speed={30}
