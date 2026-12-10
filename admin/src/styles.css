@@ -15,6 +15,7 @@
     -webkit-font-smoothing: antialiased;
     background-color: #eaf2f6;
     color: #1b3440;
+    min-height: 100dvh;
   }
 
 }
@@ -167,5 +168,22 @@
   .nav-active::after {
     bottom: -18px;
     background: radial-gradient(circle at 0 100%, transparent 18px, var(--nav-active-bg) 18.5px);
+  }
+}
+
+/* Respect "reduce motion": drop slide/sweep animations, keep content visible. */
+@media (prefers-reduced-motion: reduce) {
+  .nav-item,
+  .nav-idle::before,
+  .nav-idle::after,
+  .nav-idle svg,
+  .nav-idle span {
+    transition: none;
+  }
+  .nav-fill,
+  .animate-page-in,
+  .animate-splash-in,
+  .animate-load-sweep {
+    animation: none;
   }
 }

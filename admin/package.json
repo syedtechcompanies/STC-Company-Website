@@ -1,12 +1,14 @@
 {
   "name": "stc-admin",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --test",
+    "check": "npm test && npm run build",
     "setup:cloudinary": "node scripts/setup-cloudinary.mjs"
   },
   "dependencies": {
@@ -21,5 +23,8 @@
     "@vitejs/plugin-react": "^4.3.3",
     "tailwindcss": "^4.1.0",
     "vite": "^5.4.10"
+  },
+  "engines": {
+    "node": ">=18.18"
   }
 }

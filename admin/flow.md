@@ -21,7 +21,7 @@ flowchart LR
 
 | Cheez | Kaam | Cost |
 |---|---|---|
-| Login | **Abhi nahi hai** (baad mein Firebase Auth) | n/a |
+| Login | Firebase Auth (Email/Password), admin allowlist rules mein | Free |
 | Firestore | Sara text data (team, projects...) | Free (Spark plan) |
 | Cloudinary | Sirf images | Free tier |
 | Firebase Storage | **Use nahi hota** (Blaze plan maangta hai) | n/a |
@@ -35,14 +35,16 @@ project/
 ├── src/                      <- Website (reference + frontend)
 │   └── lib/useCollection.js  <- website-snippet se copy hoga
 └── admin/                    <- Admin panel (alag Vite app)
-    ├── .env                  <- Firebase + Cloudinary keys
+    ├── .env                  <- Firebase + Cloudinary keys (.env.example se banao)
     ├── firestore.rules       <- Security rules
     ├── scripts/setup-cloudinary.mjs <- preset auto-create
     ├── website-snippet/
     │   └── useCollection.js
     └── src/
         ├── main.jsx          <- entry
-        ├── App.jsx           <- sidebar + hash route + Setup screen
+        ├── App.jsx           <- sidebar + routes + login gate
+        ├── auth.jsx / Login.jsx <- Firebase Auth
+        ├── guard.js / activity.js / ui.jsx / lib/utils.js <- shared helpers
         ├── Dashboard.jsx     <- KPI cards, grouped sections, recent activity
         ├── schema.js         <- SAB sections yahan define hain
         ├── Manager.jsx       <- generic CRUD (list / add / edit / delete)
@@ -59,7 +61,7 @@ project/
 ```mermaid
 flowchart TD
     S1[Firebase project banao] --> S4[Firestore Database create karo]
-    S4 --> S5[firestore.rules (test rules) paste karo > Publish]
+    S4 --> S5[Auth user banao, sign-up band karo, firestore.rules (admin email badlo) Publish]
     S5 --> S6[Cloudinary: Upload preset<br/>Signing mode = Unsigned]
     S6 --> S7[admin/.env bharo]
     S7 --> S8[npm install && npm run dev]
@@ -81,11 +83,10 @@ VITE_CLOUDINARY_PRESET=
 
 ## 4. Dashboard aur Login
 
-- Abhi **login nahi hai**: `localhost:5174` kholte hi seedha Dashboard khulta hai.
-- Dashboard: 4 KPI cards, groups ke hisab se sections (+ button se seedha "Add new" form), aur Recent activity.
-- Agar `.env` mein Firebase keys khali hon to blank page ki jagah "Setup baqi hai" screen aati hai, jo bata deti hai kaun si key missing hai.
-- Navigation hash se hoti hai: `/#/team`, `/#/projects`, `/#/faqs`...
-- Login baad mein Firebase Auth se wapas jod sakte hain.
+- App kholte hi **Login** aata hai. Sirf Firebase Auth ke user (aur `firestore.rules` ke admin emails) andar ja sakte hain.
+- Dashboard: sections ke shortcuts, Inbox ka unread badge, aur **Aaj ke updates** (`activity` collection se, sirf aaj ke rows; delete bhi dikhte hain).
+- `.env` mein Firebase keys khali hon to **Preview Mode** banner aata hai (UI dikhta hai, save nahi hota).
+- Routes normal paths hain: `/team`, `/projects`, `/inbox`... (`vercel.json` rewrite deta hai).
 
 ---
 
@@ -180,24 +181,25 @@ Ek baat: `demoServiceDetails` object hai jisme key slug hai, jabke Firestore se 
 
 ---
 
-## 8. Security Flow (login wapas aane par)
-
-> **Abhi:** `firestore.rules` test mode mein hain (5 Jan 2027 tak sab read/write allowed). Isliye admin sirf localhost par chalao, online deploy mat karo. Neeche wala flow production rules ka hai (rules file mein comment mein rakha hai).
+## 8. Security Flow
 
 ```mermaid
 flowchart TD
     R[Firestore request] --> Q{Kaun si collection?}
     Q -->|messages| M{Operation?}
-    M -->|create| M1[Koi bhi, lekin sirf name, email, message,<br/>createdAt aur message 3000 chars se kam]
-    M -->|read/update/delete| M2[Sirf admin email]
-    Q -->|baqi sab| O{Operation?}
+    M -->|create| M1[Koi bhi, lekin fields/types/size validate, read=false]
+    M -->|read/delete/read-flag update| M2[Sirf admin email]
+    Q -->|activity| A[Admin read + create, update/delete band]
+    Q -->|7 content collections| O{Operation?}
     O -->|read| O1[Public]
     O -->|write| O2[Sirf admin email]
+    Q -->|baqi sab| X[Band]
 ```
 
-- `firestore.rules` mein `YOUR_ADMIN_EMAIL@gmail.com` apni email se badlo. Ye na karo to koi bhi Firebase API se account bana kar data badal sakta hai.
-- Cloudinary preset **Unsigned** rakho. API secret kabhi frontend ya `.env` mein mat daalo.
-- `index.html` mein `noindex` laga hai, Google admin page index nahi karega.
+- Admin emails `firestore.rules` ke `isAdmin()` mein hain. Account pehle banao, phir sign-up band karo.
+- UI login sirf convenience hai. Asal hifazat rules hain.
+- Cloudinary preset **Unsigned** hai: file type preset se, size sirf browser se lagta hai. Cloudinary Console mein preset ka max size bhi set karo.
+- API secret kabhi `VITE_` ke saath mat likho aur kaam ke baad `.env` se hata do.
 
 ---
 
@@ -213,7 +215,7 @@ branches: { label: "Branches", title: "city", sub: "phone", fields: [
 
 Sidebar, list aur form khud ban jate hain. Website mein `useCollection("branches")` se parh lo.
 
-Field types: `text`, `textarea`, `number`, `image`, `images`, `tags`, `repeater`.
+Field types: `text`, `textarea`, `number`, `select`, `image`, `images`, `video`, `videos`, `tags`, `repeater`. Validation flags: `required`, `maxLength`, `url`, `email`, `phone`, `maps`, `slug`.
 
 ---
 
@@ -236,4 +238,5 @@ Dono ko alag deploy karo taake admin ka code website ke bundle mein na jaye.
 2. Firestore free quota (Spark) ke andar rehna hai. Chhoti website ke liye kaafi hai.
 3. Purana constants data Firestore mein khud nahi jata. Seed script alag se banani hogi.
 4. Tumhare 3 Cloudinary accounts hain. Admin sirf `.env` wale ek ko use karega, purane URLs chalte rahenge.
-5. Admin app abhi real Firebase ke sath test nahi hui, pehle run par koi chhota fix lag sakta hai.
+5. Firebase Auth/Firestore rules is environment mein live test nahi hue (build, unit tests aur preview mode check hue). Deploy ke baad `Production Checklist` (README) chalao.
+6. Messages list latest 100 dikhati hai.

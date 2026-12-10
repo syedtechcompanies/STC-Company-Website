@@ -1,235 +1,170 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { collection, getDocs } from "firebase/firestore";
-import {
-  ArrowUpRight,
-  Clock,
-  FolderKanban,
-  House,
-  Info,
-  Mail,
-  Users,
-  Wrench,
-} from "lucide-react";
+import { collection, getDocs, limit, orderBy, query, where } from "firebase/firestore";
+import { ArrowUpRight, Clock, FolderKanban, House, Info, Inbox, Mail, Pencil, Plus, Trash2, Users, Wrench } from "lucide-react";
 import { db } from "./firebase";
+import { PAGE_NAV } from "./nav";
+import { ErrorCard, cardCls, muted } from "./ui";
+import { friendlyError } from "./lib/utils";
 
-const PAGE_LINKS = [
-  { label: "Home", to: "/home", Icon: House },
-  { label: "About", to: "/about", Icon: Info },
-  { label: "Projects", to: "/projects", Icon: FolderKanban },
-  { label: "Services", to: "/services", Icon: Wrench },
-  { label: "Team", to: "/team", Icon: Users },
-  { label: "Contact", to: "/contact", Icon: Mail },
-];
+const COL_ICON = {
+  homeSections: House,
+  aboutSections: Info,
+  contact: Mail,
+  team: Users,
+  projects: FolderKanban,
+  serviceCategories: Wrench,
+  services: Wrench,
+  messages: Inbox,
+};
+const COL_LABEL = {
+  homeSections: "Home page",
+  aboutSections: "About page",
+  contact: "Contact page",
+  team: "Team member",
+  projects: "Project",
+  serviceCategories: "Service category",
+  services: "Service",
+};
+const ACTION = {
+  created: { text: "Naya", Icon: Plus, cls: "text-emerald-800 bg-emerald-100" },
+  updated: { text: "Update", Icon: Pencil, cls: "text-[#2d5a6f] bg-[#e3eff5]" },
+  deleted: { text: "Delete", Icon: Trash2, cls: "text-red-800 bg-red-100" },
+};
 
-const ACTIVITY_SOURCES = [
-  {
-    collection: "homeSections",
-    label: "Home page",
-    title: () => "Home page content",
-    to: () => "/home",
-    Icon: House,
-  },
-  {
-    collection: "aboutSections",
-    label: "About page",
-    title: () => "About page content",
-    to: () => "/about",
-    Icon: Info,
-  },
-  {
-    collection: "contact",
-    label: "Contact page",
-    title: () => "Contact page content",
-    to: () => "/contact",
-    Icon: Mail,
-  },
-  {
-    collection: "team",
-    label: "Team member",
-    title: (data) => data.name || "Untitled team member",
-    to: (id) => `/team/edit/${id}`,
-    Icon: Users,
-  },
-  {
-    collection: "projects",
-    label: "Project",
-    title: (data) => data.name || "Untitled project",
-    to: (id) => `/projects/edit/${id}`,
-    Icon: FolderKanban,
-  },
-  {
-    collection: "serviceCategories",
-    label: "Service category",
-    title: (data) => data.name || "Untitled category",
-    to: () => "/services",
-    Icon: Wrench,
-  },
-  {
-    collection: "services",
-    label: "Service",
-    title: (data) => data.name || "Untitled service",
-    to: () => "/services",
-    Icon: Wrench,
-  },
-];
-
-const cardCls =
-  "bg-white border border-[#d9e5ec] rounded-2xl shadow-[0_2px_10px_rgba(24,52,66,0.05)]";
-
-function getTodayRange() {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  const end = new Date(start);
-  end.setDate(end.getDate() + 1);
-  return { start, end };
+function todayStart() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
 }
 
+// Reads only today's rows of the "activity" log (written by every admin save/delete), not whole collections.
 export default function Dashboard() {
   const [updates, setUpdates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [unread, setUnread] = useState(null);
 
-  useEffect(() => {
-    let active = true;
-
+  const load = useCallback(async () => {
     if (!db) {
       setLoading(false);
-      return () => {
-        active = false;
-      };
+      return;
     }
-
-    const loadUpdates = async () => {
-      try {
-        const { start, end } = getTodayRange();
-        const results = await Promise.all(
-          ACTIVITY_SOURCES.map(async (source) => {
-            const snapshot = await getDocs(collection(db, source.collection));
-            return snapshot.docs.flatMap((document) => {
-              const data = document.data();
-              const timestamp = data.updatedAt;
-              if (typeof timestamp?.toDate !== "function") return [];
-
-              const changedAt = timestamp.toDate();
-              if (changedAt < start || changedAt >= end) return [];
-
-              return [
-                {
-                  id: `${source.collection}-${document.id}`,
-                  title: source.title(data),
-                  label: source.label,
-                  to: source.to(document.id),
-                  Icon: source.Icon,
-                  changedAt,
-                },
-              ];
-            });
-          }),
-        );
-
-        if (active) {
-          setUpdates(results.flat().sort((a, b) => b.changedAt - a.changedAt));
-        }
-      } catch (e) {
-        if (active) setError(`Updates load nahi ho paye: ${e.message}`);
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-
-    loadUpdates();
-    return () => {
-      active = false;
-    };
+    setLoading(true);
+    setError("");
+    try {
+      const snap = await getDocs(
+        query(collection(db, "activity"), where("at", ">=", todayStart()), orderBy("at", "desc"), limit(50)),
+      );
+      setUpdates(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => typeof r.at?.toDate === "function"));
+    } catch (e) {
+      setError(friendlyError(e));
+    } finally {
+      setLoading(false);
+    }
+    // Inbox badge is a nice-to-have: a failure here must not break the dashboard.
+    try {
+      const snap = await getDocs(query(collection(db, "messages"), where("read", "==", false), limit(100)));
+      setUnread(snap.size);
+    } catch {
+      setUnread(null);
+    }
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <div className="flex flex-col gap-5">
-      <nav
-        aria-label="Admin pages"
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"
-      >
-        {PAGE_LINKS.map(({ label, to, Icon }) => (
+      <nav aria-label="Admin pages" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        {PAGE_NAV.map(({ label, path, icon: Icon }) => (
           <Link
-            key={to}
-            to={to}
-            className={`${cardCls} flex items-center justify-between gap-3 p-4 hover:-translate-y-0.5 hover:border-[#9bbbc8] hover:shadow-md transition-all`}
+            key={path}
+            to={path}
+            className={`${cardCls} flex items-center justify-between gap-3 p-4 hover:-translate-y-0.5 hover:border-[#9bbbc8] hover:shadow-md transition-all motion-reduce:transition-none motion-reduce:hover:translate-y-0`}
           >
             <span className="flex items-center gap-3 min-w-0">
               <span className="w-10 h-10 rounded-xl bg-[#e3eff5] text-[#2d5a6f] grid place-items-center shrink-0">
-                <Icon size={19} />
+                <Icon size={19} aria-hidden="true" />
               </span>
               <span className="font-semibold text-sm truncate">{label}</span>
+              {path === "/inbox" && unread > 0 && (
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#2d5a6f] text-white">{unread}</span>
+              )}
             </span>
-            <ArrowUpRight size={16} className="text-[#647d89] shrink-0" />
+            <ArrowUpRight size={16} className={`${muted} shrink-0`} aria-hidden="true" />
           </Link>
         ))}
       </nav>
 
-      <section className={`${cardCls} p-5`}>
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 className="text-base font-bold">Aaj ke updates</h2>
-            <p className="text-xs text-[#647d89] mt-0.5">
-              Aaj save ya update ki gayi website content
-            </p>
+      {error ? (
+        <ErrorCard message={error} onRetry={load} title="Aaj ke updates load nahi hue" />
+      ) : (
+        <section className={`${cardCls} p-5`} aria-labelledby="today-updates">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 id="today-updates" className="text-base font-bold">
+                Aaj ke updates
+              </h2>
+              <p className={`text-xs ${muted} mt-0.5`}>Aaj admin se hui saves, naye items aur deletes</p>
+            </div>
+            <Clock size={17} className={`${muted} shrink-0`} aria-hidden="true" />
           </div>
-          <Clock size={17} className="text-[#647d89] shrink-0" />
-        </div>
 
-        {error && (
-          <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-xl p-3">
-            {error}
-          </p>
-        )}
+          {loading && (
+            <div className="flex flex-col gap-2.5" aria-busy="true" aria-label="Updates loading">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="h-14 rounded-xl bg-[#f4f8fa] animate-pulse" />
+              ))}
+            </div>
+          )}
 
-        {loading && (
-          <div className="flex flex-col gap-2.5" aria-label="Updates loading">
-            {[1, 2, 3].map((item) => (
-              <div key={item} className="h-14 rounded-xl bg-[#f4f8fa] animate-pulse" />
-            ))}
-          </div>
-        )}
+          {!loading && updates.length === 0 && (
+            <p className={`text-sm ${muted}`}>{db ? "Aaj abhi koi update nahi hua." : "Firebase connect karne par aaj ke updates yahan dikhengi."}</p>
+          )}
 
-        {!loading && !error && updates.length === 0 && (
-          <p className="text-sm text-[#647d89]">
-            {db
-              ? "Aaj abhi koi update nahi hua."
-              : "Firebase connect karne par aaj ke updates yahan dikhengi."}
-          </p>
-        )}
-
-        {!loading && updates.length > 0 && (
-          <ul className="divide-y divide-[#d9e5ec]">
-            {updates.map(({ id, title, label, to, Icon, changedAt }) => (
-              <li key={id}>
-                <Link
-                  to={to}
-                  className="flex items-center gap-3 py-3 first:pt-0 last:pb-0 hover:bg-[#f8fbfc] transition-colors"
-                >
-                  <span className="w-9 h-9 rounded-lg bg-[#e3eff5] text-[#2d5a6f] grid place-items-center shrink-0">
-                    <Icon size={17} />
-                  </span>
-                  <span className="flex-1 min-w-0">
-                    <strong className="block text-sm truncate">{title}</strong>
-                    <span className="text-xs text-[#647d89]">{label}</span>
-                  </span>
-                  <time
-                    className="text-xs text-[#647d89] whitespace-nowrap"
-                    dateTime={changedAt.toISOString()}
-                  >
-                    {changedAt.toLocaleTimeString([], {
-                      hour: "numeric",
-                      minute: "2-digit",
-                    })}
-                  </time>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          {!loading && updates.length > 0 && (
+            <ul className="divide-y divide-[#d9e5ec]">
+              {updates.map((u) => {
+                const Icon = COL_ICON[u.col] || Wrench;
+                const act = ACTION[u.action] || ACTION.updated;
+                const at = u.at.toDate();
+                const row = (
+                  <>
+                    <span className="w-9 h-9 rounded-lg bg-[#e3eff5] text-[#2d5a6f] grid place-items-center shrink-0">
+                      <Icon size={17} aria-hidden="true" />
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <strong className="block text-sm truncate">{u.title || COL_LABEL[u.col] || u.col}</strong>
+                      <span className={`text-xs ${muted}`}>
+                        {COL_LABEL[u.col] || u.col}
+                        {u.by ? ` · ${u.by}` : ""}
+                      </span>
+                    </span>
+                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${act.cls}`}>{act.text}</span>
+                    <time className={`text-xs ${muted} whitespace-nowrap`} dateTime={at.toISOString()}>
+                      {at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                    </time>
+                  </>
+                );
+                const cls = "flex items-center gap-3 py-3 first:pt-0 last:pb-0";
+                return (
+                  <li key={u.id}>
+                    {u.action !== "deleted" && u.to ? (
+                      <Link to={u.to} className={`${cls} hover:bg-[#f8fbfc] transition-colors`}>
+                        {row}
+                      </Link>
+                    ) : (
+                      <div className={cls}>{row}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
   );
 }

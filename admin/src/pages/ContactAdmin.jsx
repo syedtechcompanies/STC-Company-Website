@@ -1,174 +1,98 @@
-import { useEffect, useState } from "react";
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
-import { Save } from "lucide-react";
-import { db } from "../firebase";
-import Field from "../Field";
+import { RefreshCw, Save } from "lucide-react";
+import { FieldRow } from "../Field";
+import { ErrorCard, LoadingCard, Toast, btnPrimary, cardCls, muted, useFlash } from "../ui";
+import { useSingleDoc } from "../useSingleDoc";
+import { validateFields } from "../lib/utils";
 
 // ─── Field schema ─────────────────────────────────────────────────────────────
 const T = (key, label, o = {}) => ({ key, label, type: "text", ...o });
-const area = (k, l) => T(k, l, { type: "textarea" });
+const area = (k, l, o = {}) => T(k, l, { type: "textarea", ...o });
 const img = (k, l) => T(k, l, { type: "image" });
 const rpt = (k, l, fields) => ({ key: k, label: l, type: "repeater", fields });
+const social = (k, l, ph) => T(k, l, { placeholder: ph, url: "http", maxLength: 300 });
 
 const CONTACT_FIELDS = [
-  // ── Basic contact info ──
-  T("email", "Email Address", { placeholder: "e.g. hello@stc.com" }),
-  T("phone", "Phone Number", { placeholder: "e.g. +92 300 1234567" }),
-  T("whatsapp", "WhatsApp Number", { placeholder: "e.g. +92 300 1234567" }),
-  T("address", "Office Address", { placeholder: "e.g. 123 Main St, Lahore, Pakistan" }),
-  T("mapEmbedUrl", "Google Maps Embed URL", { placeholder: "https://www.google.com/maps/embed?..." }),
+  T("email", "Email Address", { placeholder: "e.g. hello@stc.com", email: true, maxLength: 254 }),
+  T("phone", "Phone Number", { placeholder: "e.g. +92 300 1234567", phone: true }),
+  T("whatsapp", "WhatsApp Number", { placeholder: "e.g. +92 300 1234567", phone: true }),
+  T("address", "Office Address", { placeholder: "e.g. 123 Main St, Lahore, Pakistan", maxLength: 300 }),
+  T("mapEmbedUrl", "Google Maps Embed URL", { placeholder: "https://www.google.com/maps/embed?...", maps: true, maxLength: 1500 }),
+  area("businessHours", "Business Hours", { placeholder: "e.g. Mon–Fri: 9am–6pm\nSat: 10am–2pm", maxLength: 500 }),
 
-  // ── Business hours ──
-  area("businessHours", "Business Hours", { placeholder: "e.g. Mon–Fri: 9am–6pm\nSat: 10am–2pm" }),
+  social("facebook", "Facebook URL", "https://facebook.com/..."),
+  social("instagram", "Instagram URL", "https://instagram.com/..."),
+  social("linkedin", "LinkedIn URL", "https://linkedin.com/..."),
+  social("twitter", "Twitter / X URL", "https://twitter.com/..."),
+  social("youtube", "YouTube URL (optional)", "https://youtube.com/..."),
+  social("github", "GitHub URL (optional)", "https://github.com/..."),
 
-  // ── Social links ──
-  T("facebook", "Facebook URL", { placeholder: "https://facebook.com/..." }),
-  T("instagram", "Instagram URL", { placeholder: "https://instagram.com/..." }),
-  T("linkedin", "LinkedIn URL", { placeholder: "https://linkedin.com/..." }),
-  T("twitter", "Twitter / X URL", { placeholder: "https://twitter.com/..." }),
-  T("youtube", "YouTube URL (optional)", { placeholder: "https://youtube.com/..." }),
-  T("github", "GitHub URL (optional)", { placeholder: "https://github.com/..." }),
-
-  // ── Page hero ──
-  T("heroTitle", "Contact Page Title", { placeholder: "e.g. Get In Touch" }),
-  area("heroSubtitle", "Contact Page Sub-title"),
+  T("heroTitle", "Contact Page Title", { placeholder: "e.g. Get In Touch", maxLength: 120 }),
+  area("heroSubtitle", "Contact Page Sub-title", { maxLength: 500 }),
   img("heroImage", "Contact Hero Image (optional)"),
 
-  // ── Contact form config ──
-  T("formSubmitEmail", "Form Submissions → Email", { placeholder: "e.g. noreply@stc.com" }),
-  T("formTitle", "Contact Form Title", { placeholder: "e.g. Send Us a Message" }),
-  area("formSuccessMessage", "Success Message After Submit"),
+  T("formSubmitEmail", "Form Submissions → Email", { placeholder: "e.g. inbox@stc.com", email: true, maxLength: 254 }),
+  T("formTitle", "Contact Form Title", { placeholder: "e.g. Send Us a Message", maxLength: 120 }),
+  area("formSuccessMessage", "Success Message After Submit", { maxLength: 300 }),
 
-  // ── FAQ ──
-  rpt("faqs", "FAQ", [
-    T("question", "Question"),
-    area("answer", "Answer"),
-  ]),
+  rpt("faqs", "FAQ", [T("question", "Question", { maxLength: 200 }), area("answer", "Answer", { maxLength: 1500 })]),
 ];
 
-// Group fields for a cleaner UI
 const FIELD_GROUPS = [
-  {
-    id: "contact_info",
-    title: "Contact Info",
-    keys: ["email", "phone", "whatsapp", "address", "mapEmbedUrl", "businessHours"],
-  },
-  {
-    id: "social",
-    title: "Social Links",
-    keys: ["facebook", "instagram", "linkedin", "twitter", "youtube", "github"],
-  },
-  {
-    id: "page_hero",
-    title: "Page Hero",
-    keys: ["heroTitle", "heroSubtitle", "heroImage"],
-  },
-  {
-    id: "form_config",
-    title: "Contact Form",
-    keys: ["formSubmitEmail", "formTitle", "formSuccessMessage"],
-  },
-  {
-    id: "faqs",
-    title: "FAQs",
-    keys: ["faqs"],
-  },
+  { id: "contact_info", title: "Contact Info", keys: ["email", "phone", "whatsapp", "address", "mapEmbedUrl", "businessHours"] },
+  { id: "social", title: "Social Links", keys: ["facebook", "instagram", "linkedin", "twitter", "youtube", "github"] },
+  { id: "page_hero", title: "Page Hero", keys: ["heroTitle", "heroSubtitle", "heroImage"] },
+  { id: "form_config", title: "Contact Form", keys: ["formSubmitEmail", "formTitle", "formSuccessMessage"] },
+  { id: "faqs", title: "FAQs", keys: ["faqs"] },
 ];
 
 const fieldMap = Object.fromEntries(CONTACT_FIELDS.map((f) => [f.key, f]));
+const validate = (clean) => validateFields(CONTACT_FIELDS, clean);
+const META = { title: "Contact page content", to: "/contact", validate };
 
-// ─── Shared styles ────────────────────────────────────────────────────────────
-const cardCls =
-  "bg-white border border-[#d9e5ec] rounded-2xl shadow-[0_2px_10px_rgba(24,52,66,0.05)]";
-
-// ─── Component ────────────────────────────────────────────────────────────────
 export default function ContactAdmin() {
-  const [data, setData] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState("");
+  const [msg, flash] = useFlash();
+  const { data, setData, loading, error, reload, save, saving, dirty } = useSingleDoc("contact", META, flash);
 
-  const flash = (m) => { setMsg(m); setTimeout(() => setMsg(""), 3500); };
-
-  useEffect(() => {
-    if (!db) { setLoading(false); return; }
-    getDoc(doc(db, "contact", "main"))
-      .then((snap) => { if (snap.exists()) setData(snap.data()); })
-      .catch((e) => flash("Load error: " + e.message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const set = (key, val) => setData((prev) => ({ ...prev, [key]: val }));
-
-  const save = async () => {
-    if (!db) return flash("Preview mode: Firebase keys zaroori hain");
-    setSaving(true);
-    try {
-      await setDoc(doc(db, "contact", "main"), { ...data, updatedAt: serverTimestamp() }, { merge: true });
-      flash("Saved successfully ✓");
-    } catch (e) {
-      flash("Save error: " + e.message);
-    }
-    setSaving(false);
-  };
-
-  if (loading) {
-    return (
-      <div className={`${cardCls} p-5 flex flex-col gap-3`}>
-        {[1, 2, 3].map((n) => (
-          <div key={n} className="h-16 rounded-xl bg-[#f4f8fa] animate-pulse" />
-        ))}
-      </div>
-    );
-  }
+  if (loading) return <LoadingCard />;
+  if (error) return <ErrorCard message={error} onRetry={reload} />;
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Top bar */}
       <div className={`${cardCls} flex items-center justify-between gap-4 px-5 py-3.5 flex-wrap`}>
         <div>
           <h2 className="text-base font-bold">Contact Page Content</h2>
-          <p className="text-xs text-[#647d89]">
+          <p className={`text-xs ${muted}`}>
             Stored in <code className="bg-[#f4f8fa] px-1.5 py-0.5 rounded text-[11px]">contact/main</code>
+            {dirty && <b className="ml-2 text-amber-800">• Unsaved changes</b>}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={save}
-          disabled={saving}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2d5a6f] hover:bg-[#1f4354] text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
-        >
-          <Save size={15} /> {saving ? "Saving…" : "Save All"}
-        </button>
+        <div className="flex gap-2">
+          <button type="button" onClick={reload} disabled={saving} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#d9e5ec] bg-white text-sm font-semibold hover:bg-[#f4f8fa] disabled:opacity-60 cursor-pointer" title="Saved data dobara load karo">
+            <RefreshCw size={15} /> Reload
+          </button>
+          <button type="button" onClick={save} disabled={saving} className={btnPrimary}>
+            <Save size={15} /> {saving ? "Saving…" : "Save All"}
+          </button>
+        </div>
       </div>
 
-      {/* Grouped field sections */}
+      <p className={`text-xs ${muted} bg-white border border-[#d9e5ec] rounded-xl px-4 py-2.5`}>
+        Ye page public website par dikhta hai. Yahan likha email/phone koi bhi dekh sakta hai.
+      </p>
+
       {FIELD_GROUPS.map((group) => (
-        <div key={group.id} className={`${cardCls} p-5`}>
-          <h3 className="text-sm font-bold pb-4 mb-5 border-b border-[#d9e5ec]">
+        <section key={group.id} className={`${cardCls} p-5`} aria-labelledby={`grp-${group.id}`}>
+          <h3 id={`grp-${group.id}`} className="text-sm font-bold pb-4 mb-5 border-b border-[#d9e5ec]">
             {group.title}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {group.keys.map((key) => {
-              const f = fieldMap[key];
-              if (!f) return null;
-              const full = ["textarea", "images", "repeater", "image"].includes(f.type);
-              return (
-                <div key={f.key} className={full ? "md:col-span-2" : ""}>
-                  <span className="block font-semibold mb-1.5 text-xs">{f.label}</span>
-                  <Field f={f} value={data[f.key]} onChange={(v) => set(f.key, v)} />
-                </div>
-              );
-            })}
+            {group.keys.map((key) => (
+              <FieldRow key={key} f={fieldMap[key]} value={data[key]} onChange={(v) => setData((prev) => ({ ...prev, [key]: v }))} />
+            ))}
           </div>
-        </div>
+        </section>
       ))}
-
-      {msg && (
-        <div className="fixed right-5 bottom-5 bg-[#214252] text-white px-4 py-2.5 rounded-xl z-40 shadow-lg font-medium text-sm">
-          {msg}
-        </div>
-      )}
+      <Toast msg={msg} />
     </div>
   );
 }
