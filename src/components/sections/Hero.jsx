@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { SiBlender, SiReact, SiShopify } from "react-icons/si";
+import { SiFirebase, SiGithub, SiReact } from "react-icons/si";
 import {
   FiGlobe,
   FiSmartphone,
@@ -13,9 +13,9 @@ import {
 
 const FONT = "'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif";
 const BRAND_ICONS = {
-  blender: SiBlender,
+  firebase: SiFirebase,
   react: SiReact,
-  shopify: SiShopify,
+  github: SiGithub,
 };
 const STYLES = `
 @keyframes stc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
@@ -31,15 +31,15 @@ const STYLES = `
 `;
 
 const ICONS = [
-  { name: "blender", position: "left-[6%] top-[16%]", tilt: "-rotate-6", delay: "0s", entrance: "down", entranceDelay: "0.1s", brand: "blender", color: "text-[#EA7600]" },
-  { name: "premiere", position: "right-[6%] top-[16%]", tilt: "rotate-6", delay: "-1.5s", entrance: "down", entranceDelay: "0.24s", brand: "premiere", color: "text-[#21115E]" },
+  { name: "firebase", position: "left-[6%] top-[16%]", tilt: "-rotate-6", delay: "0s", entrance: "down", entranceDelay: "0.1s", brand: "firebase", color: "text-[#FF9100]" },
+  { name: "vscode", position: "right-[6%] top-[16%]", tilt: "rotate-6", delay: "-1.5s", entrance: "down", entranceDelay: "0.24s", brand: "vscode", color: "text-[#007ACC]" },
   { name: "react", position: "left-[6%] top-[61%]", tilt: "rotate-6", delay: "-3s", entrance: "up", entranceDelay: "0.38s", brand: "react", color: "text-[#00C8E8]" },
-  { name: "shopify", position: "right-[6%] top-[61%]", tilt: "-rotate-6", delay: "-4.5s", entrance: "up", entranceDelay: "0.52s", brand: "shopify", color: "text-[#78B82A]" },
+  { name: "github", position: "right-[6%] top-[61%]", tilt: "-rotate-6", delay: "-4.5s", entrance: "up", entranceDelay: "0.52s", brand: "github", color: "text-[#171515]" },
 ];
 
 function Icon({ className, brand }) {
-  if (brand === "premiere") {
-    return <span className={`${className} grid place-items-center rounded-[12px] bg-[#21115E] text-[1.4rem] font-black tracking-[-0.08em] text-[#A99CFF]`} aria-hidden="true">Pr</span>;
+  if (brand === "vscode") {
+    return <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="" className={className} />;
   }
   const BrandIcon = BRAND_ICONS[brand];
   return BrandIcon ? <BrandIcon aria-hidden="true" className={className} /> : null;
@@ -104,7 +104,7 @@ export default function Hero({
               style={{ animationDelay: entranceDelay }}
               className={`flex h-[80px] w-[80px] items-center justify-center rounded-[20px] border border-[#E4E7EC] bg-white shadow-[0_14px_30px_-4px_rgba(16,24,40,0.13)] ${tilt} stc-icon-enter-${entrance}`}
             >
-              <Icon className={`${brand === "shopify" ? "h-14 w-14" : brand === "premiere" ? "h-14 w-14" : "h-12 w-12"} ${color}`} brand={brand} />
+              <Icon className={`${brand === "react" ? "h-12 w-12" : "h-14 w-14"} ${color}`} brand={brand} />
             </div>
           </div>
         ))}

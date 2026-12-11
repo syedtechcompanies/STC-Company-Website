@@ -50,6 +50,7 @@ import OurTeam from "../components/sections/OurTeam";
 import Testimonial from "../components/sections/AboutSection/Testimonial.jsx";
 import SEO from "../services/SEO";
 import { useFirestoreDocument } from "../lib/firestore.js";
+import AnimatedNumber from "../components/UI/AnimatedNumber.jsx";
 
 const defaultAboutStats = [
   { value: "85%", caption: "build Real", label: "Projects" },
@@ -97,18 +98,28 @@ const About = () => {
         {aboutContent.stats?.active !== false && <section aria-label="Company achievements" className="mt-8 bg-white px-2 py-8 sm:px-3 md:mt-10 lg:mt-16 lg:px-5">
           <div className="overflow-hidden rounded-[22px] border border-[#d1d1d1] bg-white">
             <div className="flex items-stretch">
-            {(aboutContent.stats?.items || defaultAboutStats).map((stat, index) => (
-              <div key={stat.label} className="relative flex min-w-0 flex-1 flex-col items-center justify-center px-1.5 py-4 text-center sm:px-4 sm:py-6 md:py-8">
-                {index > 0 && (
-                  <div aria-hidden="true" className="absolute left-0 top-1/2 h-12 w-px -translate-y-1/2 bg-[#e5e5e5] sm:h-16 md:h-20" />
-                )}
-                <h2 className="inline-flex w-max max-w-full items-center justify-center text-2xl font-medium leading-none text-[#1a1a1a] sm:text-5xl lg:text-[64px]">
-                  {stat.value}
-                </h2>
-                <p className="mt-2 text-[10px] leading-tight text-gray-500 sm:text-sm">{stat.caption}</p>
-                <p className="mt-1 text-[11px] font-medium leading-tight text-black sm:text-base">{stat.label}</p>
-              </div>
-            ))}
+            {(aboutContent.stats?.items || defaultAboutStats).map((stat, index) => {
+              const value = String(stat.value ?? "");
+              const numericValue = /^(\d+)(.*)$/.exec(value);
+
+              return (
+                <div key={stat.label} className="relative flex min-w-0 flex-1 flex-col items-center justify-center px-1.5 py-4 text-center sm:px-4 sm:py-6 md:py-8">
+                  {index > 0 && (
+                    <div aria-hidden="true" className="absolute left-0 top-1/2 h-12 w-px -translate-y-1/2 bg-[#e5e5e5] sm:h-16 md:h-20" />
+                  )}
+                  <h2 aria-label={value} className="inline-flex w-max max-w-full items-center justify-center text-2xl font-medium leading-none text-[#1a1a1a] sm:text-5xl lg:text-[64px]">
+                    {numericValue ? (
+                      <>
+                        <AnimatedNumber number={Number(numericValue[1])} />
+                        {numericValue[2]}
+                      </>
+                    ) : value}
+                  </h2>
+                  <p className="mt-2 text-[10px] leading-tight text-gray-500 sm:text-sm">{stat.caption}</p>
+                  <p className="mt-1 text-[11px] font-medium leading-tight text-black sm:text-base">{stat.label}</p>
+                </div>
+              );
+            })}
             </div>
           </div>
         </section>}

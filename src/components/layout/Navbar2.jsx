@@ -112,9 +112,14 @@ function Navbar2() {
       key={label}
       to={path}
       aria-current={isActive(path) ? "page" : undefined}
-      className="relative rounded-full px-2.5 py-2 text-sm font-medium text-[#687482] transition-colors hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6372] md:text-[clamp(13px,0.9vw,16px)]"
+      className="group relative overflow-hidden rounded-full px-2.5 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6372] md:text-[clamp(13px,0.9vw,16px)]"
     >
-      {label}
+      <span className="block text-[#687482] transition-all duration-300 group-hover:-translate-y-full group-hover:opacity-0 group-focus-visible:-translate-y-full group-focus-visible:opacity-0">
+        {label}
+      </span>
+      <span aria-hidden="true" className="absolute inset-0 flex translate-y-full items-center justify-center text-[#5b5bff] opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+        {label}
+      </span>
     </Link>
   );
 
