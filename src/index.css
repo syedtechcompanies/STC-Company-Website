@@ -204,15 +204,15 @@
   }
 
   .services-section .services-intro-cta {
-    min-height: 60px;
-    padding: 6px 7px 6px 22px;
-    gap: 14px;
+    min-height: 48px;
+    padding: 4px 5px 4px 16px;
+    gap: 10px;
     letter-spacing: -0.01em;
   }
 
   .services-section .services-intro-cta .site-cta-icon {
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
   }
 
   .services-section .service-toggle {
