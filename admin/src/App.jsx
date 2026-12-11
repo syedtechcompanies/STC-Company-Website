@@ -146,7 +146,7 @@ function Shell() {
     ? `Manage your ${cfg.label.toLowerCase()} data`
     : activePage
       ? `Manage your ${activePage.label.toLowerCase()} page content`
-      : "Manage your website pages and today's updates";
+      : "Website content overview";
 
   return (
     <div className="flex min-h-dvh">
@@ -226,7 +226,7 @@ function Shell() {
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-3 z-10 mx-4 md:mx-7 mt-3 md:mt-4 rounded-2xl flex items-center justify-between gap-4 px-4 md:px-6 py-3.5 bg-white border border-[#d9e5ec] shadow-[0_2px_10px_rgba(24,52,66,0.05)]">
+        {location.pathname !== "/about" && <header className="sticky top-3 z-10 mx-4 md:mx-7 mt-3 md:mt-4 rounded-2xl flex items-center justify-between gap-4 px-4 md:px-6 py-3.5 bg-white border border-[#d9e5ec] shadow-[0_2px_10px_rgba(24,52,66,0.05)]">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -243,7 +243,7 @@ function Shell() {
               <p className="text-xs text-[#4f6977] truncate">{sub}</p>
             </div>
           </div>
-        </header>
+        </header>}
 
         <main id="main" tabIndex={-1} className="p-4 md:p-7 max-w-[1240px] w-full">
           {!firebaseReady && (
@@ -265,7 +265,7 @@ function Shell() {
             </div>
           )}
 
-          <div key={location.pathname} className="animate-page-in">
+          <div className="animate-page-in">
             <Suspense fallback={<LoadingCard />}>
               <Routes>
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -273,11 +273,11 @@ function Shell() {
                 <Route path="/home" element={<HomeAdmin />} />
                 <Route path="/about" element={<AboutAdmin />} />
                 <Route path="/team" element={<Manager key="team" name="team" cfg={SCHEMA.team} />} />
-                <Route path="/team/new" element={<Manager key="team-new" name="team" cfg={SCHEMA.team} mode="new" />} />
-                <Route path="/team/edit/:id" element={<Manager key="team-edit" name="team" cfg={SCHEMA.team} mode="edit" />} />
+                <Route path="/team/new" element={<Manager key="team" name="team" cfg={SCHEMA.team} mode="new" />} />
+                <Route path="/team/edit/:id" element={<Manager key="team" name="team" cfg={SCHEMA.team} mode="edit" />} />
                 <Route path="/projects" element={<Manager key="projects" name="projects" cfg={SCHEMA.projects} />} />
-                <Route path="/projects/new" element={<Manager key="projects-new" name="projects" cfg={SCHEMA.projects} mode="new" />} />
-                <Route path="/projects/edit/:id" element={<Manager key="projects-edit" name="projects" cfg={SCHEMA.projects} mode="edit" />} />
+                <Route path="/projects/new" element={<Manager key="projects" name="projects" cfg={SCHEMA.projects} mode="new" />} />
+                <Route path="/projects/edit/:id" element={<Manager key="projects" name="projects" cfg={SCHEMA.projects} mode="edit" />} />
                 <Route path="/services" element={<ServicesAdmin />} />
                 <Route path="/contact" element={<ContactAdmin />} />
                 <Route path="/inbox" element={<InboxAdmin />} />

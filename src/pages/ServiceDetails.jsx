@@ -15,6 +15,7 @@ import CTASection from "../components/sections/Cta.jsx";
 import useInView from "../hooks/useInView";
 import HeroCarousel from "../components/common/Carousel.jsx";
 import { demoServiceDetails, demoServices } from "../constants/demoData.js";
+import { useFirestoreCollection } from "../lib/firestore.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DetailHero
@@ -311,17 +312,31 @@ const NotFound = () => (
 
 const ServiceDetails = () => {
   const { subServiceId: id, serviceId } = useParams();
+  const savedServices = useFirestoreCollection("services", []);
+  const savedCategories = useFirestoreCollection("serviceCategories", []);
 
   // ── Find matching subcategory + its parent category ──
   // Derived during render (not state + effect) so the first paint already has the
   // data and the "Service not found" screen never flashes.
-  const service = useMemo(
-    () => demoServiceDetails[id] || demoServiceDetails["web-apps"],
-    [id]
-  );
+  const service = useMemo(() => {
+    const saved = savedServices.find((item) => item.id === id || item.slug === id);
+    if (saved) return {
+      ...saved,
+      title: saved.name,
+      subtitle: saved.shortDescription,
+      about: saved.fullDescription,
+      description: saved.fullDescription,
+      images: saved.gallery || [saved.image].filter(Boolean),
+      benefits: (saved.features || []).map((feature) => ({ title: feature.title, caption: feature.description })),
+      whyTake: saved.fullDescription || "",
+    };
+    return demoServiceDetails[id] || demoServiceDetails["web-apps"];
+  }, [id, savedServices]);
   const parentCategory = useMemo(
-    () => demoServices.find((item) => item._id === serviceId) || demoServices[0],
-    [serviceId]
+    () => savedCategories.find((item) => item.id === serviceId)
+      ? { ...savedCategories.find((item) => item.id === serviceId), title: savedCategories.find((item) => item.id === serviceId).name }
+      : demoServices.find((item) => item._id === serviceId) || demoServices[0],
+    [serviceId, savedCategories]
   );
 
   if (!service) return <NotFound />;

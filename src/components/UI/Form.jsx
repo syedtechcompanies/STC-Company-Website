@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { BsArrowUpRight } from "react-icons/bs";
 import { toast } from "react-toastify";
 import AnimatedPaperPlane from "./AnimatedPaperPlane";
+import { createPublicMessage } from "../../lib/firestore.js";
 
 const FIELD = `
   w-full bg-transparent
@@ -14,7 +15,7 @@ const FIELD = `
   transition-colors
 `;
 
-const ContactForm = () => {
+const ContactForm = ({ submitLabel = "Send inquiry", successMessage = "Thanks. Your message has been sent." }) => {
 
     const [formData, setFormData] = useState({
         name: "",
@@ -29,31 +30,21 @@ const ContactForm = () => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setIsLoading(true);
         setError("");
-
-        const message = [
-            `Name: ${formData.name}`,
-            `Email: ${formData.email}`,
-            `Project details: ${formData.message}`,
-        ].join("\n");
-        const whatsappUrl = `https://wa.me/923213268095?text=${encodeURIComponent(message)}`;
-        const whatsappWindow = window.open(whatsappUrl, "_blank");
-
-        if (!whatsappWindow) {
-            const errorMessage = "WhatsApp could not be opened. Please contact us by phone or WhatsApp directly.";
+        try {
+            await createPublicMessage(formData);
+            toast.success(successMessage);
+            setFormData({ name: "", email: "", message: "" });
+        } catch (submitError) {
+            const errorMessage = submitError.message || "Message send nahi hua. Dobara koshish karein.";
             setError(errorMessage);
             toast.error(errorMessage);
+        } finally {
             setIsLoading(false);
-            return;
         }
-
-        whatsappWindow.opener = null;
-        toast.success("WhatsApp opened with your message. Send it there to contact our team.");
-        setFormData({ name: "", email: "", message: "" });
-        setIsLoading(false);
     };
 
     return (
@@ -75,6 +66,7 @@ const ContactForm = () => {
                 onChange={handleChange}
                 rows="4"
                 aria-label="Project details"
+                required
                 placeholder="Tell us about the outcome you want..."
                 className={`${FIELD} resize-none`}
             />
@@ -87,7 +79,7 @@ const ContactForm = () => {
                 disabled={isLoading}
                 className="site-cta group text-sm font-semibold"
             >
-                {isLoading ? "Preparing..." : "Send inquiry"}
+                {isLoading ? "Preparing..." : submitLabel}
                 <AnimatedPaperPlane Icon={BsArrowUpRight} />
             </button>
 

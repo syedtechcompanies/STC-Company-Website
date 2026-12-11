@@ -59,6 +59,9 @@ function Media({ f, value, onChange, id }) {
   const latest = useRef({ value, onChange });
   latest.current = { value, onChange };
   const arr = multi ? (Array.isArray(value) ? value : []) : value ? [value] : [];
+  const maxItems = Number.isFinite(f.maxItems) ? f.maxItems : Infinity;
+  const remaining = Math.max(0, maxItems - arr.length);
+  const atLimit = multi && remaining === 0;
   const busy = pct !== null;
 
   const pick = async (fileList) => {
@@ -70,7 +73,7 @@ function Media({ f, value, onChange, id }) {
     const urls = [];
     const problems = [];
     try {
-      for (const file of files.slice(0, multi ? 50 : 1)) {
+      for (const file of files.slice(0, multi ? Math.min(50, remaining) : 1)) {
         try {
           urls.push(await uploadFile(file, kind, setPct));
         } catch (err) {
@@ -120,7 +123,7 @@ function Media({ f, value, onChange, id }) {
       <label
         className={`block border-2 border-dashed rounded-xl p-4 text-center cursor-pointer mb-2 transition-colors focus-within:ring-2 focus-within:ring-[#2d5a6f]/40 ${
           over ? "border-[#2d5a6f] bg-[#e3eff5] text-[#2d5a6f]" : "border-[#d9e5ec] bg-[#f4f8fa] text-[#4f6977] hover:border-[#2d5a6f]"
-        } ${busy ? "opacity-80 cursor-progress" : ""}`}
+        } ${busy ? "opacity-80 cursor-progress" : ""} ${atLimit ? "opacity-50 cursor-not-allowed" : ""}`}
         onDragOver={(e) => {
           e.preventDefault();
           setOver(true);
@@ -129,7 +132,7 @@ function Media({ f, value, onChange, id }) {
         onDrop={(e) => {
           e.preventDefault();
           setOver(false);
-          pick(e.dataTransfer.files);
+          if (!atLimit) pick(e.dataTransfer.files);
         }}
       >
         <input
@@ -137,7 +140,7 @@ function Media({ f, value, onChange, id }) {
           type="file"
           className="sr-only"
           multiple={multi}
-          disabled={busy}
+          disabled={busy || atLimit}
           accept={ACCEPT[kind]}
           aria-label={`${f.label}: file chuno`}
           onChange={(e) => pick(e.target.files)}
@@ -154,11 +157,12 @@ function Media({ f, value, onChange, id }) {
             {kind === "video" ? <Film size={16} /> : <UploadCloud size={16} />}
             <span>
               {kind === "video" ? "Video" : "Image"}
-              {multi ? " (multiple)" : ""} chuno ya yahan drop karo
+              {atLimit ? "Maximum images reached" : `${multi ? " (multiple)" : ""} chuno ya yahan drop karo`}
             </span>
           </span>
         )}
       </label>
+      {multi && Number.isFinite(maxItems) && <p className="mb-2 text-xs text-[#4f6977]">{arr.length} of {maxItems} images selected</p>}
 
       {!multi && (
         <div className="flex items-center gap-2 text-[#4f6977]">

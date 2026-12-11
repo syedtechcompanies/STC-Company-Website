@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, getDocs, query, serverTimestamp, setDoc, where } from "firebase/firestore";
-import { ArrowLeft, ChevronDown, ChevronRight, Layers, Pencil, Plus, Save, Trash2, Wrench } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Download, Layers, Pencil, Plus, Save, Trash2, Wrench } from "lucide-react";
 import { db } from "../firebase";
 import { FieldRow } from "../Field";
 import { ConfirmDialog, ErrorCard, LoadingCard, Toast, btnDangerSmall, btnGhost, btnPrimary, btnSmall, cardCls, iconBtn, muted, useFlash } from "../ui";
 import { confirmLeave, isUploading, useDirtyGuard } from "../guard";
 import { logActivity } from "../activity";
 import { cleanValue, friendlyError, normalizeOrder, slugify, sortRows, thumbUrl, validateFields } from "../lib/utils";
+import { LEGACY_COLLECTIONS } from "../legacyContent";
+import { getCachedCollection, setCachedCollection } from "../lib/cache";
 
 // ─── Field helpers ────────────────────────────────────────────────────────────
 const T = (key, label, o = {}) => ({ key, label, type: "text", ...o });
@@ -99,9 +101,9 @@ const statusCls = (s) =>
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function ServicesAdmin() {
-  const [categories, setCategories] = useState([]);
-  const [services, setServices] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState(() => getCachedCollection("serviceCategories") || []);
+  const [services, setServices] = useState(() => getCachedCollection("services") || []);
+  const [loading, setLoading] = useState(() => getCachedCollection("serviceCategories") === undefined || getCachedCollection("services") === undefined);
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -112,6 +114,7 @@ export default function ServicesAdmin() {
   const [expandedCat, setExpandedCat] = useState({});
   const [confirmItem, setConfirmItem] = useState(null); // { type: "cat"|"svc", item }
   const [blockedCount, setBlockedCount] = useState(0);
+  const [importingLegacy, setImportingLegacy] = useState(false);
 
   // No orderBy(): Firestore silently drops documents that have no "order" field from such queries.
   const load = useCallback(async ({ silent = false } = {}) => {
@@ -120,15 +123,19 @@ export default function ServicesAdmin() {
       setLoading(false);
       return;
     }
-    if (!silent) setLoading(true);
+    if (!silent && (getCachedCollection("serviceCategories") === undefined || getCachedCollection("services") === undefined)) setLoading(true);
     setLoadError("");
     try {
       const [catSnap, svcSnap] = await Promise.all([
         getDocs(collection(db, "serviceCategories")),
         getDocs(collection(db, "services")),
       ]);
-      setCategories(catSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(sortRows));
-      setServices(svcSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(sortRows));
+      const nextCategories = catSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(sortRows);
+      const nextServices = svcSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(sortRows);
+      setCachedCollection("serviceCategories", nextCategories);
+      setCachedCollection("services", nextServices);
+      setCategories(nextCategories);
+      setServices(nextServices);
     } catch (e) {
       setLoadError(friendlyError(e));
     } finally {
@@ -217,6 +224,29 @@ export default function ServicesAdmin() {
   const askDelete = (type, item) => {
     setBlockedCount(0);
     setConfirmItem({ type, item });
+  };
+
+  const importLegacyServices = async () => {
+    if (importingLegacy || !window.confirm("Purani website ke service categories aur services import karein? Existing records overwrite nahi honge.")) return;
+    setImportingLegacy(true);
+    try {
+      for (const name of ["serviceCategories", "services"]) {
+        const rows = LEGACY_COLLECTIONS[name] || [];
+        const snapshot = await getDocs(collection(db, name));
+        const existing = new Set(snapshot.docs.map((row) => row.id));
+        await Promise.all(rows.filter((row) => !existing.has(row.id)).map(({ id, ...data }) => setDoc(doc(db, name, id), {
+          ...data,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })));
+      }
+      flash("Purani services import ho gayi.");
+      await load({ silent: true });
+    } catch (e) {
+      flash(`Import error: ${friendlyError(e)}`, "error");
+    } finally {
+      setImportingLegacy(false);
+    }
   };
 
   const confirmDelete = async () => {
@@ -330,6 +360,14 @@ export default function ServicesAdmin() {
           </p>
         </div>
         <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={importLegacyServices}
+            disabled={importingLegacy}
+            className={`${btnGhost} mb-2`}
+          >
+            <Download size={15} /> {importingLegacy ? "Import ho raha hai…" : "Import current website services"}
+          </button>
           <button
             type="button"
             onClick={() => {

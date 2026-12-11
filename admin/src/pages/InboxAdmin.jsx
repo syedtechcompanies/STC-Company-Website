@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, Inbox, Mail, MailOpen, RefreshCw, Trash2 } f
 import { db } from "../firebase";
 import { ConfirmDialog, ErrorCard, LoadingCard, Toast, btnDangerSmall, btnSmall, cardCls, muted, useFlash } from "../ui";
 import { friendlyError } from "../lib/utils";
+import { getCachedCollection, setCachedCollection } from "../lib/cache";
 
 const when = (ts) => {
   const d = typeof ts?.toDate === "function" ? ts.toDate() : null;
@@ -12,8 +13,8 @@ const when = (ts) => {
 
 // Contact form submissions written by the public website (see website-snippet/useCollection.js sendMessage).
 export default function InboxAdmin() {
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [rows, setRows] = useState(() => getCachedCollection("messages") || []);
+  const [loading, setLoading] = useState(() => getCachedCollection("messages") === undefined);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(null);
   const [confirmItem, setConfirmItem] = useState(null);
@@ -26,11 +27,18 @@ export default function InboxAdmin() {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    const cachedRows = getCachedCollection("messages");
+    if (cachedRows === undefined) setLoading(true);
+    else {
+      setRows(cachedRows);
+      setLoading(false);
+    }
     setError("");
     try {
       const snap = await getDocs(query(collection(db, "messages"), orderBy("createdAt", "desc"), limit(100)));
-      setRows(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      const nextRows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      setCachedCollection("messages", nextRows);
+      setRows(nextRows);
     } catch (e) {
       setError(friendlyError(e));
     } finally {
@@ -45,7 +53,11 @@ export default function InboxAdmin() {
   const setRead = async (row, read) => {
     try {
       await updateDoc(doc(db, "messages", row.id), { read });
-      setRows((cur) => cur.map((r) => (r.id === row.id ? { ...r, read } : r)));
+      setRows((cur) => {
+        const next = cur.map((r) => (r.id === row.id ? { ...r, read } : r));
+        setCachedCollection("messages", next);
+        return next;
+      });
     } catch (e) {
       flash(`Error: ${friendlyError(e)}`, "error");
     }
@@ -62,7 +74,11 @@ export default function InboxAdmin() {
     setBusy(true);
     try {
       await deleteDoc(doc(db, "messages", confirmItem.id));
-      setRows((cur) => cur.filter((r) => r.id !== confirmItem.id));
+      setRows((cur) => {
+        const next = cur.filter((r) => r.id !== confirmItem.id);
+        setCachedCollection("messages", next);
+        return next;
+      });
       setConfirmItem(null);
       flash("Message delete ho gaya ✓");
     } catch (e) {

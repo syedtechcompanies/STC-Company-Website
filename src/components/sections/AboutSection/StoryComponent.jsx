@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { ArrowBtn } from "../../UI/ArrowBtn";
 import ScrollReveal from "../../../hooks/ScrollReveal";
+import { useFirestoreDocument } from "../../../lib/firestore.js";
 
 const storyImages = [
     {
@@ -28,6 +29,8 @@ const collage = [
 const StoryComponent = () => {
     const navigate = useNavigate();
     const [selected, setSelected] = useState(null);
+    const about = useFirestoreDocument("aboutSections/main") || {};
+    const story = about.story || {};
 
     useEffect(() => {
         if (!selected) return undefined;
@@ -67,24 +70,25 @@ const StoryComponent = () => {
                             </div>
 
                             <h2 className="text-2xl font-medium leading-tight tracking-tight sm:text-3xl lg:text-[34px] xl:text-[38px]">
-                                Starting small to shaping
+                                {story.title || "Starting small to shaping"}
                                 <br className="hidden sm:block" />
                                 digital experiences
                             </h2>
 
                             <div className="mt-5 flex max-w-xl flex-col gap-4">
                                 <p className="text-[15px] leading-relaxed tracking-tight text-gray-500">
-                                    SSIB IT Institute was started with a simple goal — to provide practical and skill-based education to students in our region. From a small setup, we have grown into a learning platform where students gain real-world knowledge in web development, graphic design, freelancing, and more.
+                                    {story.body?.split("\n")[0] || "SSIB IT Institute was started with a simple goal — to provide practical and skill-based education to students in our region. From a small setup, we have grown into a learning platform where students gain real-world knowledge in web development, graphic design, freelancing, and more."}
                                 </p>
                                 <p className="text-[15px] leading-relaxed tracking-tight text-gray-500">
-                                    Our focus is not just on theory, but on hands-on practice. Students work on real projects, build their portfolios, and learn how to earn online using modern tools and technologies. We aim to make every student confident and job-ready.
+                                    {story.body?.split("\n").slice(1).join("\n") || "Our focus is not just on theory, but on hands-on practice. Students work on real projects, build their portfolios, and learn how to earn online using modern tools and technologies. We aim to make every student confident and job-ready."}
                                 </p>
                             </div>
+                            {(story.founded || story.location) && <p className="mt-4 text-sm font-medium text-gray-500">{[story.founded && `Founded ${story.founded}`, story.location].filter(Boolean).join(" · ")}</p>}
                         </div>
 
                         <div className="relative w-full">
                             <div className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:hidden">
-                                {storyImages.map((image) => (
+                                {storyImages.map((image, index) => (
                                     <button
                                         key={image.alt}
                                         type="button"
@@ -93,7 +97,7 @@ const StoryComponent = () => {
                                         className="h-44 min-w-0 cursor-zoom-in overflow-hidden rounded-xl border-4 border-white p-0 text-left shadow-lg sm:h-72"
                                     >
                                         <img
-                                            src={image.src}
+                                            src={index === 0 && story.image ? story.image : image.src}
                                             alt={image.alt}
                                             className="h-full w-full object-cover object-top transition-transform duration-500 hover:scale-110"
                                             loading="lazy"
@@ -116,7 +120,7 @@ const StoryComponent = () => {
                                         className={`absolute cursor-zoom-in appearance-none overflow-hidden rounded-2xl border-[5px] border-white bg-white p-0 text-left shadow-xl transition-transform duration-500 ease-out hover:z-40 hover:scale-[1.08] ${collage[index]}`}
                                     >
                                         <img
-                                            src={image.src}
+                                            src={index === 0 && story.image ? story.image : image.src}
                                             alt={image.alt}
                                             className="h-full w-full object-cover object-top"
                                             loading="lazy"

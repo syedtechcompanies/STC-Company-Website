@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc } from "firebase/firestore";
-import { ArrowLeft, ExternalLink, FolderKanban, Pencil, Plus, Save, Search, Trash2, Users } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, FolderKanban, Pencil, Plus, Save, Search, Trash2, Users } from "lucide-react";
 import { db } from "./firebase";
 import { FieldRow } from "./Field";
 import { ConfirmDialog, ErrorCard, LoadingCard, Toast, btnGhost, btnPrimary, cardCls, iconBtn, muted, useFlash } from "./ui";
 import { confirmLeave, isUploading, useDirtyGuard } from "./guard";
 import { logActivity } from "./activity";
 import { cleanValue, friendlyError, normalizeOrder, safeUrl, sortRows, thumbUrl, validateFields, videoPoster } from "./lib/utils";
+import { LEGACY_COLLECTIONS } from "./legacyContent";
+import { getCachedCollection, getCachedDocument, setCachedCollection, setCachedDocument } from "./lib/cache";
 
 export default function Manager({ name, cfg, mode }) {
   const navigate = useNavigate();
@@ -15,16 +17,17 @@ export default function Manager({ name, cfg, mode }) {
   const { id: routeId } = useParams();
   const [msg, flash] = useFlash();
 
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(() => getCachedCollection(name) || []);
   const [edit, setEdit] = useState(null);
   const [baseline, setBaseline] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => getCachedCollection(name) === undefined);
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [q, setQ] = useState("");
   const [filterVal, setFilterVal] = useState("All");
   const [confirmItem, setConfirmItem] = useState(null);
+  const [importing, setImporting] = useState(false);
 
   const dirty = !!edit && JSON.stringify(edit) !== baseline;
   useDirtyGuard(dirty);
@@ -45,11 +48,19 @@ export default function Manager({ name, cfg, mode }) {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    const cachedRows = getCachedCollection(name);
+    if (cachedRows === undefined) setLoading(true);
+    else {
+      setItems(cachedRows);
+      setLoading(false);
+    }
     setLoadError("");
     try {
       const snap = await getDocs(collection(db, name));
-      setItems(snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(sortRows));
+      const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(sortRows);
+      setCachedCollection(name, rows);
+      rows.forEach((row) => setCachedDocument(`${name}/${row.id}`, row));
+      setItems(rows);
     } catch (e) {
       setLoadError(friendlyError(e));
     } finally {
@@ -63,12 +74,19 @@ export default function Manager({ name, cfg, mode }) {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    const path = `${name}/${routeId}`;
+    const cachedRecord = getCachedDocument(path) || getCachedCollection(name)?.find((row) => row.id === routeId);
+    if (cachedRecord) {
+      setEdit(cachedRecord);
+      setBaseline(JSON.stringify(cachedRecord));
+      setLoading(false);
+    } else setLoading(true);
     setLoadError("");
     try {
       const snap = await getDoc(doc(db, name, routeId));
       if (snap.exists()) {
         const rec = { id: snap.id, ...snap.data() };
+        setCachedDocument(path, rec);
         setEdit(rec);
         setBaseline(JSON.stringify(rec));
       } else {
@@ -121,6 +139,13 @@ export default function Manager({ name, cfg, mode }) {
         const ref = await addDoc(collection(db, name), { ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
         savedId = ref.id;
       }
+      const savedRecord = { ...data, id: savedId };
+      setCachedDocument(`${name}/${savedId}`, savedRecord);
+      const cachedRows = getCachedCollection(name);
+      if (cachedRows !== undefined) {
+        const nextRows = [...cachedRows.filter((row) => row.id !== savedId), savedRecord].sort(sortRows);
+        setCachedCollection(name, nextRows);
+      }
       logActivity({
         action: id ? "updated" : "created",
         col: name,
@@ -145,7 +170,10 @@ export default function Manager({ name, cfg, mode }) {
     setDeleting(true);
     try {
       await deleteDoc(doc(db, name, confirmItem.id));
-      setItems((cur) => cur.filter((x) => x.id !== confirmItem.id));
+      const nextItems = items.filter((x) => x.id !== confirmItem.id);
+      setItems(nextItems);
+      setCachedCollection(name, nextItems);
+      setCachedDocument(`${name}/${confirmItem.id}`, null);
       logActivity({ action: "deleted", col: name, id: confirmItem.id, title: confirmItem[cfg.title] });
       setConfirmItem(null);
       flash("Delete ho gaya ✓");
@@ -153,6 +181,28 @@ export default function Manager({ name, cfg, mode }) {
       flash(`Error: ${friendlyError(err)}`, "error");
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const importLegacy = async () => {
+    const rows = LEGACY_COLLECTIONS[name];
+    if (!rows?.length || importing || !window.confirm(`Purane website ke ${cfg.label.toLowerCase()} import karein? Firestore ke maujooda records overwrite nahi honge.`)) return;
+    setImporting(true);
+    try {
+      const snapshot = await getDocs(collection(db, name));
+      const existing = new Set(snapshot.docs.map((row) => row.id));
+      const missingRows = rows.filter((row) => !existing.has(row.id));
+      await Promise.all(missingRows.map(({ id, ...data }) => setDoc(doc(db, name, id), {
+        ...data,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })));
+      flash(`${missingRows.length} purane ${cfg.label.toLowerCase()} import ho gaye.`);
+      await loadList();
+    } catch (err) {
+      flash(`Import error: ${friendlyError(err)}`, "error");
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -241,16 +291,7 @@ export default function Manager({ name, cfg, mode }) {
     <>
       <div className={`${cardCls} flex flex-col gap-3 mb-4 px-4.5 py-3.5`}>
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2.5">
-            <Link to={`/${name}/new`} onClick={guardLink} className={btnPrimary}>
-              <Plus size={16} /> Add {cfg.singular || cfg.label}
-            </Link>
-            <span className={`text-xs font-semibold ${muted} bg-[#f4f8fa] px-2.5 py-1 rounded-full`}>
-              {shown.length} of {items.length}
-            </span>
-          </div>
-
-          <div className={`flex items-center gap-2 bg-[#f4f8fa] border border-[#d9e5ec] rounded-xl px-3 py-1.5 ${muted}`}>
+          <div className={`flex items-center gap-2 bg-[#f4f8fa] border border-[#d9e5ec] rounded-xl px-3 py-1.5 ${muted} ${name === "projects" ? "order-1" : "order-2"}`}>
             <Search size={15} aria-hidden="true" />
             <input
               type="search"
@@ -260,6 +301,15 @@ export default function Manager({ name, cfg, mode }) {
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
+          </div>
+
+          <div className={`flex items-center gap-2.5 ${name === "projects" ? "order-2" : "order-1"}`}>
+            <span className={`text-xs font-semibold ${muted} bg-[#f4f8fa] px-2.5 py-1 rounded-full`}>
+              {shown.length} of {items.length}
+            </span>
+            <Link to={`/${name}/new`} onClick={guardLink} className={btnPrimary}>
+              <Plus size={16} /> Add {cfg.singular || cfg.label}
+            </Link>
           </div>
         </div>
 
@@ -294,9 +344,16 @@ export default function Manager({ name, cfg, mode }) {
               : "Search ya filter change karke dubara check karein."}
           </p>
           {items.length === 0 && (
-            <Link to={`/${name}/new`} className={btnPrimary}>
-              <Plus size={16} /> Add {cfg.singular || cfg.label}
-            </Link>
+            <div className="flex flex-wrap justify-center gap-2">
+              {LEGACY_COLLECTIONS[name]?.length > 0 && (
+                <button type="button" onClick={importLegacy} disabled={importing} className={btnGhost}>
+                  <Download size={16} /> {importing ? "Import ho raha hai…" : "Import current website data"}
+                </button>
+              )}
+              <Link to={`/${name}/new`} className={btnPrimary}>
+                <Plus size={16} /> Add {cfg.singular || cfg.label}
+              </Link>
+            </div>
           )}
         </div>
       ) : (

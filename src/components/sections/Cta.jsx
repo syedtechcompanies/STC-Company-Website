@@ -1,12 +1,16 @@
 import { ArrowBtn } from "../UI/ArrowBtn";
 import { CTAData } from "../../constants/HomeData";
+import { useFirestoreDocument } from "../../lib/firestore.js";
 
 
 // ─── CTASection ───────────────────────────────────────────────────────────────
-const CTASection = () => (
+const CTASection = () => {
+    const home = useFirestoreDocument("homeSections/main") || {};
+    const content = home.cta_banner || {};
+    return (
     <>
 
-        <section className="bg-bg-card pt-20 lg:pt-28 overflow-hidden">
+        <section className="bg-bg-card pt-20 lg:pt-28 overflow-hidden" style={content.backgroundImage ? { backgroundImage: `linear-gradient(rgba(15,23,42,.78), rgba(15,23,42,.78)), url("${content.backgroundImage}")`, backgroundPosition: "center", backgroundSize: "cover" } : undefined}>
             <div className="max-w-[1320px] mx-auto px-2 lg:px-0">
 
                 <div className="flex flex-col gap-16">
@@ -15,15 +19,15 @@ const CTASection = () => (
                     <div className="flex flex-col items-center text-center gap-6 px-0 lg:px-8 pb-4">
 
                         <h2 className="text-text-primary text-3xl sm:text-4xl font-medium tracking-tight">
-                            Have a project in mind?
+                            {content.title || CTAData.heading}
                         </h2>
 
                         <p className="text-text-muted text-lg leading-relaxed max-w-150">
-                            {CTAData.description}
+                            {content.subtitle || CTAData.description}
                         </p>
 
                         {/* ArrowBtn renders the router Link itself (no nested <a><button>) */}
-                        <ArrowBtn label={CTAData.button.label} to="/contact" />
+                        <ArrowBtn label={content.ctaLabel || CTAData.button.label} to={content.ctaLink || CTAData.button.link} />
 
                     </div>
 
@@ -31,6 +35,7 @@ const CTASection = () => (
             </div>
         </section>
     </>
-);
+    );
+};
 
 export default CTASection;

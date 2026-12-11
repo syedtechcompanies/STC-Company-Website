@@ -1,170 +1,157 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { collection, getDocs, limit, orderBy, query, where } from "firebase/firestore";
-import { ArrowUpRight, Clock, FolderKanban, House, Info, Inbox, Mail, Pencil, Plus, Trash2, Users, Wrench } from "lucide-react";
+import { collection, getCountFromServer, query, where } from "firebase/firestore";
+import { FolderKanban, Inbox, Users, Wrench } from "lucide-react";
 import { db } from "./firebase";
-import { PAGE_NAV } from "./nav";
-import { ErrorCard, cardCls, muted } from "./ui";
+import { cardCls, muted } from "./ui";
 import { friendlyError } from "./lib/utils";
+import { getCachedCollection, setCachedCollection } from "./lib/cache";
 
-const COL_ICON = {
-  homeSections: House,
-  aboutSections: Info,
-  contact: Mail,
-  team: Users,
-  projects: FolderKanban,
-  serviceCategories: Wrench,
-  services: Wrench,
-  messages: Inbox,
-};
-const COL_LABEL = {
-  homeSections: "Home page",
-  aboutSections: "About page",
-  contact: "Contact page",
-  team: "Team member",
-  projects: "Project",
-  serviceCategories: "Service category",
-  services: "Service",
-};
-const ACTION = {
-  created: { text: "Naya", Icon: Plus, cls: "text-emerald-800 bg-emerald-100" },
-  updated: { text: "Update", Icon: Pencil, cls: "text-[#2d5a6f] bg-[#e3eff5]" },
-  deleted: { text: "Delete", Icon: Trash2, cls: "text-red-800 bg-red-100" },
+const METRICS = [
+  { key: "projects", label: "Projects", description: "Project records", icon: FolderKanban, tone: "blue" },
+  { key: "services", label: "Services", description: "Service records", icon: Wrench, tone: "teal" },
+  { key: "team", label: "Team members", description: "People in your team", icon: Users, tone: "violet" },
+  { key: "unreadMessages", label: "Unread messages", description: "Contact enquiries", icon: Inbox, attention: true, tone: "amber" },
+];
+const CHART_METRICS = [
+  { key: "projects", label: "Projects" },
+  { key: "services", label: "Services" },
+  { key: "team", label: "Team" },
+];
+const TONES = {
+  blue: "bg-[#e3eff5] text-[#2d5a6f]",
+  teal: "bg-[#e2f3f0] text-[#287d70]",
+  violet: "bg-[#eeebfa] text-[#6b5bb4]",
+  amber: "bg-amber-100 text-amber-800",
 };
 
-function todayStart() {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-// Reads only today's rows of the "activity" log (written by every admin save/delete), not whole collections.
 export default function Dashboard() {
-  const [updates, setUpdates] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cached = getCachedCollection("dashboardOverview");
+  const [counts, setCounts] = useState(cached || null);
+  const [loading, setLoading] = useState(cached === undefined);
   const [error, setError] = useState("");
-  const [unread, setUnread] = useState(null);
+  const chartValues = CHART_METRICS.map((metric) => Number(counts?.[metric.key]) || 0);
+  const chartStep = Math.max(1, Math.ceil(Math.max(...chartValues, 1) / 4));
+  const chartMax = chartStep * 4;
+  const chartTop = 24;
+  const chartBottom = 190;
+  const chartHeight = chartBottom - chartTop;
 
   const load = useCallback(async () => {
     if (!db) {
+      setError("Firebase connect nahi hai; overview counts load nahi ho sakte.");
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (getCachedCollection("dashboardOverview") === undefined) setLoading(true);
     setError("");
     try {
-      const snap = await getDocs(
-        query(collection(db, "activity"), where("at", ">=", todayStart()), orderBy("at", "desc"), limit(50)),
-      );
-      setUpdates(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => typeof r.at?.toDate === "function"));
+      const [projects, services, team, unreadMessages] = await Promise.all([
+        getCountFromServer(collection(db, "projects")),
+        getCountFromServer(collection(db, "services")),
+        getCountFromServer(collection(db, "team")),
+        getCountFromServer(query(collection(db, "messages"), where("read", "==", false))),
+      ]);
+      const next = {
+        projects: projects.data().count,
+        services: services.data().count,
+        team: team.data().count,
+        unreadMessages: unreadMessages.data().count,
+      };
+      setCachedCollection("dashboardOverview", next);
+      setCounts(next);
     } catch (e) {
       setError(friendlyError(e));
     } finally {
       setLoading(false);
     }
-    // Inbox badge is a nice-to-have: a failure here must not break the dashboard.
-    try {
-      const snap = await getDocs(query(collection(db, "messages"), where("read", "==", false), limit(100)));
-      setUnread(snap.size);
-    } catch {
-      setUnread(null);
-    }
   }, []);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
   return (
     <div className="flex flex-col gap-5">
-      <nav aria-label="Admin pages" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-        {PAGE_NAV.map(({ label, path, icon: Icon }) => (
-          <Link
-            key={path}
-            to={path}
-            className={`${cardCls} flex items-center justify-between gap-3 p-4 hover:-translate-y-0.5 hover:border-[#9bbbc8] hover:shadow-md transition-all motion-reduce:transition-none motion-reduce:hover:translate-y-0`}
-          >
-            <span className="flex items-center gap-3 min-w-0">
-              <span className="w-10 h-10 rounded-xl bg-[#e3eff5] text-[#2d5a6f] grid place-items-center shrink-0">
-                <Icon size={19} aria-hidden="true" />
-              </span>
-              <span className="font-semibold text-sm truncate">{label}</span>
-              {path === "/inbox" && unread > 0 && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#2d5a6f] text-white">{unread}</span>
-              )}
-            </span>
-            <ArrowUpRight size={16} className={`${muted} shrink-0`} aria-hidden="true" />
-          </Link>
-        ))}
-      </nav>
+      <section className={`${cardCls} relative overflow-hidden p-5 sm:p-6`}>
+        <div aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-[#4da3c4] to-[#68a89d]" />
+        <div className="pl-1.5">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#2d5a6f]">STC Admin</p>
+          <h2 className="mt-1 text-xl font-bold tracking-tight text-[#1b3440] sm:text-2xl">Website overview</h2>
+          <p className={`mt-1 text-sm ${muted}`}>A quick view of your content and messages that need attention.</p>
+        </div>
+      </section>
 
-      {error ? (
-        <ErrorCard message={error} onRetry={load} title="Aaj ke updates load nahi hue" />
-      ) : (
-        <section className={`${cardCls} p-5`} aria-labelledby="today-updates">
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <div>
-              <h2 id="today-updates" className="text-base font-bold">
-                Aaj ke updates
-              </h2>
-              <p className={`text-xs ${muted} mt-0.5`}>Aaj admin se hui saves, naye items aur deletes</p>
-            </div>
-            <Clock size={17} className={`${muted} shrink-0`} aria-hidden="true" />
+      {error && <div role="status" className={`${cardCls} p-4 text-sm text-red-700`}>{error}</div>}
+
+      <section aria-label="Website content summary" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {METRICS.map(({ key, label, description, icon: Icon, attention, tone }) => {
+          const value = counts?.[key];
+          const needsAttention = attention && Number(value) > 0;
+          const accent = needsAttention ? "bg-amber-400" : tone === "teal" ? "bg-[#68a89d]" : tone === "violet" ? "bg-[#8b7bd2]" : "bg-[#4da3c4]";
+          return (
+            <article key={key} className={`${cardCls} group relative overflow-hidden p-5 transition-shadow hover:shadow-md`}>
+              <div aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${accent}`} />
+              <div className="flex items-center justify-between gap-3">
+                <span className={`grid h-11 w-11 place-items-center rounded-xl ${TONES[tone]}`}>
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                {needsAttention && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800">Needs attention</span>}
+              </div>
+              <p className={`mt-4 text-3xl font-bold leading-none tracking-tight tabular-nums ${needsAttention ? "text-amber-800" : "text-[#1b3440]"}`} aria-live="polite">
+                {loading && value === undefined ? "—" : value ?? "—"}
+              </p>
+              <h3 className="mt-2 text-sm font-bold text-[#1b3440]">{label}</h3>
+              <p className={`mt-1 text-xs ${muted}`}>{attention && Number(value) === 0 ? "Inbox is clear" : description}</p>
+            </article>
+          );
+        })}
+      </section>
+
+      <section className={`${cardCls} p-5 sm:p-6`} aria-labelledby="content-chart-title">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="content-chart-title" className="text-base font-bold text-[#1b3440]">Website content</h2>
+            <p className={`mt-1 text-xs ${muted}`}>Current records across your main sections</p>
           </div>
+          <span className="rounded-full bg-[#f4f8fa] px-3 py-1 text-xs font-semibold text-[#4f6977]">Content mix</span>
+        </div>
 
-          {loading && (
-            <div className="flex flex-col gap-2.5" aria-busy="true" aria-label="Updates loading">
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="h-14 rounded-xl bg-[#f4f8fa] animate-pulse" />
-              ))}
-            </div>
-          )}
-
-          {!loading && updates.length === 0 && (
-            <p className={`text-sm ${muted}`}>{db ? "Aaj abhi koi update nahi hua." : "Firebase connect karne par aaj ke updates yahan dikhengi."}</p>
-          )}
-
-          {!loading && updates.length > 0 && (
-            <ul className="divide-y divide-[#d9e5ec]">
-              {updates.map((u) => {
-                const Icon = COL_ICON[u.col] || Wrench;
-                const act = ACTION[u.action] || ACTION.updated;
-                const at = u.at.toDate();
-                const row = (
-                  <>
-                    <span className="w-9 h-9 rounded-lg bg-[#e3eff5] text-[#2d5a6f] grid place-items-center shrink-0">
-                      <Icon size={17} aria-hidden="true" />
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <strong className="block text-sm truncate">{u.title || COL_LABEL[u.col] || u.col}</strong>
-                      <span className={`text-xs ${muted}`}>
-                        {COL_LABEL[u.col] || u.col}
-                        {u.by ? ` · ${u.by}` : ""}
-                      </span>
-                    </span>
-                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${act.cls}`}>{act.text}</span>
-                    <time className={`text-xs ${muted} whitespace-nowrap`} dateTime={at.toISOString()}>
-                      {at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
-                    </time>
-                  </>
-                );
-                const cls = "flex items-center gap-3 py-3 first:pt-0 last:pb-0";
+        {counts ? (
+          <div className="w-full overflow-hidden" role="img" aria-label={`Bar chart: ${CHART_METRICS.map((item) => `${item.label} ${counts[item.key]}`).join(", ")}`}>
+            <svg viewBox="0 0 560 250" className="h-auto w-full" aria-hidden="true">
+              <defs>
+                <linearGradient id="dashboardBar" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stopColor="#4da3c4" />
+                  <stop offset="100%" stopColor="#2d5a6f" />
+                </linearGradient>
+              </defs>
+              {[0, 1, 2, 3, 4].map((tick) => {
+                const y = chartBottom - (tick / 4) * chartHeight;
                 return (
-                  <li key={u.id}>
-                    {u.action !== "deleted" && u.to ? (
-                      <Link to={u.to} className={`${cls} hover:bg-[#f8fbfc] transition-colors`}>
-                        {row}
-                      </Link>
-                    ) : (
-                      <div className={cls}>{row}</div>
-                    )}
-                  </li>
+                  <g key={tick}>
+                    <line x1="62" y1={y} x2="540" y2={y} stroke="#e8eff3" strokeDasharray={tick === 0 ? "0" : "4 5"} />
+                    <text x="48" y={y + 4} textAnchor="end" fill="#81939c" fontSize="11">{tick * chartStep}</text>
+                  </g>
                 );
               })}
-            </ul>
-          )}
-        </section>
-      )}
+              {CHART_METRICS.map((metric, index) => {
+                const value = chartValues[index];
+                const barHeight = (value / chartMax) * chartHeight;
+                const x = 122 + index * 150;
+                return (
+                  <g key={metric.key}>
+                    <rect x={x} y={chartBottom - barHeight} width="58" height={Math.max(barHeight, value ? 2 : 0)} rx="9" fill="url(#dashboardBar)" />
+                    <text x={x + 29} y={Math.max(chartBottom - barHeight - 9, 15)} textAnchor="middle" fill="#1b3440" fontSize="12" fontWeight="700">{value}</text>
+                    <text x={x + 29} y="222" textAnchor="middle" fill="#4f6977" fontSize="12" fontWeight="600">{metric.label}</text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        ) : loading ? (
+          <div className="h-56 animate-pulse rounded-xl bg-[#f4f8fa]" aria-label="Chart loading" />
+        ) : (
+          <p className={`py-10 text-center text-sm ${muted}`}>Content chart abhi available nahi.</p>
+        )}
+      </section>
     </div>
   );
 }

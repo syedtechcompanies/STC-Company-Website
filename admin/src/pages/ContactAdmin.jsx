@@ -3,6 +3,7 @@ import { FieldRow } from "../Field";
 import { ErrorCard, LoadingCard, Toast, btnPrimary, cardCls, muted, useFlash } from "../ui";
 import { useSingleDoc } from "../useSingleDoc";
 import { validateFields } from "../lib/utils";
+import { LEGACY_CONTACT } from "../legacyContent";
 
 // ─── Field schema ─────────────────────────────────────────────────────────────
 const T = (key, label, o = {}) => ({ key, label, type: "text", ...o });
@@ -67,6 +68,7 @@ export default function ContactAdmin() {
           </p>
         </div>
         <div className="flex gap-2">
+          {Object.keys(data).length === 0 && <button type="button" onClick={() => save(LEGACY_CONTACT)} disabled={saving} className="inline-flex items-center gap-1.5 rounded-xl border border-[#d9e5ec] bg-white px-3 py-2 text-sm font-semibold hover:bg-[#f4f8fa] disabled:opacity-60">Import current website settings</button>}
           <button type="button" onClick={reload} disabled={saving} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#d9e5ec] bg-white text-sm font-semibold hover:bg-[#f4f8fa] disabled:opacity-60 cursor-pointer" title="Saved data dobara load karo">
             <RefreshCw size={15} /> Reload
           </button>

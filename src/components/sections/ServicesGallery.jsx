@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { demoServices } from "../../constants/demoData.js";
+import { useFirestoreCollection, useFirestoreDocument } from "../../lib/firestore.js";
 
 // Single source of truth: the same categories used by the Services folders below.
 const COPY = {
@@ -10,7 +11,7 @@ const COPY = {
   "ecommerce-solutions": { i: "shop", c: ["#1a1a1a", "#505050"], desc: "Online stores with a product catalogue, cart and checkout." },
 };
 
-const SERVICES = demoServices.map((service) => ({
+const FALLBACK_SERVICES = demoServices.map((service) => ({
   ...COPY[service._id],
   img: service.thumbnail,
   title: service.title,
@@ -92,6 +93,31 @@ const Chevron = ({ d }) => (
 );
 
 export default function ServicesGallery() {
+  const categories = useFirestoreCollection("serviceCategories", []);
+  const serviceRows = useFirestoreCollection("services", []);
+  const SERVICES = categories.length
+    ? categories.map((category, index) => {
+        const children = serviceRows.filter((service) => service.categoryId === category.id && service.status !== "Archived");
+        const copy = COPY[category.slug] || {};
+        return {
+          i: copy.i || ["web", "app", "brand", "shop"][index % 4],
+          c: copy.c || ["#202936", "#526174"],
+          desc: category.description || copy.desc || "Solutions designed around your business needs.",
+          img: category.icon || children[0]?.image || "",
+          title: category.name,
+          tags: children.map((item) => item.name),
+          href: children[0] ? `/services/${children[0].slug || children[0].id}/${category.id}` : "/contact",
+        };
+      })
+    : serviceRows.length
+      ? serviceRows.filter((service) => service.status !== "Archived").map((service) => ({
+          i: "web", c: ["#202936", "#526174"], desc: service.shortDescription || service.fullDescription || "",
+          img: service.image || "", title: service.name, tags: (service.features || []).map((feature) => feature.title).filter(Boolean),
+          href: `/services/${service.slug || service.id}/${service.categoryId}`,
+        }))
+      : FALLBACK_SERVICES;
+  const home = useFirestoreDocument("homeSections/main") || {};
+  const heading = home.services_snippet || {};
   const [cur, setCur] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
@@ -134,13 +160,13 @@ export default function ServicesGallery() {
     <section className="mx-auto w-full max-w-330 px-3 pb-10 pt-24 sm:pt-28">
       <header className="mx-auto mb-7 max-w-3xl text-center sm:mb-9">
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.12em] text-text-label">
-          Our Services
+          {heading.title || "Our Services"}
         </p>
         <h1 className="text-[30px] font-bold leading-[1.08] tracking-[-0.04em] text-text-dark sm:text-[36px] lg:text-[42px]">
-          Services We Offer
+          {heading.galleryTitle || "Services We Offer"}
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-text-label sm:text-[15px] lg:text-base">
-          Websites, mobile apps, design and online stores for businesses.
+          {heading.subtitle || "Websites, mobile apps, design and online stores for businesses."}
         </p>
       </header>
 
@@ -200,10 +226,10 @@ export default function ServicesGallery() {
                   ))}
                 </ul>
                 <Link
-                  to={LINK}
+                  to={service.href || LINK}
                   className="inline-block self-start rounded-xl bg-white px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-accent"
                 >
-                  Get in touch
+                  {heading.ctaLabel || "Get in touch"}
                 </Link>
               </div>
             </article>

@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowBtn } from "../components/UI/ArrowBtn.jsx";
 import { SecHeading } from "../components/UI/Secheading";
 import { ProjectsFullData } from "../constants/demoData.js";
+import { useFirestoreCollection } from "../lib/firestore.js";
 import SEO from "../services/SEO";
 
 function projectCountLabel(count) {
@@ -147,7 +148,7 @@ const ProjectCard = forwardRef(function ProjectCard(
 // ─── Projects Page ──────────────────────────────────────────────────────
 
 function Projects() {
-  const projects = ProjectsFullData;
+  const projects = useFirestoreCollection("projects", ProjectsFullData).filter((project) => project.status !== "Draft");
 
   const hasProjects = projects.length > 0;
   const isEmpty = projects.length === 0;

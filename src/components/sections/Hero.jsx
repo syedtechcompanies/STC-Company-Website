@@ -67,7 +67,10 @@ const SKILLS = [
 export default function Hero({
   startProjectHref = "/contact",
   expertiseHref = "/services",
+  content = {},
 }) {
+  startProjectHref = content.ctaPrimaryLink || startProjectHref;
+  expertiseHref = content.ctaSecondaryLink || expertiseHref;
   return (
     <section
       aria-labelledby="hero-title"
@@ -80,6 +83,7 @@ export default function Hero({
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-3 top-[96px] bottom-[68px] z-0 rounded-[24px] border border-[#D9ECF3] bg-gradient-to-b from-[#F1F9FC] via-[#F8FCFD] to-white sm:inset-x-6 lg:inset-x-[2.7%] lg:top-[86px] lg:rounded-[24px]"
+        style={content.backgroundImage ? { backgroundImage: `linear-gradient(180deg, rgba(241,249,252,.85), rgba(255,255,255,.9)), url("${content.backgroundImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
       />
 
       {/* speckled dots */}
@@ -114,25 +118,27 @@ export default function Hero({
             id="hero-title"
             className="bg-[linear-gradient(100deg,#414141_4%,#284b53_54%,#17677a_100%)] bg-clip-text pb-2 text-[clamp(2rem,4.6vw,3.75rem)] font-extrabold leading-[1.08] tracking-[-0.045em] text-transparent"
           >
-            Digital Products That Move Your Business Forward.
+            {content.headline || "Digital Products That Move Your Business Forward."}
           </h1>
 
           <p className="mt-5 max-w-[680px] text-base leading-[1.6] text-[#41484c] sm:text-lg sm:leading-7">
-            Websites, apps, and software built to grow your business.
+            {content.subHeadline || "Websites, apps, and software built to grow your business."}
           </p>
+
+          {content.heroImage && <img src={content.heroImage} alt="" className="mt-6 max-h-44 max-w-full rounded-2xl object-contain" />}
 
           <div className="mt-7 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row">
             <Link
               to={startProjectHref}
               className="inline-flex h-[46px] items-center justify-center rounded-full bg-[#11232c] px-7 text-[15px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(17,35,44,0.7)] transition hover:bg-[#214d5a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a]"
             >
-              Start a Project
+              {content.ctaPrimary || "Start a Project"}
             </Link>
             <Link
               to={expertiseHref}
               className="inline-flex h-[46px] items-center justify-center rounded-full border border-[#b8cbd1] bg-white/90 px-7 text-[15px] font-semibold text-[#183945] transition hover:border-[#214d5a] hover:bg-[#f1f8fa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a]"
             >
-              View Our Expertise
+              {content.ctaSecondary || "View Our Expertise"}
             </Link>
           </div>
 

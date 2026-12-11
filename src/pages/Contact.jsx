@@ -136,10 +136,12 @@
 import React from "react";
 import { MapPin, Phone, MessageCircle } from "lucide-react";
 import { socialLinks } from "../constants/socialLinks.js";
+import { useFirestoreDocument } from "../lib/firestore.js";
 import ContactForm from "../components/UI/Form.jsx";
 import SEO from "../services/SEO"; // ✅ SEO Component Import
 
 const ContactPage = () => {
+  const content = useFirestoreDocument("contact/main") || {};
   // 🔹 Schema for Contact Page
   const contactSchema = {
     "@context": "https://schema.org",
@@ -210,11 +212,10 @@ const ContactPage = () => {
                 Contact Syed Tech Company
               </p>
               <h1 className="max-w-3xl text-3xl font-semibold leading-[1.08] tracking-tight text-text-dark sm:text-4xl lg:text-5xl">
-                Let&apos;s talk about your next project.
+                {content.heroTitle || "Let’s talk about your next project."}
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-text-label md:text-lg">
-                Tell us what you want to build or improve. We&apos;ll listen to
-                your goals and help you find a practical next step.
+                {content.heroSubtitle || "Tell us what you want to build or improve. We’ll listen to your goals and help you find a practical next step."}
               </p>
             </div>
           </header>
@@ -222,7 +223,7 @@ const ContactPage = () => {
           <div className="grid min-w-0 gap-6 xl:grid-cols-2 xl:gap-8">
             <div className="relative h-[280px] min-w-0 overflow-hidden rounded-3xl border border-border-light bg-white sm:h-[340px]">
               <img
-                src="https://res.cloudinary.com/dzo12ba3f/image/upload/v1778054308/ssi-frontend-media/file_l3rctm.jpg"
+                src={content.heroImage || "https://res.cloudinary.com/dzo12ba3f/image/upload/v1778054308/ssi-frontend-media/file_l3rctm.jpg"}
                 alt="Syed Tech Company founder at work"
                 className="absolute inset-0 h-full w-full object-cover object-top"
                 loading="lazy"
@@ -234,16 +235,20 @@ const ContactPage = () => {
                 Tell us about your project
               </h2>
               <p className="mb-7 max-w-xl text-sm leading-relaxed text-text-label sm:text-base">
-                Share a few details and our team will be ready to discuss your
-                idea.
+                {content.formTitle || "Share a few details and our team will be ready to discuss your idea."}
               </p>
-              <ContactForm />
+              <ContactForm submitLabel="Send inquiry" successMessage={content.formSuccessMessage || undefined} />
             </div>
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {content.email && (
+              <a href={`mailto:${content.email}`} className="flex items-start gap-3 rounded-2xl border border-border-light bg-white p-5">
+                <span><span className="block font-semibold text-text-dark">Email</span><span className="mt-1 block text-sm text-text-label">{content.email}</span></span>
+              </a>
+            )}
             <a
-              href="tel:+92319162469"
+              href={`tel:${(content.phone || "+92 319 162469").replace(/\s/g, "")}`}
               className="flex items-start gap-3 rounded-2xl border border-border-light bg-white p-5 transition-shadow hover:shadow-lg"
             >
               <Phone className="mt-0.5 h-5 w-5 shrink-0 text-text-dark" />
@@ -252,13 +257,13 @@ const ContactPage = () => {
                   Call our team
                 </span>
                 <span className="mt-1 block text-sm text-text-label">
-                  +92 319 162469
+                  {content.phone || "+92 319 162469"}
                 </span>
               </span>
             </a>
 
             <a
-              href="https://wa.me/923213268095"
+              href={`https://wa.me/${(content.whatsapp || "+92 321 3268095").replace(/\D/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-start gap-3 rounded-2xl border border-border-light bg-white p-5 transition-shadow hover:shadow-lg"
@@ -269,7 +274,7 @@ const ContactPage = () => {
                   WhatsApp
                 </span>
                 <span className="mt-1 block text-sm text-text-label">
-                  +92 321 3268095
+                  {content.whatsapp || "+92 321 3268095"}
                 </span>
               </span>
             </a>
@@ -281,7 +286,7 @@ const ContactPage = () => {
                   Visit us
                 </span>
                 <span className="mt-1 block text-sm text-text-label">
-                  Bannu, KPK, Pakistan
+                  {content.address || "Bannu, KPK, Pakistan"}
                 </span>
               </span>
             </div>
@@ -292,7 +297,7 @@ const ContactPage = () => {
                 {socialLinks.map((link) => (
                   <a
                     key={link.label}
-                    href={link.href}
+                    href={link.label === "WhatsApp" ? `https://wa.me/${(content.whatsapp || "+92 321 3268095").replace(/\D/g, "")}` : content[link.label.toLowerCase()] || link.href}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Follow Syed Tech Company on ${link.label}`}
@@ -301,9 +306,15 @@ const ContactPage = () => {
                     <link.Icon className="h-4 w-4" />
                   </a>
                 ))}
+                {["instagram", "linkedin", "twitter", "youtube", "github"].filter((key) => content[key]).map((key) => (
+                  <a key={key} href={content[key]} target="_blank" rel="noopener noreferrer" aria-label={key} className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-[10px] font-bold uppercase text-white hover:bg-white hover:text-black">
+                    {key.slice(0, 2)}
+                  </a>
+                ))}
               </span>
             </div>
           </div>
+          {content.businessHours && <p className="mt-4 text-center text-sm text-text-label">Business hours: {content.businessHours}</p>}
 
           <section className="mt-14 md:mt-20">
             <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -320,7 +331,7 @@ const ContactPage = () => {
             <div className="h-[260px] overflow-hidden rounded-3xl border border-border-light bg-white shadow-sm sm:h-[320px] lg:h-[360px]">
               <iframe
                 title="Syed Tech Company location map - Bannu, Pakistan"
-                src="https://www.google.com/maps?q=32.98346808626968,70.48658987237324&z=15&output=embed"
+                src={content.mapEmbedUrl || "https://www.google.com/maps?q=32.98346808626968,70.48658987237324&z=15&output=embed"}
                 className="h-full w-full border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

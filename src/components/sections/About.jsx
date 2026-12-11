@@ -13,12 +13,10 @@ import { ClientLogos } from '../../constants/Clients.js'
 import InfiniteScroller from '../common/InfiniteScroller.jsx';
 import { useNavigate } from 'react-router-dom';
 import Marquee from '../UI/Marquee.jsx';
+import { useFirestoreDocument } from '../../lib/firestore.js';
 
 
 //header scrollable text lines...
-const LINES = [`${AboutData.heading}`, `${AboutData.highlight}`];
-
-
 //Marquee logos
 // const logos = ClientLogos.map((logo, i) => (
 //   <img key={i} src={`/images/clients/${logo}`} alt={`Client ${i + 1}`} className="h-8 sm:h-12 object-contain" />
@@ -40,6 +38,9 @@ const techIcons = [
 
 
 const About = () => {
+  const home = useFirestoreDocument('homeSections/main') || {};
+  const snippet = home.about_snippet || {};
+  const lines = [snippet.title || AboutData.heading, AboutData.highlight];
   const sectionRef = useRef(null);
   const [letters, setLetters] = useState([]);
   const letterEls = useRef([]);
@@ -55,12 +56,12 @@ const About = () => {
 
   useEffect(() => {
     const chars = [];
-    LINES.forEach((line, li) => {
+    lines.forEach((line, li) => {
       if (li > 0) chars.push({ char: '\n' });
       for (const ch of line) chars.push({ char: ch });
     });
     setLetters(chars);
-  }, []);
+  }, [lines[0], lines[1]]);
 
   // Scroll triggered section animations
   useEffect(() => {
@@ -146,7 +147,7 @@ const About = () => {
         <div className="flex flex-col sm:flex-row items-start md:flex-col md:items-center md:justify-center lg:flex-row lg:items-start mb-6 md:mb-9">
           <div ref={buttonRef} className="w-full sm:w-55 shrink-0 pt-1 mb-4 sm:mb-0 flex sm:block md:flex md:justify-center md:w-auto lg:w-55 lg:block justify-center">
             <ArrowBtn
-              label="About Us"
+              label={snippet.ctaLabel || "About Us"}
               iconBg="bg-black"
               iconColor="text-white"
               textColor="text-black"
@@ -154,7 +155,7 @@ const About = () => {
               hoverBtnBg="hover:bg-white"
               hoverIconBg="group-hover:bg-black"
               hoverTextColor="group-hover:text-black"
-              onClick={() => navigate("/about")}
+              onClick={() => navigate(snippet.ctaLink || "/about")}
             />
           </div>
 
@@ -185,7 +186,7 @@ const About = () => {
           <div className="w-full lg:w-auto lg:shrink-0 md:flex md:justify-center">
             <ScrollReveal className="aspect-[4/5] w-full rounded-3xl overflow-hidden bg-[#1e1e2e] md:aspect-auto md:h-[22rem] md:w-[32rem] lg:h-[32rem]">
               <img
-                src={AboutData.image}
+                src={snippet.image || AboutData.image}
                 alt="Profile"
                 className="w-full h-full object-cover object-top"
                 onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "https://res.cloudinary.com/dzblxtvh9/image/upload/v1776410357/about-hero_a6dxph.webp"; }}
@@ -200,16 +201,25 @@ const About = () => {
             <div className='mx-auto lg:mx-0'>
               <p ref={descRef} className="text-[14px] sm:text-[15px] md:text-[20px] text-text-muted flex flex-col tracking-tighter leading-relaxed pb-12">
                 <span className='md:ml-30'>
-                  <strong className="text-text-dark font-thin">{AboutData.description.strong}</strong>{' '}
-                  <span>{AboutData.description.span1}</span>
+                  {snippet.body ? snippet.body : <><strong className="text-text-dark font-thin">{AboutData.description.strong}</strong>{' '}
+                  <span>{AboutData.description.span1}</span></>}
                 </span>
-                <span>{AboutData.description.span2}</span>
-                <span>{AboutData.description.span3}</span>
+                {!snippet.body && <><span>{AboutData.description.span2}</span>
+                <span>{AboutData.description.span3}</span></>}
               </p>
             </div>
 
 
-            <div ref={statsCardRef} className='grid lg:grid-cols-2 gap-2 bg-bg-white max-w-full w-full'>
+            {home.stats?.active !== false && (Array.isArray(home.stats?.stats) ? (
+              <div ref={statsCardRef} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {home.stats.stats.map((stat, index) => (
+                  <div key={`${stat.label || "stat"}-${index}`} className="min-h-36 rounded-2xl bg-white p-5">
+                    <span className="text-4xl font-medium text-gray-800">{stat.value}</span>
+                    <h3 className="mt-4 text-lg font-medium text-gray-800">{stat.label}</h3>
+                  </div>
+                ))}
+              </div>
+            ) : <div ref={statsCardRef} className='grid lg:grid-cols-2 gap-2 bg-bg-white max-w-full w-full'>
 
               {/* Left Column */}
               <div className="flex flex-col gap-1 overflow-hidden">
@@ -263,7 +273,7 @@ const About = () => {
               </div>
 
 
-            </div>
+            </div>)}
           </div>
         </div>
       </section>

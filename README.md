@@ -1,5 +1,11 @@
 # React + Vite
 
+## Firebase CMS
+
+The public website reads `projects`, `team`, `services`, `serviceCategories`, `homeSections/main`, and `contact/main` from the same Firestore project as `admin/`. Set `VITE_FB_API_KEY` and `VITE_FB_PROJECT_ID` in the website's local `.env` and production hosting environment. Use the same Firebase project values as `admin/.env`.
+
+Firestore rules must allow public reads for these content collections. Admin writes require the signed-in admin email to be listed in `admin/firestore.rules`; deploy the rules from the Firebase Console after replacing its example email addresses.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

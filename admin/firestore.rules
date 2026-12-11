@@ -12,7 +12,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email in ['YOUR_ADMIN_EMAIL@gmail.com', 'SECOND_ADMIN_EMAIL@gmail.com'];
+        && request.auth.token.email == 'ak@gmail.com';
     }
 
     // Content the public website reads. Only an admin may change it.

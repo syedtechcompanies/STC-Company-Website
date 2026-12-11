@@ -84,6 +84,7 @@ export function cleanValue(v) {
 }
 
 const MEDIA_TYPES = new Set(["image", "images", "video", "videos"]);
+const isLocalMediaPath = (value) => /^\/(?!\/)[^\s]*$/.test(String(value).trim());
 
 /**
  * Returns the first problem as a user-facing message, or "" when everything is fine.
@@ -112,7 +113,7 @@ export function validateFields(fields, data, prefix = "") {
       const s = item.trim();
       if (!s) continue;
       if (f.maxLength && s.length > f.maxLength) return `${label}: ${f.maxLength} characters se zyada nahi ho sakta`;
-      if (MEDIA_TYPES.has(f.type) && !isHttpUrl(s)) return `${label}: link http:// ya https:// se shuru hona chahiye`;
+      if (MEDIA_TYPES.has(f.type) && !isHttpUrl(s) && !isLocalMediaPath(s)) return `${label}: https:// image URL ya /assets/image.png jaisa local path do`;
       if (f.url === "http" && !isHttpUrl(s)) return `${label}: http:// ya https:// se shuru hona chahiye`;
       if (f.url === "link" && !isLinkTarget(s)) return `${label}: https://..., /page ya #section wala link do`;
       if (f.email && !isEmail(s)) return `${label}: sahi email likhein`;

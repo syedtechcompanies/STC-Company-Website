@@ -1,24 +1,30 @@
 import React, { useEffect, useState, useRef } from "react"
 import { testimonials } from "../../../constants/aboutdata.js"
 import gsap from "gsap"
+import { useFirestoreDocument } from "../../../lib/firestore.js";
 
 const Testimonial = () => {
+  const home = useFirestoreDocument("homeSections/main") || {};
+  const testimonialSection = home.testimonials;
+  const rows = Array.isArray(testimonialSection?.items)
+    ? testimonialSection.items.map((item) => ({ h1: item.quote, name: [item.name, item.company].filter(Boolean).join(" — "), img: item.avatar }))
+    : testimonials;
   const [index, setIndex] = useState(0)
   const sectionRef = useRef(null)
   const contentRef = useRef(null)
   const imageRef = useRef(null)
   const isFirstRender = useRef(true)
 
-  const current = testimonials[index]
+  const current = rows[index % Math.max(rows.length, 1)]
 
   // Auto-rotate every 10 seconds (changed from 60s for better UX)
   useEffect(() => {
     const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % testimonials.length)
+      setIndex((prev) => (prev + 1) % Math.max(rows.length, 1))
     }, 10000)
 
     return () => clearInterval(interval)
-  }, [index])
+  }, [index, rows.length])
 
   // Slide the new testimonial in. Skipped on first render (nothing to transition from),
   // and any running tween is killed first so quick dot clicks never overlap.
@@ -49,6 +55,8 @@ const Testimonial = () => {
     }
   }, [index])
 
+  if (!rows.length) return null;
+
   return (
     <section
       ref={sectionRef}
@@ -60,7 +68,7 @@ const Testimonial = () => {
       <div ref={imageRef} className="flex w-full justify-center lg:w-[min(34vw,420px)] lg:shrink-0">
         <div className="h-72 w-full max-w-[350px] sm:h-[400px] sm:max-w-[380px] lg:h-[min(70vh,520px)] lg:max-w-none">
             <img
-              src={current.img}
+              src={current.img || "https://res.cloudinary.com/dzblxtvh9/image/upload/v1776410357/about-hero_a6dxph.webp"}
             className="h-full w-full rounded-[40px] object-cover object-center shadow-2xl grayscale"
               alt={current.name || "Client testimonial"}
               decoding="async"
@@ -84,7 +92,7 @@ const Testimonial = () => {
           {/* Text Content */}
           <div className="tracking-tighter leading-tight flex flex-col gap-3 md:gap-4 lg:gap-5">
             <p className="text-[18px] sm:text-[20px] md:text-[22px] lg:text-[24px] font-medium text-gray-300">
-              Testimonials
+              {testimonialSection?.title || "Testimonials"}
             </p>
 
             <h2 className="text-[24px] font-medium leading-[1.2] tracking-tighter sm:text-[30px] md:text-[36px] lg:text-[40px] xl:text-[52px]">
@@ -98,7 +106,7 @@ const Testimonial = () => {
 
           {/* Navigation Dots (Optional) */}
           <div className="flex justify-center lg:justify-start gap-2 mt-4">
-            {testimonials.map((_, i) => (
+            {rows.map((_, i) => (
               <button
                 key={i}
                 onClick={() => setIndex(i)}

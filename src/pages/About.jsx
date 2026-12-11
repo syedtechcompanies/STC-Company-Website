@@ -49,26 +49,29 @@ import StoryComponent from "../components/sections/AboutSection/StoryComponent.j
 import OurTeam from "../components/sections/OurTeam";
 import Testimonial from "../components/sections/AboutSection/Testimonial.jsx";
 import SEO from "../services/SEO";
-import AnimatedNumber from "../components/UI/AnimatedNumber.jsx";
+import { useFirestoreDocument } from "../lib/firestore.js";
 
-const aboutStats = [
-  { value: 85, caption: "build Real", label: "Projects" },
-  { value: 90, caption: "Clients", label: "Satisfaction" },
-  { value: 95, caption: "Practical Training", label: "Approach" },
+const defaultAboutStats = [
+  { value: "85%", caption: "build Real", label: "Projects" },
+  { value: "90%", caption: "Clients", label: "Satisfaction" },
+  { value: "95%", caption: "Practical Training", label: "Approach" },
 ];
 
 const About = () => {
+  const aboutContent = useFirestoreDocument("aboutSections/main") || {};
+  const homeContent = useFirestoreDocument("homeSections/main") || {};
+  const missionVision = aboutContent.mission_vision || {};
   return (
     <>
       {/* ✅ SEO Component - Complete SEO for About Page */}
       <SEO
         // Primary Meta Tags
-        title="About Syed Tech Company (STC)"
-        description="Meet the team and learn how Syed Tech Company helps businesses build useful digital products and software."
+        title={aboutContent.seo?.metaTitle || "About Syed Tech Company (STC)"}
+        description={aboutContent.seo?.metaDescription || "Meet the team and learn how Syed Tech Company helps businesses build useful digital products and software."}
         keywords="about Syed Tech Company, STC, software company, digital products, web development, software solutions"
         // URL & Images
         url="https://www.ssibannu.com/about"
-        image="https://www.ssibannu.com/stc-logo.svg"
+        image={aboutContent.seo?.ogImage || "https://www.ssibannu.com/stc-logo.svg"}
         imageWidth="1200"
         imageHeight="630"
         // Site Info
@@ -90,18 +93,17 @@ const About = () => {
       />
 
       <div className="pt-2">
-        <AboutusComponent />
-        <section aria-label="Company achievements" className="mt-8 bg-white px-2 py-8 sm:px-3 md:mt-10 lg:mt-16 lg:px-5">
+        {aboutContent.hero?.active !== false && <AboutusComponent />}
+        {aboutContent.stats?.active !== false && <section aria-label="Company achievements" className="mt-8 bg-white px-2 py-8 sm:px-3 md:mt-10 lg:mt-16 lg:px-5">
           <div className="overflow-hidden rounded-[22px] border border-[#d1d1d1] bg-white">
             <div className="flex items-stretch">
-            {aboutStats.map((stat, index) => (
+            {(aboutContent.stats?.items || defaultAboutStats).map((stat, index) => (
               <div key={stat.label} className="relative flex min-w-0 flex-1 flex-col items-center justify-center px-1.5 py-4 text-center sm:px-4 sm:py-6 md:py-8">
                 {index > 0 && (
                   <div aria-hidden="true" className="absolute left-0 top-1/2 h-12 w-px -translate-y-1/2 bg-[#e5e5e5] sm:h-16 md:h-20" />
                 )}
                 <h2 className="inline-flex w-max max-w-full items-center justify-center text-2xl font-medium leading-none text-[#1a1a1a] sm:text-5xl lg:text-[64px]">
-                  <AnimatedNumber number={stat.value} />
-                  <span>%</span>
+                  {stat.value}
                 </h2>
                 <p className="mt-2 text-[10px] leading-tight text-gray-500 sm:text-sm">{stat.caption}</p>
                 <p className="mt-1 text-[11px] font-medium leading-tight text-black sm:text-base">{stat.label}</p>
@@ -109,10 +111,21 @@ const About = () => {
             ))}
             </div>
           </div>
-        </section>
-        <StoryComponent />
-        <OurTeam />
-        <Testimonial />
+        </section>}
+        {aboutContent.story?.active !== false && <StoryComponent />}
+        {aboutContent.mission_vision?.active !== false && (missionVision.missionBody || missionVision.visionBody) && (
+          <section className="mx-auto grid max-w-6xl gap-5 px-4 py-12 md:grid-cols-2">
+            {[[missionVision.missionTitle || "Our Mission", missionVision.missionBody], [missionVision.visionTitle || "Our Vision", missionVision.visionBody]].filter(([, body]) => body).map(([title, body]) => (
+              <article key={title} className="rounded-2xl border border-border-light bg-white p-6 sm:p-8">
+                <h2 className="text-xl font-semibold text-text-dark">{title}</h2>
+                <p className="mt-3 leading-relaxed text-text-label">{body}</p>
+              </article>
+            ))}
+          </section>
+        )}
+        {aboutContent.values?.active !== false && <ValuesComponent />}
+        {aboutContent.team?.active !== false && <OurTeam />}
+        {aboutContent.testimonials?.active !== false && homeContent.testimonials?.active !== false && <Testimonial />}
       </div>
     </>
   );

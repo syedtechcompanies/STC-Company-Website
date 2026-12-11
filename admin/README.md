@@ -8,6 +8,8 @@ Production-ready admin: Firebase Auth login, locked Firestore rules, Cloudinary 
 3. `npm run dev` -> http://localhost:5174
 4. `npm run check` (unit tests + production build)
 
+Dashboard par **Import existing content** ka button sirf tab aata hai jab content collections khali hon. Isay ek dafa chala kar website ke current projects, team, service categories/services aur homepage text Firestore mein la sakte hain. Existing documents overwrite nahi hote.
+
 ## Production se pehle (ek dafa, is order mein)
 1. **Firebase Console > Authentication** > Sign-in method: Email/Password on karo.
 2. **Users > Add user**: admin ka email + strong password banao.

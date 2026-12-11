@@ -3,6 +3,8 @@ import { BsArrowUpRight } from "react-icons/bs";
 import { SecHeading } from "../UI/Secheading";
 import { UseInViewWrapper } from "../UI/UseInViewWrapper";
 import { ProjectsFullData } from "../../constants/demoData.js";
+import { useFirestoreCollection } from "../../lib/firestore.js";
+import { useFirestoreDocument } from "../../lib/firestore.js";
 
 
 
@@ -213,7 +215,9 @@ const ProjectCard = ({ project }) => {
 
 // ─── ProjectsSection ─────────────────────────────────────────────────────────
 const ProjectsSection = () => {
-  const projects = ProjectsFullData;
+  const projects = useFirestoreCollection("projects", ProjectsFullData).filter((project) => project.status !== "Draft");
+  const home = useFirestoreDocument("homeSections/main") || {};
+  const content = home.projects_snippet || {};
 
 
   return (
@@ -222,7 +226,7 @@ const ProjectsSection = () => {
 
 
         <div className="mx-auto w-full min-w-0 grid justify-center items-center">
-          <h3 className="my-6 text-center text-xl font-semibold text-white sm:text-2xl">{ProjectsData.topHead}</h3>
+          <h3 className="my-6 text-center text-xl font-semibold text-white sm:text-2xl">{content.topHead || ProjectsData.topHead}</h3>
 
           <div className="relative mb-10 overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
             <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#101010] to-transparent sm:w-28" />
@@ -255,9 +259,9 @@ const ProjectsSection = () => {
         <div className="mb-10 mt-12 flex flex-col items-center gap-4 text-center sm:mt-16 lg:mt-20">
           {/* SectionBtn — light variant (light bg section) */}
           <UseInViewWrapper delay={100}>
-            <Link to="/projects" className="inline-flex items-center gap-2 text-sm font-medium text-white">
+            <Link to={content.ctaLink || "/projects"} className="inline-flex items-center gap-2 text-sm font-medium text-white">
               <span className="grid size-7 place-items-center rounded-full bg-white text-[#101010]"><BsArrowUpRight size={15} /></span>
-              Our Projects
+              {content.ctaLabel || "Our Projects"}
             </Link>
           </UseInViewWrapper>
 
@@ -265,7 +269,7 @@ const ProjectsSection = () => {
           <UseInViewWrapper delay={200}>
             <div className="mb-4 [&_*]:!text-white">
               <SecHeading
-                title={ProjectsData.heading}
+                title={content.title || ProjectsData.heading}
               text="text-white"
               />
             </div>
@@ -273,7 +277,7 @@ const ProjectsSection = () => {
 
             {/* Subtitle — right side on desktop */}
             <p className="text-[#A3A3A3] md:max-w-xl font-medium text-base sm:text-xl leading-relaxed">
-              {ProjectsData.description}
+              {content.subtitle || ProjectsData.description}
             </p>
           </UseInViewWrapper>
         </div>

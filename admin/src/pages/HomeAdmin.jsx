@@ -53,11 +53,14 @@ const HOME_SECTIONS = [
     description: "Homepage services preview",
     fields: [
       T("title", "Section Title", { placeholder: "e.g. What We Do", maxLength: 120 }),
+      T("galleryTitle", "Services Page Gallery Title", { placeholder: "e.g. Services We Offer", maxLength: 120 }),
+      T("ctaLabel", "Service Card Button", { placeholder: "e.g. View service", maxLength: 40 }),
       area("subtitle", "Sub-title / Intro", { maxLength: 500 }),
       rpt("highlights", "Highlight", [
         T("icon", "Icon Name / Emoji", { placeholder: "e.g. 💡 or rocket", maxLength: 30 }),
         T("title", "Title", { maxLength: 120 }),
         area("description", "Description", { maxLength: 500 }),
+        img("image", "Highlight Image"),
       ]),
     ],
   },
@@ -87,6 +90,18 @@ const HOME_SECTIONS = [
     ],
   },
   {
+    id: "team",
+    title: "Team Section",
+    description: "Show or hide the team preview on the homepage",
+    fields: [],
+  },
+  {
+    id: "faq",
+    title: "FAQ Section",
+    description: "Show or hide frequently asked questions on the homepage",
+    fields: [],
+  },
+  {
     id: "cta_banner",
     title: "CTA Banner",
     description: "Full-width call-to-action strip",
@@ -105,6 +120,7 @@ const HOME_SECTIONS = [
     fields: [
       T("metaTitle", "Meta Title", { placeholder: "e.g. STC — Digital Agency", maxLength: 70 }),
       area("metaDescription", "Meta Description", { maxLength: 170 }),
+      T("metaKeywords", "Meta Keywords (comma separated)", { maxLength: 500 }),
       img("ogImage", "OG Image"),
     ],
   },

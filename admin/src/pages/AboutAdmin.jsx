@@ -19,6 +19,16 @@ const ABOUT_SECTIONS = [
     ],
   },
   {
+    id: "stats",
+    title: "Company Stats",
+    description: "Achievements shown on the About page",
+    fields: [rpt("items", "Stat", [
+      T("value", "Value", { maxLength: 20 }),
+      T("label", "Label", { maxLength: 80 }),
+      T("caption", "Caption", { maxLength: 120 }),
+    ])],
+  },
+  {
     id: "story",
     title: "Our Story",
     description: "Company background and founding story",
@@ -55,6 +65,18 @@ const ABOUT_SECTIONS = [
         area("description", "Description", { maxLength: 500 }),
       ]),
     ],
+  },
+  {
+    id: "team",
+    title: "Team Section",
+    description: "Show or hide the team section on the About page",
+    fields: [],
+  },
+  {
+    id: "testimonials",
+    title: "Testimonials Section",
+    description: "Show or hide client testimonials on the About page",
+    fields: [],
   },
   {
     id: "seo",

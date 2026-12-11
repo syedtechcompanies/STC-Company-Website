@@ -41,7 +41,7 @@ export const SCHEMA = {
       T("link", "Live URL (optional)", { placeholder: "https://...", url: "http", maxLength: 500 }),
       img("thumbnailImage", "Thumbnail Image"),
       vid("video", "Demo Video (optional)"),
-      { key: "screenshots", label: "Project Screenshots", type: "images" },
+      { key: "screenshots", label: "Project Screenshots (maximum 4)", type: "images", maxItems: 4 },
       {
         key: "features",
         label: "Key Feature",

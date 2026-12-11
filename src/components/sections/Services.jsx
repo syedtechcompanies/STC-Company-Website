@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowBtn } from "../UI/ArrowBtn";
 import { SecHeading } from "../UI/Secheading";
 import { ServicesData } from "../../constants/HomeData.js";
+import { useFirestoreCollection, useFirestoreDocument } from "../../lib/firestore.js";
 import { FaChevronDown } from "react-icons/fa";
 
 const VISIBLE_TAGS = 3;
@@ -49,7 +50,7 @@ const ServiceRow = ({
 
                     {/* NUMBER */}
                     <span className="text-base sm:text-xl font-medium shrink-0">
-                        {service.number}
+                        {service.icon || service.number}
                     </span>
 
                     {/* TITLE */}
@@ -127,6 +128,19 @@ const ServiceRow = ({
 
 // ─── Services Section ────────────────────────────────────────────────
 const Services = () => {
+    const serviceRows = useFirestoreCollection("services", ServicesData.ServicesList);
+    const home = useFirestoreDocument("homeSections/main") || {};
+    const section = home.services_snippet || {};
+    const highlights = Array.isArray(section.highlights) && section.highlights.length ? section.highlights : null;
+    const sourceRows = highlights || serviceRows.filter((service) => service.status !== "Archived");
+    const services = sourceRows.map((item, index) => ({
+        ...item,
+        id: item.id || item.slug || index,
+        number: item.number || `(${String(index + 1).padStart(2, "0")})`,
+        title: item.title || item.name,
+        image: item.image || item.thumbnailImage || "",
+        tags: item.tags || (item.features?.length ? item.features.map((feature) => typeof feature === "string" ? feature : feature.title).filter(Boolean) : item.description ? [item.description] : []),
+    }));
     const [hoveredId, setHoveredId] = useState(null);
     const [activeId, setActiveId] = useState(null);
 
@@ -167,12 +181,13 @@ const Services = () => {
                 </div>
 
                 <div className="mb-6">
-                    <SecHeading title={ServicesData.Title} />
+                <SecHeading title={section.title || ServicesData.Title} />
+                {section.subtitle && <p className="mt-2 max-w-2xl text-sm text-text-label">{section.subtitle}</p>}
                 </div>
 
                 {/* SERVICES LIST */}
                 <div className="w-full">
-                    {ServicesData.ServicesList.map((service) => (
+                    {services.map((service) => (
                         <ServiceRow
                             key={service.id}
                             service={service}

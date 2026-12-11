@@ -56,7 +56,7 @@
 // export default Home
 
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import OurTeam from '../components/sections/OurTeam'
 import About from '../components/sections/About'
 import FAQ from '../components/sections/FAQ'
@@ -64,17 +64,34 @@ import Services from '../components/sections/Services'
 import Projects from '../components/sections/Projects'
 import HeroSection from '../components/sections/Hero'
 import SEO from '../services/SEO.jsx'
+import { preloadHomeContent, useFirestoreDocument } from '../lib/firestore.js'
+import CTASection from '../components/sections/Cta.jsx'
+import Loader from '../components/UI/Loader.jsx'
 
 const Home = () => {
+    const [contentReady, setContentReady] = useState(false)
+    useEffect(() => {
+        let active = true
+        preloadHomeContent().finally(() => {
+            if (active) setContentReady(true)
+        })
+        return () => { active = false }
+    }, [])
+
+    const home = useFirestoreDocument('homeSections/main') || {};
+    const seo = home.seo || {};
+    if (!contentReady) {
+        return <div className="flex min-h-screen w-full items-center justify-center" aria-label="Loading website content"><Loader /></div>
+    }
     return (
         <>
             {/* ✅ SEO Component - All SEO in one place */}
             <SEO
-                title="Syed Tec Company (STC) | Software & Digital Solutions"
+                title={seo.metaTitle || "Syed Tec Company (STC) | Software & Digital Solutions"}
 
-                description="Syed Tec Company builds custom software, websites, mobile applications, and digital experiences for businesses."
+                description={seo.metaDescription || "Syed Tec Company builds custom software, websites, mobile applications, and digital experiences for businesses."}
 
-                keywords={[
+                keywords={seo.metaKeywords || [
                     "Syed Tec Company",
                     "STC software company",
                     "software development",
@@ -108,12 +125,13 @@ const Home = () => {
             />
 
             <div className='min-h-auto w-full'>
-                <HeroSection />
-                <About />
-                <Projects />
-                <Services />
-                <OurTeam />
-                <FAQ />
+                {home.hero?.active !== false && <HeroSection content={home.hero || {}} />}
+                {home.about_snippet?.active !== false && <About />}
+                {home.projects_snippet?.active !== false && <Projects />}
+                {home.services_snippet?.active !== false && <Services />}
+                {home.team?.active !== false && <OurTeam />}
+                {home.faq?.active !== false && <FAQ />}
+                {home.cta_banner?.active !== false && <CTASection />}
             </div>
         </>
     )

@@ -6,6 +6,7 @@ import { SecHeading } from "../UI/Secheading";
 import { ArrowBtn } from "../UI/ArrowBtn"; // your existing ArrowBtn component
 import { UseInViewWrapper } from '../UI/UseInViewWrapper';
 import { FAQData } from '../../constants/HomeData.js';
+import { useFirestoreDocument } from '../../lib/firestore.js';
 
 const FaqItem = ({ item, isOpen, onToggle, panelId }) => (
     <div className="bg-[#f5f5f5] rounded-2xl px-6 md:px-8 py-6 transition-all duration-300">
@@ -59,6 +60,8 @@ const FaqItem = ({ item, isOpen, onToggle, panelId }) => (
 const FAQ = () => {
     // Clicking the open item closes it (null). Clicking another swaps to it.
     const [openId, setOpenId] = useState(null);
+    const contact = useFirestoreDocument("contact/main") || {};
+    const questions = Array.isArray(contact.faqs) ? contact.faqs : FAQData.items;
 
     const handleToggle = (id) => {
         setOpenId((prev) => (prev === id ? null : id));
@@ -97,7 +100,7 @@ const FAQ = () => {
 
                     {/* FAQ quesitons */}
                     <div className="*:my-2">
-                        {FAQData.items.map((item, idx) => (
+                        {questions.map((item, idx) => (
                             <UseInViewWrapper delay={Math.min(idx, 4) * 60} key={item.id ?? idx}>
                                 <FaqItem
                                     item={item}
