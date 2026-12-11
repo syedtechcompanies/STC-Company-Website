@@ -13,6 +13,7 @@ import ContactForm from "../components/UI/Form.jsx";
 import SEO from "../services/SEO";
 
 const ContactPage = () => {
+  const content = useFirestoreDocument("contact/main") || {};
   const contactSchema = {
     "@context": "https://schema.org",
     "@type": "ContactPage",
