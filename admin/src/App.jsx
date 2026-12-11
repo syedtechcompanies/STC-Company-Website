@@ -256,7 +256,7 @@ function Shell() {
               </div>
             </div>
           )}
-          {firebaseReady && missing.some((k) => k.startsWith("VITE_CLOUDINARY_")) && (
+          {missing.some((k) => k.startsWith("VITE_CLOUDINARY_")) && (
             <div role="status" className="flex items-start gap-2.5 bg-amber-100 text-amber-900 border border-amber-300 px-4 py-3 rounded-xl mb-5 text-sm">
               <AlertCircle size={18} className="shrink-0 mt-0.5" aria-hidden="true" />
               <div>

@@ -113,18 +113,20 @@ function Navbar2() {
       key={label}
       to={path}
       aria-current={isActive(path) ? "page" : undefined}
-      className="relative px-2.5 py-2 text-sm font-medium rounded-full group"
+      className={`relative rounded-full px-2.5 py-2 text-sm font-medium transition-colors hover:bg-[#f1f7f9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6372] group ${
+        isActive(path) ? "bg-[#eef6f8]" : ""
+      }`}
     >
       <span
         className={`block transition-all duration-300 ease-smooth group-hover:-translate-y-full group-hover:opacity-0 ${
-          isActive(path) ? "text-gray-900" : "text-gray-500"
+          isActive(path) ? "font-semibold text-[#214d5a]" : "text-[#5d6b73]"
         }`}
       >
         {label}
       </span>
       <span
         aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-center translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 text-gray-900 transition-all duration-300 ease-smooth"
+        className="absolute inset-0 flex items-center justify-center translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 text-[#214d5a] transition-all duration-300 ease-smooth"
       >
         {label}
       </span>
@@ -136,8 +138,8 @@ function Navbar2() {
       key={label}
       to={path}
       aria-current={isActive(path) ? "page" : undefined}
-      className={`w-full rounded-xl py-3 text-center transition-colors hover:bg-gray-100 ${
-        isActive(path) ? "bg-gray-100 font-semibold text-gray-900" : "text-gray-600"
+      className={`w-full rounded-xl py-3 text-center transition-colors hover:bg-[#f1f7f9] ${
+        isActive(path) ? "bg-[#eef6f8] font-semibold text-[#214d5a]" : "text-[#52616a]"
       }`}
     >
       {label}
@@ -149,7 +151,7 @@ function Navbar2() {
       <nav
         ref={navbarRef}
         aria-label="Primary"
-        className={`fixed top-3 sm:top-6 left-1/2 -translate-x-1/2 z-50 flex h-[68px] w-[min(320px,calc(100vw-16px))] items-center justify-between gap-2 px-2.5 sm:gap-3 sm:px-3.5 bg-white/95 backdrop-blur-md rounded-full border border-gray-200 shadow-lg max-w-[calc(100vw-16px)] transition-[width] duration-[400ms] ease-smooth md:h-[54px] ${
+        className={`fixed top-[calc(0.75rem+env(safe-area-inset-top))] sm:top-[calc(1.5rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-50 flex h-[60px] w-[min(320px,calc(100vw-16px))] items-center justify-between gap-2 px-2.5 sm:gap-3 sm:px-3.5 bg-white/95 backdrop-blur-md rounded-full border border-[#dce7eb] shadow-[0_8px_28px_-12px_rgba(27,62,74,0.35)] max-w-[calc(100vw-16px)] transition-[width] duration-[400ms] ease-smooth md:h-[54px] ${
           isExpanded ? "md:w-[700px]" : "md:w-[260px]"
         }`}
         style={{
@@ -159,7 +161,7 @@ function Navbar2() {
         <Link
           to="/"
           aria-label="Syed Tec Company home"
-          className="block rounded-full overflow-hidden bg-white border border-gray-200 shrink-0"
+          className="block rounded-full overflow-hidden bg-white border border-[#e1eaed] shrink-0"
           style={{
             width: isExpanded ? "44px" : "40px",
             height: isExpanded ? "44px" : "40px",
@@ -175,7 +177,7 @@ function Navbar2() {
 
         {/* Status */}
         <div
-          className="navbar-work-status flex items-center gap-2 px-3 py-1.5 bg-green-50 rounded-full shrink-0 md:translate-x-[5px]"
+          className="navbar-work-status flex items-center gap-2 px-3 py-1.5 bg-[#eef7f5] rounded-full shrink-0 md:translate-x-[5px]"
           style={{
             whiteSpace: "nowrap",
             opacity: isExpanded ? 0 : 1,
@@ -186,10 +188,10 @@ function Navbar2() {
             transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
           }}
         >
-          <span className="text-sm text-gray-700 whitespace-nowrap">
+          <span className="text-sm text-[#36545a] whitespace-nowrap">
             Available for Work
           </span>
-          <span className="w-2.5 h-2.5 bg-green-500 rounded-full inline-block ml-1 animate-pulse" />
+          <span className="w-2.5 h-2.5 bg-[#2f9b79] rounded-full inline-block ml-1 animate-pulse" />
         </div>
 
         {/* Desktop Links */}

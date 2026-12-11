@@ -3,8 +3,10 @@ import { browserLocalPersistence, getAuth, indexedDBLocalPersistence, initialize
 import { initializeFirestore } from "firebase/firestore";
 
 const e = import.meta.env;
+const apiKey = String(e.VITE_FB_API_KEY || "");
+const invalidApiKey = apiKey.includes("PRIVATE KEY");
 const cfg = {
-  apiKey: e.VITE_FB_API_KEY,
+  apiKey: invalidApiKey ? "" : apiKey,
   projectId: e.VITE_FB_PROJECT_ID,
   appId: e.VITE_FB_APP_ID,
   authDomain: e.VITE_FB_AUTH_DOMAIN,
