@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
-import AnimatedPaperPlane from "../UI/AnimatedPaperPlane";
-import { FaUsers } from "react-icons/fa";
 import { TeamGlassCard as TeamCard } from "./TeamGalleryGlass.jsx";
 import { UseInViewWrapper } from "../UI/UseInViewWrapper";
 
@@ -15,7 +12,7 @@ const getCardsPerView = () => {
   return 4;
 };
 
-function ArrowControl({ direction, onClick, disabled }) {
+function ArrowControl({ direction, onClick, disabled, dark = false }) {
   const Icon = direction === "left" ? ArrowLeft : ArrowRight;
 
   return (
@@ -24,10 +21,14 @@ function ArrowControl({ direction, onClick, disabled }) {
       onClick={onClick}
       disabled={disabled}
       aria-label={direction === "left" ? "Previous team members" : "Next team members"}
-      className={`flex h-11 w-11 items-center justify-center rounded-full border bg-white transition-colors duration-300 ${
-        disabled
-          ? "cursor-not-allowed border-border-light text-text-muted"
-          : "border-border-light text-text-dark hover:border-primary hover:bg-primary hover:text-white"
+      className={`flex ${dark ? "h-[50px] w-[50px]" : "h-11 w-11"} items-center justify-center rounded-full border transition-colors duration-300 ${
+        dark
+          ? disabled
+            ? "cursor-not-allowed border-[#111827] bg-[#111827]/80 text-white/50"
+            : "border-[#111827] bg-[#111827] text-white hover:bg-[#263449]"
+          : disabled
+            ? "cursor-not-allowed border-border-light bg-white text-text-muted"
+            : "border-border-light bg-white text-text-dark hover:border-primary hover:bg-primary hover:text-white"
       }`}
     >
       <Icon size={18} />
@@ -135,25 +136,17 @@ export default function TeamSection({ members = [], isPage = false }) {
                 ))}
               </div>
               {canSlide && (
-                <div className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
-                  <ArrowControl direction="right" onClick={() => goTo(activeIndex + 1)} disabled={activeIndex >= maxIndex} />
+                <div className="absolute inset-x-4 top-1/2 z-20 hidden -translate-y-1/2 items-center justify-between lg:flex">
+                  {activeIndex > 0 ? (
+                    <ArrowControl direction="left" onClick={() => goTo(activeIndex - 1)} dark />
+                  ) : <span aria-hidden="true" />}
+                  <ArrowControl direction="right" onClick={() => goTo(activeIndex + 1)} disabled={activeIndex >= maxIndex} dark />
                 </div>
               )}
             </div>
 
             {canSlide && <div className="flex justify-center lg:hidden">{Controls}</div>}
 
-            {!isPage && (
-              <div className="mt-8 flex justify-center">
-                <Link
-                  to="/team"
-                  className="site-cta group text-sm font-semibold"
-                >
-                  Meet the whole team
-                  <AnimatedPaperPlane Icon={FaUsers} />
-                </Link>
-              </div>
-            )}
           </>
         ) : (
           <div className="mt-12 flex min-h-[200px] items-center justify-center text-sm text-text-label">

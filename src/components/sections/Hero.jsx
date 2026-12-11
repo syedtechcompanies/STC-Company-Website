@@ -31,15 +31,15 @@ const STYLES = `
 `;
 
 const ICONS = [
-  { name: "blender", position: "left-[5%] top-[12%]", tilt: "-rotate-6", delay: "0s", entrance: "down", entranceDelay: "0.1s", brand: "blender", color: "text-[#EA7600]" },
-  { name: "premiere", position: "right-[5%] top-[12%]", tilt: "rotate-6", delay: "-1.5s", entrance: "down", entranceDelay: "0.24s", brand: "premiere", color: "text-[#21115E]" },
-  { name: "react", position: "left-[5%] top-[60%]", tilt: "rotate-6", delay: "-3s", entrance: "up", entranceDelay: "0.38s", brand: "react", color: "text-[#00C8E8]" },
-  { name: "shopify", position: "right-[5%] top-[60%]", tilt: "-rotate-6", delay: "-4.5s", entrance: "up", entranceDelay: "0.52s", brand: "shopify", color: "text-[#78B82A]" },
+  { name: "blender", position: "left-[6%] top-[16%]", tilt: "-rotate-6", delay: "0s", entrance: "down", entranceDelay: "0.1s", brand: "blender", color: "text-[#EA7600]" },
+  { name: "premiere", position: "right-[6%] top-[16%]", tilt: "rotate-6", delay: "-1.5s", entrance: "down", entranceDelay: "0.24s", brand: "premiere", color: "text-[#21115E]" },
+  { name: "react", position: "left-[6%] top-[61%]", tilt: "rotate-6", delay: "-3s", entrance: "up", entranceDelay: "0.38s", brand: "react", color: "text-[#00C8E8]" },
+  { name: "shopify", position: "right-[6%] top-[61%]", tilt: "-rotate-6", delay: "-4.5s", entrance: "up", entranceDelay: "0.52s", brand: "shopify", color: "text-[#78B82A]" },
 ];
 
 function Icon({ className, brand }) {
   if (brand === "premiere") {
-    return <span className={`${className} grid place-items-center rounded-[10px] bg-[#21115E] text-[0.72em] font-black tracking-[-0.08em] text-[#A99CFF]`} aria-hidden="true">Pr</span>;
+    return <span className={`${className} grid place-items-center rounded-[12px] bg-[#21115E] text-[1.4rem] font-black tracking-[-0.08em] text-[#A99CFF]`} aria-hidden="true">Pr</span>;
   }
   const BrandIcon = BRAND_ICONS[brand];
   return BrandIcon ? <BrandIcon aria-hidden="true" className={className} /> : null;
@@ -75,15 +75,14 @@ export default function Hero({
     <section
       aria-labelledby="hero-title"
       style={{ fontFamily: FONT }}
-      className="relative -mx-2 flex min-h-[540px] flex-col overflow-hidden bg-white text-[#101828] sm:min-h-[100svh] sm:-mx-3 lg:-mx-4"
+      className="relative -mx-2 flex min-h-[100svh] flex-col overflow-hidden bg-white text-[#101828] sm:-mx-3 lg:-mx-4"
     >
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
 
       {/* soft gradient card, sides fade out towards the bottom */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-3 top-[96px] bottom-[68px] z-0 rounded-[24px] border border-[#D9ECF3] bg-gradient-to-b from-[#F1F9FC] via-[#F8FCFD] to-white sm:inset-x-6 lg:inset-x-[2.7%] lg:top-[86px] lg:rounded-[24px]"
-        style={content.backgroundImage ? { backgroundImage: `linear-gradient(180deg, rgba(241,249,252,.85), rgba(255,255,255,.9)), url("${content.backgroundImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
+        className="pointer-events-none absolute left-1/2 top-[10svh] bottom-[60px] z-0 w-[94%] -translate-x-1/2 rounded-[24px] border border-[#D9ECF3] bg-gradient-to-b from-[#F1F9FC] via-[#F8FCFD] to-white sm:top-[12svh] sm:w-[90%] lg:top-[calc(clamp(18px,1.35vw,22px)+clamp(48px,3.7vw,72px))] lg:w-[96%] lg:rounded-[32px] 2xl:top-[calc(clamp(18px,1.35vw,22px)+clamp(48px,3.7vw,72px)+40px)] 2xl:w-[81%]"
       />
 
       {/* speckled dots */}
@@ -103,40 +102,38 @@ export default function Hero({
           >
             <div
               style={{ animationDelay: entranceDelay }}
-              className={`flex h-[84px] w-[84px] items-center justify-center rounded-[20px] border border-[#E4E7EC] bg-white shadow-[0_14px_30px_-4px_rgba(16,24,40,0.13)] ${tilt} stc-icon-enter-${entrance}`}
+              className={`flex h-[80px] w-[80px] items-center justify-center rounded-[20px] border border-[#E4E7EC] bg-white shadow-[0_14px_30px_-4px_rgba(16,24,40,0.13)] ${tilt} stc-icon-enter-${entrance}`}
             >
-              <Icon className={`${brand === "shopify" ? "h-14 w-14" : "h-12 w-12"} ${color}`} brand={brand} />
+              <Icon className={`${brand === "shopify" ? "h-14 w-14" : brand === "premiere" ? "h-14 w-14" : "h-12 w-12"} ${color}`} brand={brand} />
             </div>
           </div>
         ))}
       </div>
 
       {/* main content */}
-      <div className="relative z-30 flex flex-1 items-center justify-center px-5 pb-20 pt-20 sm:px-8 sm:pb-36 sm:pt-32 lg:pb-40 lg:pt-40">
-        <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center text-center motion-safe:animate-[stc-rise_0.6s_ease-out_both]">
+      <div className="relative z-30 flex flex-1 items-center justify-center px-5 pb-24 pt-24 sm:px-8 sm:pb-32 sm:pt-28 lg:-translate-y-[3svh] lg:pb-32 lg:pt-28">
+        <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center text-center motion-safe:animate-[stc-rise_0.6s_ease-out_both]">
           <h1
             id="hero-title"
-            className="bg-[linear-gradient(100deg,#414141_4%,#284b53_54%,#17677a_100%)] bg-clip-text pb-2 text-[clamp(2rem,4.6vw,3.75rem)] font-extrabold leading-[1.08] tracking-[-0.045em] text-transparent"
+            className="bg-[linear-gradient(100deg,#414141_4%,#284b53_54%,#17677a_100%)] bg-clip-text pb-2 text-[clamp(30px,8.5vw,36px)] font-bold leading-[1.08] tracking-[-0.045em] text-transparent sm:text-[clamp(36px,4vw,96px)]"
           >
             {content.headline || "Digital Products That Move Your Business Forward."}
           </h1>
 
-          <p className="mt-5 max-w-[680px] text-base leading-[1.6] text-[#41484c] sm:text-lg sm:leading-7">
-            {content.subHeadline || "Websites, apps, and software built to grow your business."}
+          <p className="mt-5 max-w-[1000px] text-[clamp(15px,4vw,16px)] font-medium leading-[1.55] text-[#41484c] sm:text-[clamp(16px,1.25vw,30px)] lg:min-h-[9svh]">
+            Websites, apps, and software built to grow your business.
           </p>
 
-          {content.heroImage && <img src={content.heroImage} alt="" className="mt-6 max-h-44 max-w-full rounded-2xl object-contain" />}
-
-          <div className="mt-7 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row">
+          <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:gap-4">
             <Link
               to={startProjectHref}
-              className="inline-flex h-[46px] items-center justify-center rounded-full bg-[#11232c] px-7 text-[15px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(17,35,44,0.7)] transition hover:bg-[#214d5a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a]"
+              className="inline-flex h-[44px] min-w-[135px] items-center justify-center rounded-full bg-[#111827] px-5 text-xs font-semibold text-white shadow-none transition hover:bg-[#1d2738] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a] sm:h-[max(44px,3.45vw)] sm:min-w-[max(135px,10.5vw)] sm:px-[max(16px,1.67vw)] sm:text-[max(12px,0.94vw)]"
             >
               {content.ctaPrimary || "Start a Project"}
             </Link>
             <Link
               to={expertiseHref}
-              className="inline-flex h-[46px] items-center justify-center rounded-full border border-[#b8cbd1] bg-white/90 px-7 text-[15px] font-semibold text-[#183945] transition hover:border-[#214d5a] hover:bg-[#f1f8fa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a]"
+              className="inline-flex h-[44px] min-w-[157px] items-center justify-center rounded-full border-2 border-[#111827] bg-white px-5 text-xs font-semibold text-[#111827] transition hover:bg-[#f8fafc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a] sm:h-[max(44px,3.6vw)] sm:min-w-[max(157px,12.25vw)] sm:px-[max(16px,1.67vw)] sm:text-[max(12px,0.94vw)]"
             >
               {content.ctaSecondary || "View Our Expertise"}
             </Link>
@@ -160,7 +157,7 @@ export default function Hero({
       {/* bottom skills strip */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 z-30 overflow-hidden py-6 sm:py-7"
+        className="absolute inset-x-0 bottom-0 z-30 overflow-hidden py-[12px] sm:py-[18px]"
         style={{ background: "linear-gradient(90deg, #edf5f7 0%, #ffffff 18%, #ffffff 82%, #edf5f7 100%)" }}
       >
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#edf5f7] to-transparent sm:w-28 lg:w-36" />

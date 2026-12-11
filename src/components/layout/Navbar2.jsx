@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import AnimatedPaperPlane from "../UI/AnimatedPaperPlane";
 
 function Navbar2() {
   const { pathname } = useLocation();
@@ -113,23 +112,9 @@ function Navbar2() {
       key={label}
       to={path}
       aria-current={isActive(path) ? "page" : undefined}
-      className={`relative rounded-full px-2.5 py-2 text-sm font-medium transition-colors hover:bg-[#f1f7f9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6372] group ${
-        isActive(path) ? "bg-[#eef6f8]" : ""
-      }`}
+      className="relative rounded-full px-2.5 py-2 text-sm font-medium text-[#687482] transition-colors hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6372] md:text-[clamp(13px,0.9vw,16px)]"
     >
-      <span
-        className={`block transition-all duration-300 ease-smooth group-hover:-translate-y-full group-hover:opacity-0 ${
-          isActive(path) ? "font-semibold text-[#214d5a]" : "text-[#5d6b73]"
-        }`}
-      >
-        {label}
-      </span>
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-center translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 text-[#214d5a] transition-all duration-300 ease-smooth"
-      >
-        {label}
-      </span>
+      {label}
     </Link>
   );
 
@@ -151,8 +136,8 @@ function Navbar2() {
       <nav
         ref={navbarRef}
         aria-label="Primary"
-        className={`fixed top-[calc(0.75rem+env(safe-area-inset-top))] sm:top-[calc(1.5rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-50 flex h-[60px] w-[min(320px,calc(100vw-16px))] items-center justify-between gap-2 px-2.5 sm:gap-3 sm:px-3.5 bg-white/95 backdrop-blur-md rounded-full border border-[#dce7eb] shadow-[0_8px_28px_-12px_rgba(27,62,74,0.35)] max-w-[calc(100vw-16px)] transition-[width] duration-[400ms] ease-smooth md:h-[54px] ${
-          isExpanded ? "md:w-[700px]" : "md:w-[260px]"
+        className={`fixed top-[calc(0.75rem+env(safe-area-inset-top))] sm:top-[clamp(18px,1.4vw,28px)] left-1/2 -translate-x-1/2 z-50 flex h-[60px] w-[min(320px,calc(100vw-16px))] items-center justify-between gap-2 px-2.5 sm:gap-3 sm:px-3.5 bg-white/95 backdrop-blur-md rounded-full border border-[#dce7eb] shadow-[0_8px_28px_-12px_rgba(27,62,74,0.35)] max-w-[calc(100vw-16px)] transition-[width] duration-[400ms] ease-smooth md:h-[clamp(54px,3.4vw,60px)] ${
+          isExpanded ? "md:w-[clamp(700px,44.5vw,740px)]" : "md:w-[260px]"
         }`}
         style={{
           overflow: "visible",
@@ -161,10 +146,10 @@ function Navbar2() {
         <Link
           to="/"
           aria-label="Syed Tec Company home"
-          className="block rounded-full overflow-hidden bg-white border border-[#e1eaed] shrink-0"
+          className="block h-11 w-11 rounded-full overflow-hidden bg-white border border-[#e1eaed] shrink-0 md:h-[clamp(44px,2.8vw,52px)] md:w-[clamp(44px,2.8vw,52px)]"
           style={{
-            width: isExpanded ? "44px" : "40px",
-            height: isExpanded ? "44px" : "40px",
+            width: isExpanded ? undefined : "40px",
+            height: isExpanded ? undefined : "40px",
             transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
           }}
         >
@@ -218,18 +203,19 @@ function Navbar2() {
           {/* Contact */}
           <Link
             to="/contact"
-            className="site-cta site-cta-contact navbar-contact-cta navbar-contact-cta-desktop group md:flex hidden text-xs font-semibold"
+            className="site-cta site-cta-contact navbar-contact-cta navbar-contact-cta-desktop md:flex hidden text-[clamp(12px,0.85vw,16px)] font-semibold"
             style={{
               opacity: isExpanded ? 1 : 0,
-              maxWidth: isExpanded ? "160px" : "0px",
+              maxWidth: isExpanded ? "clamp(96px, 6.5vw, 112px)" : "0px",
+              minWidth: isExpanded ? "clamp(90px, 6.2vw, 108px)" : "0px",
               overflow: "hidden",
               pointerEvents: isExpanded ? "auto" : "none",
               padding: isExpanded ? undefined : "0",
+              boxShadow: "none",
               transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
             }}
           >
             CONTACT
-            <AnimatedPaperPlane />
           </Link>
 
           {/* Hamburger */}
@@ -302,10 +288,9 @@ function Navbar2() {
 
             <Link
               to="/contact"
-              className="site-cta site-cta-contact navbar-contact-cta group mt-1 w-full text-sm font-semibold"
+              className="site-cta site-cta-contact navbar-contact-cta mt-1 w-full text-sm font-semibold"
             >
               CONTACT
-              <AnimatedPaperPlane />
             </Link>
             </div>
 
@@ -334,26 +319,24 @@ function Navbar2() {
         }
         .navbar-contact-cta {
           min-height: 46px;
-          gap: 8px;
-          padding: 6px 8px 6px 16px;
+          gap: 0;
+          padding: 6px 24px;
+          box-shadow: none !important;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .navbar-contact-cta:hover,
+        .navbar-contact-cta:active {
+          box-shadow: none !important;
+          transform: none !important;
+        }
+        .navbar-contact-cta::before {
+          display: none;
         }
         .navbar-contact-cta-desktop {
-          min-height: 31px;
-          gap: 8px;
+          min-height: clamp(34px, 2.4vw, 40px);
+          gap: 0;
           justify-content: center;
-          padding: 2px 5px 2px 14px;
-        }
-        .navbar-contact-cta-desktop .site-cta-icon {
-          width: 25px;
-          height: 25px;
-        }
-        .navbar-contact-cta .site-cta-icon {
-          width: 34px;
-          height: 34px;
-        }
-        .navbar-contact-cta .site-cta-icon svg {
-          width: 14px;
-          height: 14px;
+          padding: 4px clamp(12px, 1vw, 16px);
         }
         @keyframes fadeIn {
           from { opacity: 0; }
