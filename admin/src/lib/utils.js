@@ -100,6 +100,9 @@ export function validateFields(fields, data, prefix = "") {
     if (blank) continue;
 
     if (f.type === "repeater") {
+      if (Number.isFinite(f.maxItems) && v.length > f.maxItems) {
+        return `${label}: maximum ${f.maxItems} items se zyada nahi ho sakte`;
+      }
       for (let i = 0; i < v.length; i += 1) {
         const err = validateFields(f.fields, v[i] || {}, `${f.label} #${i + 1} › `);
         if (err) return err;

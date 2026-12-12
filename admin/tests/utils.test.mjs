@@ -96,6 +96,19 @@ test("validateFields reports the repeater row number", () => {
   assert.match(msg, /FAQ #2/);
 });
 
+test("validateFields enforces repeater maximum item count", () => {
+  const fields = [{
+    key: "groups",
+    label: "Groups",
+    type: "repeater",
+    maxItems: 4,
+    fields: [{ key: "keys", label: "Keys", type: "repeater", maxItems: 3, fields: [] }],
+  }];
+  assert.equal(validateFields(fields, { groups: [{ keys: [{}, {}, {}] }] }), "");
+  assert.match(validateFields(fields, { groups: [{ keys: [{}, {}, {}, {}] }] }), /maximum 3 items/);
+  assert.match(validateFields(fields, { groups: [{ keys: [] }, {}, {}, {}, {}] }), /maximum 4 items/);
+});
+
 test("thumbnail helpers only touch Cloudinary URLs", () => {
   const img = "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto/v1/stc/a";
   assert.equal(thumbUrl(img, 100), "https://res.cloudinary.com/demo/image/upload/c_fill,w_100,h_100/f_auto,q_auto/v1/stc/a");

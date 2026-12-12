@@ -79,29 +79,63 @@ export default function ProjectDetails() {
       item.name?.toLowerCase().replaceAll(" ", "-") === id
   );
 
-  const features = useMemo(() => {
-    if (Array.isArray(project?.features)) return project.features;
-    if (Array.isArray(project?.Features)) return project.Features;
-    return [];
-  }, [project]);
-
-  const featureRows = useMemo(() => {
-    const rows = [];
-    for (let index = 0; index < features.length; index += 3) {
-      rows.push(features.slice(index, index + 3));
-    }
-    return rows;
-  }, [features]);
-
-  const projectImages = useMemo(() => {
+  const featureSections = useMemo(() => {
     const screenshots = Array.isArray(project?.screenshots)
       ? project.screenshots
           .map((image) => (typeof image === "string" ? image : image?.url))
           .filter(Boolean)
       : [];
-    const featureImages = features.map((feature) => feature?.image).filter(Boolean);
-    return [...new Set([...featureImages, ...screenshots])];
-  }, [features, project]);
+    const savedGroups = Array.isArray(project?.featureGroups)
+      ? project.featureGroups.map((group, sourceIndex) => {
+          const features = Array.isArray(group?.features)
+            ? group.features.filter((feature) =>
+                Boolean(String(feature?.title || "").trim() || String(feature?.caption || "").trim()),
+              )
+            : [];
+          return {
+            features,
+            image: features.find((feature) => feature?.image)?.image || "",
+            sourceIndex,
+          };
+        })
+        .filter((group) => group.features.length > 0)
+      : [];
+    const groupedSections = savedGroups.length > 0
+      ? savedGroups
+      : (() => {
+          const features = Array.isArray(project?.features)
+            ? project.features
+            : Array.isArray(project?.Features)
+              ? project.Features
+              : [];
+          const groups = [];
+          for (let index = 0; index < features.length; index += 3) {
+            const rows = features.slice(index, index + 3).filter((feature) =>
+              Boolean(String(feature?.title || "").trim() || String(feature?.caption || "").trim()),
+            );
+            if (rows.length) {
+              groups.push({
+                features: rows,
+                image: rows.find((feature) => feature?.image)?.image || "",
+                sourceIndex: index / 3,
+              });
+            }
+          }
+          return groups;
+        })();
+
+    const startIndices = groupedSections.map((_, index) =>
+      groupedSections
+        .slice(0, index)
+        .reduce((count, group) => count + group.features.length, 0),
+    );
+    return groupedSections.map((group, index) => ({
+      ...group,
+      image: group.image || screenshots[group.sourceIndex] || "",
+      startIndex: startIndices[index],
+    }));
+  }, [project]);
+  const featureCount = featureSections.reduce((count, section) => count + section.features.length, 0);
 
   useEffect(() => {
     if (!lightbox) return undefined;
@@ -137,7 +171,7 @@ export default function ProjectDetails() {
   const meta = [
     { label: "Year", value: project.year || "2026" },
     { label: "Category", value: project.category || "-" },
-    { label: "Features", value: `${features.length} Modules` },
+    { label: "Features", value: `${featureCount} Modules` },
     { label: "Status", value: project.status || "Completed" },
   ];
 
@@ -192,20 +226,19 @@ export default function ProjectDetails() {
           )}
         </header>
 
-        {featureRows.length > 0 && (
+        {featureSections.length > 0 && (
           <section className="space-y-10 py-12 sm:space-y-16 sm:py-16" aria-label="Project features">
-            {featureRows.map((row, rowIndex) => {
+            {featureSections.map((section, rowIndex) => {
               const imageFirst = rowIndex % 2 === 0;
-              const image = projectImages[rowIndex];
               const visual = (
                 <ProjectImage
-                  src={image}
+                  src={section.image}
                   name={project.name}
                   index={rowIndex}
                   onOpen={(src, alt) => setLightbox({ src, alt })}
                 />
               );
-              const list = <FeatureList features={row} startIndex={rowIndex * 3} />;
+              const list = <FeatureList features={section.features} startIndex={section.startIndex} />;
 
               return (
                 <div
