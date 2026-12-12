@@ -18,23 +18,23 @@ const BRAND_ICONS = {
   github: SiGithub,
 };
 const STYLES = `
-@keyframes stc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes stc-float { 0%, 100% { transform: translateY(0) rotate(var(--stc-tilt, 0deg)); } 50% { transform: translateY(-10px) rotate(var(--stc-tilt, 0deg)); } }
 @keyframes stc-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes stc-icon-enter-down { from { opacity: 0; translate: 0 -32px; } to { opacity: 1; translate: 0 0; } }
 @keyframes stc-icon-enter-up { from { opacity: 0; translate: 0 32px; } to { opacity: 1; translate: 0 0; } }
-@keyframes stc-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes stc-marquee { from { transform: translateX(-33.333%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: no-preference) {
   .stc-icon-enter-down { animation: stc-icon-enter-down 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .stc-icon-enter-up { animation: stc-icon-enter-up 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .stc-marquee-track { animation: stc-marquee 24s linear infinite; }
+  .stc-marquee-track { animation: stc-marquee 20s linear infinite; }
 }
 `;
 
 const ICONS = [
-  { name: "firebase", position: "left-[6%] top-[16%]", tilt: "-rotate-6", delay: "0s", entrance: "down", entranceDelay: "0.1s", brand: "firebase", color: "text-[#FF9100]" },
-  { name: "vscode", position: "right-[6%] top-[16%]", tilt: "rotate-6", delay: "-1.5s", entrance: "down", entranceDelay: "0.24s", brand: "vscode", color: "text-[#007ACC]" },
-  { name: "react", position: "left-[6%] top-[61%]", tilt: "rotate-6", delay: "-3s", entrance: "up", entranceDelay: "0.38s", brand: "react", color: "text-[#00C8E8]" },
-  { name: "github", position: "right-[6%] top-[61%]", tilt: "-rotate-6", delay: "-4.5s", entrance: "up", entranceDelay: "0.52s", brand: "github", color: "text-[#171515]" },
+  { name: "firebase", position: "left-[clamp(1rem,6vw,6rem)] top-[12%]", tilt: "-6deg", bobDuration: "4s", delay: "0.3s", entrance: "down", entranceDelay: "0.9s", brand: "firebase", color: "text-[#FF9100]" },
+  { name: "react", position: "left-[clamp(1rem,6vw,6rem)] top-[58%]", tilt: "8deg", bobDuration: "5s", delay: "0.6s", entrance: "up", entranceDelay: "1.35s", brand: "react", color: "text-[#00C8E8]" },
+  { name: "vscode", position: "right-[clamp(1rem,6vw,6rem)] top-[12%]", tilt: "7deg", bobDuration: "4.5s", delay: "0.5s", entrance: "down", entranceDelay: "1.1s", brand: "vscode", color: "text-[#007ACC]" },
+  { name: "github", position: "right-[clamp(1rem,6vw,6rem)] top-[58%]", tilt: "-5deg", bobDuration: "3.8s", delay: "0.8s", entrance: "up", entranceDelay: "1.55s", brand: "github", color: "text-[#171515]" },
 ];
 
 function Icon({ className, brand }) {
@@ -54,14 +54,16 @@ const DOTS = [
 
 /* Bottom strip. Edit these labels freely. */
 const SKILLS = [
-  { label: "Web Development", Icon: FiGlobe },
+  { label: "Web Engineering", Icon: FiGlobe },
+  { label: "UI/UX Craft", Icon: FiPenTool },
+  { label: "Motion Editing", Icon: FiLayers },
+  { label: "Cyber Security", Icon: FiCpu },
+  { label: "Growth Marketing", Icon: FiShoppingCart },
+  { label: "React Development", Icon: FiCode },
+  { label: "C++ Systems", Icon: FiBox },
   { label: "Mobile Apps", Icon: FiSmartphone },
-  { label: "Custom Software", Icon: FiCode },
-  { label: "UI/UX Design", Icon: FiPenTool },
-  { label: "React Development", Icon: FiLayers },
-  { label: "E-Commerce", Icon: FiShoppingCart },
-  { label: "3D & Motion", Icon: FiBox },
-  { label: "Automation", Icon: FiCpu },
+  { label: "Visual Design", Icon: FiPenTool },
+  { label: "3D Experience", Icon: FiBox },
 ];
 
 export default function Hero({
@@ -82,7 +84,7 @@ export default function Hero({
       {/* soft gradient card, sides fade out towards the bottom */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[10svh] bottom-[60px] z-0 w-[94%] -translate-x-1/2 rounded-[24px] border border-[#D9ECF3] bg-gradient-to-b from-[#F1F9FC] via-[#F8FCFD] to-white sm:top-[12svh] sm:w-[90%] lg:top-[calc(clamp(18px,1.35vw,22px)+clamp(48px,3.7vw,72px))] lg:w-[96%] lg:rounded-[32px] 2xl:top-[calc(clamp(18px,1.35vw,22px)+clamp(48px,3.7vw,72px)+40px)] 2xl:w-[81%]"
+        className="pointer-events-none absolute left-1/2 top-[10svh] bottom-[60px] z-0 w-[94%] -translate-x-1/2 rounded-[24px] bg-gradient-to-b from-[#F1F9FC] via-[#F8FCFD] to-white sm:top-[12svh] sm:w-[90%] lg:top-[calc(clamp(18px,1.35vw,22px)+clamp(48px,3.7vw,72px))] lg:w-[96%] lg:rounded-[32px] 2xl:top-[calc(clamp(18px,1.35vw,22px)+clamp(48px,3.7vw,72px)+40px)] 2xl:w-[81%]"
       />
 
       {/* speckled dots */}
@@ -94,15 +96,15 @@ export default function Hero({
 
       {/* Floating service icons on larger screens */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 hidden xl:block">
-        {ICONS.map(({ name, position, tilt, delay, entrance, entranceDelay, brand, color }) => (
+        {ICONS.map(({ name, position, tilt, bobDuration, delay, entrance, entranceDelay, brand, color }) => (
           <div
             key={name}
-            style={{ animationDelay: delay }}
-            className={`absolute motion-safe:animate-[stc-float_6s_ease-in-out_infinite] ${position}`}
+            style={{ animation: `stc-float ${bobDuration} ease-in-out ${delay} infinite`, "--stc-tilt": tilt }}
+            className={`absolute ${position}`}
           >
             <div
               style={{ animationDelay: entranceDelay }}
-              className={`flex h-[80px] w-[80px] items-center justify-center rounded-[20px] border border-[#E4E7EC] bg-white shadow-[0_14px_30px_-4px_rgba(16,24,40,0.13)] ${tilt} stc-icon-enter-${entrance}`}
+              className={`flex h-[80px] w-[80px] items-center justify-center rounded-[20px] border border-[#E4E7EC] bg-white/75 shadow-[0_14px_30px_-4px_rgba(16,24,40,0.13)] backdrop-blur-lg stc-icon-enter-${entrance}`}
             >
               <Icon className={`${brand === "react" ? "h-12 w-12" : "h-14 w-14"} ${color}`} brand={brand} />
             </div>
@@ -163,15 +165,15 @@ export default function Hero({
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#edf5f7] to-transparent sm:w-28 lg:w-36" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#edf5f7] to-transparent sm:w-28 lg:w-36" />
         <div className="stc-marquee-track flex w-max">
-          {[0, 1].map((copy) => (
-            <div key={copy} className="flex shrink-0">
-              {[...SKILLS, ...SKILLS].map(({ label, Icon: SkillIcon }, i) => (
+          {[0, 1, 2].map((copy) => (
+            <div key={copy} className="flex shrink-0 gap-4">
+              {SKILLS.map((skill, i) => (
                 <div
                   key={`${copy}-${i}`}
-                  className="mx-5 flex shrink-0 items-center gap-2.5 text-[#65747b] transition-colors duration-300 hover:text-[#214d5a] sm:mx-8"
+                  className="flex shrink-0 items-center gap-2.5 px-5 text-[#65747b] transition-colors duration-300 hover:text-[#214d5a]"
                 >
-                  <SkillIcon className="h-[18px] w-[18px] shrink-0 text-[#214d5a]" />
-                  <span className="whitespace-nowrap text-sm font-medium sm:text-base">{label}</span>
+                  <skill.Icon className="h-[18px] w-[18px] shrink-0 text-[#214d5a]" />
+                  <span className="whitespace-nowrap text-sm font-medium sm:text-base">{skill.label}</span>
                 </div>
               ))}
             </div>

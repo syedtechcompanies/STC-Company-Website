@@ -43,7 +43,6 @@
 // export default About
 
 import React from "react";
-import ValuesComponent from "../components/sections/AboutSection/ValuesComponent.jsx";
 import AboutusComponent from "../components/sections/AboutSection/AboutusComponent.jsx";
 import StoryComponent from "../components/sections/AboutSection/StoryComponent.jsx";
 import OurTeam from "../components/sections/OurTeam";
@@ -134,7 +133,6 @@ const About = () => {
             ))}
           </section>
         )}
-        {aboutContent.values?.active !== false && <ValuesComponent />}
         {aboutContent.team?.active !== false && <OurTeam />}
         {aboutContent.testimonials?.active !== false && homeContent.testimonials?.active !== false && <Testimonial />}
       </div>

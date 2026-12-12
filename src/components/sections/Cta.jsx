@@ -10,13 +10,13 @@ const CTASection = () => {
     return (
     <>
 
-        <section className="bg-bg-card pt-20 lg:pt-28 overflow-hidden" style={content.backgroundImage ? { backgroundImage: `linear-gradient(rgba(15,23,42,.78), rgba(15,23,42,.78)), url("${content.backgroundImage}")`, backgroundPosition: "center", backgroundSize: "cover" } : undefined}>
-            <div className="max-w-[1320px] mx-auto px-2 lg:px-0">
+        <section className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-bg-card pt-20 lg:pt-28" style={content.backgroundImage ? { backgroundImage: `linear-gradient(rgba(15,23,42,.78), rgba(15,23,42,.78)), url("${content.backgroundImage}")`, backgroundPosition: "center", backgroundSize: "cover" } : undefined}>
+            <div className="w-full">
 
                 <div className="flex flex-col gap-16">
 
                     {/* ── Center content ── */}
-                    <div className="flex flex-col items-center text-center gap-6 px-0 lg:px-8 pb-4">
+                    <div className="flex flex-col items-center text-center gap-6 px-0 lg:px-8">
 
                         <h2 className="text-text-primary text-3xl sm:text-4xl font-medium tracking-tight">
                             {content.title || CTAData.heading}

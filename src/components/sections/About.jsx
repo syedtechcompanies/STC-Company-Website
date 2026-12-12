@@ -141,7 +141,7 @@ const About = () => {
     <div className='flex items-center justify-center mt-8 lg:mt-16 pb-8'>
       <section
         ref={sectionRef}
-        className="w-[97%] min-h-[calc(100vh-5rem)] px-2 md:px-10 pt-8 md:pt-10 pb-8 relative rounded-4xl bg-gradient-to-br from-[#f5faff] via-[#f2f8ff] to-[#edf6ff]"
+        className="relative w-[97%] min-h-[calc(100vh-5rem)] rounded-4xl bg-[#f2fafc] px-2 pb-8 pt-8 md:px-10 md:pt-10"
       >
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row items-start md:flex-col md:items-center md:justify-center lg:flex-row lg:items-start mb-6 md:mb-9">
