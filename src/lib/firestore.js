@@ -76,7 +76,7 @@ export async function preloadHomeContent() {
   ]);
 }
 
-export async function createPublicMessage({ name, email, message }) {
+export async function createPublicMessage({ name, email, message, service = "" }) {
   if (!base) throw new Error("Website Firebase project config missing hai.");
   const documentId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const url = `${base}:commit${apiKey ? `?key=${encodeURIComponent(apiKey)}` : ""}`;
@@ -90,6 +90,7 @@ export async function createPublicMessage({ name, email, message }) {
           fields: {
             name: { stringValue: String(name).trim().slice(0, 120) },
             email: { stringValue: String(email).trim().slice(0, 254) },
+            service: { stringValue: String(service).trim().slice(0, 160) },
             message: { stringValue: String(message).trim().slice(0, 3000) },
             read: { booleanValue: false },
           },
