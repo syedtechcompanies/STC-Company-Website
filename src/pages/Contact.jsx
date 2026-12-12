@@ -1,5 +1,6 @@
 
 import React from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Phone,
   MessageCircle,
@@ -13,6 +14,8 @@ import ContactForm from "../components/UI/Form.jsx";
 import SEO from "../services/SEO";
 
 const ContactPage = () => {
+  const [searchParams] = useSearchParams();
+  const selectedService = searchParams.get("service") || "";
   const content = useFirestoreDocument("contact/main") || {};
   const contactSchema = {
     "@context": "https://schema.org",
@@ -100,12 +103,13 @@ const ContactPage = () => {
             </p>
 
             <h1 className="text-[30px] font-extrabold leading-[1.08] tracking-tight text-[#151d30] sm:text-[38px] md:whitespace-nowrap lg:text-[44px]">
-              Let's talk about your next project.
+              {selectedService ? `Let's talk about your ${selectedService} project.` : "Let's talk about your next project."}
             </h1>
 
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-600 sm:text-base">
-              Tell us what you want to build or improve. We'll listen to your
-              goals and help you find a practical next step.
+              {selectedService
+                ? `Tell us what you need for ${selectedService}. We'll review your requirements and get back to you with a practical next step.`
+                : "Tell us what you want to build or improve. We'll listen to your goals and help you find a practical next step."}
             </p>
           </header>
 
@@ -194,10 +198,10 @@ const ContactPage = () => {
             <div className="rounded-3xl border border-[#e9e9e9] bg-white p-5 sm:p-8 lg:p-8">
 
               <h2 className="mb-5 text-2xl font-bold tracking-tight text-[#151d30]">
-                Tell us about your project
+                {selectedService ? `Start your ${selectedService} enquiry` : "Tell us about your project"}
               </h2>
 
-              <ContactForm />
+              <ContactForm key={selectedService || "general"} serviceName={selectedService} />
 
             </div>
 

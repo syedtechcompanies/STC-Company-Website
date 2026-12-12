@@ -111,8 +111,9 @@ export const demoServiceDetails = {
     about: "We build websites that present your business clearly and help customers find the information and services they need.",
     description: "From company websites to landing pages, we focus on responsive layouts, accessible content, and dependable performance.",
     benefits: [
-      { title: "Responsive Design", caption: "Works smoothly across mobile, tablet, and desktop devices." },
-      { title: "Built for Your Goals", caption: "Pages and features are planned around your business and customers." },
+      { title: "Mobile-friendly, fast-loading design", caption: "Works smoothly across mobile, tablet, and desktop devices." },
+      { title: "Online stores, portfolios and business sites", caption: "Pages and features are planned around your business and customers." },
+      { title: "Easy to update and maintain", caption: "Built with a practical structure that supports future changes." },
     ],
     whyTake: "A well-built website helps people discover your business, understand your offer, and get in touch.",
     images: [

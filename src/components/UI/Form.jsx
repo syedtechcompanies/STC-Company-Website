@@ -15,13 +15,18 @@ const FIELD = `
   transition-colors
 `;
 
-const ContactForm = ({ submitLabel = "Send inquiry", successMessage = "Thanks. Your message has been sent." }) => {
+const ContactForm = ({ submitLabel = "Send inquiry", successMessage = "Thanks. Your message has been sent.", serviceName = "" }) => {
 
-    const [formData, setFormData] = useState({
+    const createInitialFormData = () => ({
         name: "",
         email: "",
-        message: "",
+        service: serviceName,
+        message: serviceName
+            ? `I'm interested in ${serviceName}. Please share the next steps, estimated timeline, and budget guidance.`
+            : "",
     });
+
+    const [formData, setFormData] = useState(createInitialFormData);
 
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState("");
@@ -37,7 +42,7 @@ const ContactForm = ({ submitLabel = "Send inquiry", successMessage = "Thanks. Y
         try {
             await createPublicMessage(formData);
             toast.success(successMessage);
-            setFormData({ name: "", email: "", message: "" });
+            setFormData(createInitialFormData());
         } catch (submitError) {
             const errorMessage = submitError.message || "Message send nahi hua. Dobara koshish karein.";
             setError(errorMessage);
@@ -58,6 +63,18 @@ const ContactForm = ({ submitLabel = "Send inquiry", successMessage = "Thanks. Y
                 <input name="name" value={formData.name} onChange={handleChange} placeholder="Your name" aria-label="Your name" autoComplete="name" required className={FIELD} />
                 <input name="email" type="email" inputMode="email" value={formData.email} onChange={handleChange} placeholder="Work email" aria-label="Work email" autoComplete="email" required className={FIELD} />
             </div>
+
+            {serviceName && (
+                <div className="rounded-2xl border border-[#dce7f5] bg-[#f5f8fc] px-4 py-3">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6b7d96]">
+                        Service enquiry
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-[#151d30]">
+                        {serviceName}
+                    </p>
+                    <input type="hidden" name="service" value={formData.service} />
+                </div>
+            )}
 
             {/* MESSAGE */}
             <textarea
