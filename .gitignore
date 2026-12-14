@@ -22,6 +22,7 @@ dist-ssr
 *.ntvs*
 *.njsproj
 *.sln
+
 *.sw?
 /public/images/About-image.JPEG
 /public/images/hero-about-image.JPEG
