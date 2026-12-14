@@ -20,6 +20,7 @@ const HOME_SECTIONS = [
       link("ctaPrimaryLink", "Primary CTA URL"),
       T("ctaSecondary", "Secondary CTA Label", { placeholder: "e.g. View Work", maxLength: 40 }),
       link("ctaSecondaryLink", "Secondary CTA URL"),
+      T("skills", "Bottom Skills Strip Labels", { type: "tags", placeholder: "Web Engineering, UI/UX, Mobile Apps" }),
       img("backgroundImage", "Background Image"),
       img("heroImage", "Hero Foreground Image"),
     ],
@@ -41,6 +42,7 @@ const HOME_SECTIONS = [
     description: "Short about blurb on the homepage",
     fields: [
       T("title", "Section Title", { placeholder: "e.g. About STC", maxLength: 120 }),
+      T("highlight", "Highlighted Heading Line", { placeholder: "e.g. precision in every experience", maxLength: 120 }),
       area("body", "Body Text", { maxLength: 2000 }),
       img("image", "Section Image"),
       T("ctaLabel", "CTA Label", { placeholder: "e.g. Learn More", maxLength: 40 }),

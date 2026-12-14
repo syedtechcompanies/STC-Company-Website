@@ -1,25 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { demoServices } from "../../constants/demoData.js";
 import { useFirestoreCollection, useFirestoreDocument } from "../../lib/firestore.js";
 
 // Single source of truth: the same categories used by the Services folders below.
 const COPY = {
-  "web-development": { i: "web", c: ["#1f1f1f", "#4a4a4a"], desc: "Business websites and desktop applications, built to be fast and easy to maintain." },
-  "mobile-app-development": { i: "app", c: ["#2a2a2a", "#5a5a5a"], desc: "Android apps for businesses, from the first screen to the Play Store release." },
-  "design-branding": { i: "brand", c: ["#3a3a3a", "#6b6b6b"], desc: "UI/UX design, brand identity and graphic design for web and mobile products." },
-  "ecommerce-solutions": { i: "shop", c: ["#1a1a1a", "#505050"], desc: "Online stores with a product catalogue, cart and checkout." },
+  "web-development": { i: "web", c: ["#1f1f1f", "#4a4a4a"] },
+  "mobile-app-development": { i: "app", c: ["#2a2a2a", "#5a5a5a"] },
+  "design-branding": { i: "brand", c: ["#3a3a3a", "#6b6b6b"] },
+  "ecommerce-solutions": { i: "shop", c: ["#1a1a1a", "#505050"] },
 };
 
-const FALLBACK_SERVICES = demoServices.map((service) => ({
-  ...COPY[service._id],
-  img: service.thumbnail,
-  title: service.title,
-  tags: service.subCategories.map((item) => item.title),
-}));
-
 const DURATION = 5000;
-const LINK = "/contact";
 
 const MOTIFS = {
   web: (
@@ -93,8 +83,8 @@ const Chevron = ({ d }) => (
 );
 
 export default function ServicesGallery() {
-  const categories = useFirestoreCollection("serviceCategories", []);
-  const serviceRows = useFirestoreCollection("services", []);
+  const categories = useFirestoreCollection("serviceCategories");
+  const serviceRows = useFirestoreCollection("services");
   const SERVICES = categories.length
     ? categories.map((category, index) => {
         const children = serviceRows.filter((service) => service.categoryId === category.id && service.status !== "Archived");
@@ -102,7 +92,7 @@ export default function ServicesGallery() {
         return {
           i: copy.i || ["web", "app", "brand", "shop"][index % 4],
           c: copy.c || ["#202936", "#526174"],
-          desc: category.description || copy.desc || "Solutions designed around your business needs.",
+          desc: category.description || "",
           img: category.icon || children[0]?.image || "",
           title: category.name,
           tags: children.map((item) => item.name),
@@ -115,9 +105,15 @@ export default function ServicesGallery() {
           img: service.image || "", title: service.name, tags: (service.features || []).map((feature) => feature.title).filter(Boolean),
           href: `/services/${service.slug || service.id}/${service.categoryId}`,
         }))
-      : FALLBACK_SERVICES;
+      : [];
   const home = useFirestoreDocument("homeSections/main") || {};
-  const heading = home.services_snippet || {};
+  const settings = useFirestoreDocument("servicePage/main") || {};
+  const homeHeading = home.services_snippet || {};
+  const heading = {
+    title: settings.pageTitle || homeHeading.title || "",
+    galleryTitle: settings.galleryTitle || homeHeading.galleryTitle || "",
+    subtitle: settings.gallerySubtitle || settings.pageSubtitle || homeHeading.subtitle || "",
+  };
   const [cur, setCur] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
@@ -132,10 +128,10 @@ export default function ServicesGallery() {
 
   // Auto-advance. Stops while hovering, paused by the user, or when the tab is hidden.
   useEffect(() => {
-    if (paused || hover || hidden) return undefined;
+    if (!total || paused || hover || hidden) return undefined;
     const timer = setTimeout(() => go(cur + 1), DURATION);
     return () => clearTimeout(timer);
-  }, [cur, paused, hover, hidden, go]);
+  }, [cur, paused, hover, hidden, go, total]);
 
   useEffect(() => {
     const onVisibilityChange = () => setHidden(document.hidden);
@@ -156,17 +152,19 @@ export default function ServicesGallery() {
     if (event.key === "ArrowRight") go(cur + 1);
   };
 
+  if (!SERVICES.length) return null;
+
   return (
     <section className="mx-auto w-full max-w-330 px-3 pb-10 pt-24 sm:pt-28">
       <header className="mx-auto mb-7 max-w-3xl text-center sm:mb-9">
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.12em] text-text-label">
-          {heading.title || "Our Services"}
+          {heading.title || ""}
         </p>
         <h1 className="text-[30px] font-bold leading-[1.08] tracking-[-0.04em] text-text-dark sm:text-[36px] lg:text-[42px]">
-          {heading.galleryTitle || "Services We Offer"}
+          {heading.galleryTitle || ""}
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-text-label sm:text-[15px] lg:text-base">
-          {heading.subtitle || "Websites, mobile apps, design and online stores for businesses."}
+          {heading.subtitle || ""}
         </p>
       </header>
 
@@ -180,7 +178,7 @@ export default function ServicesGallery() {
         onMouseLeave={() => setHover(false)}
         onTouchStart={(event) => { touchX.current = event.touches[0].clientX; }}
         onTouchEnd={onTouchEnd}
-        className="relative h-[360px] overflow-hidden rounded-3xl bg-primary outline-none focus-visible:ring-4 focus-visible:ring-primary/30 sm:h-[420px] lg:h-[460px]"
+        className="relative h-[400px] overflow-hidden rounded-3xl bg-primary outline-none focus-visible:ring-4 focus-visible:ring-primary/30 sm:h-[420px] lg:h-[460px]"
       >
         {SERVICES.map((service, index) => {
           const active = index === cur;
@@ -210,7 +208,7 @@ export default function ServicesGallery() {
               {/* Neutral dark overlay: text stays readable on any photo, details are always visible */}
               <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/90 via-black/60 to-black/20 md:bg-gradient-to-r md:from-black/90 md:via-black/65 md:to-black/10" />
 
-              <div className="absolute inset-x-0 bottom-0 z-[3] flex flex-col justify-end px-6 pb-20 text-white md:inset-y-0 md:w-[58%] md:justify-center md:px-16 md:pb-16">
+              <div className="absolute inset-x-0 bottom-0 z-[3] flex translate-x-[10px] flex-col justify-end px-5 pb-20 text-white sm:translate-x-[20px] sm:px-6 md:inset-y-0 md:w-[58%] md:translate-x-[30px] md:justify-center md:px-16 md:pb-16">
                 <div className="text-xs font-bold uppercase tracking-[.14em] text-white/70">
                   Service 0{index + 1}
                 </div>
@@ -225,12 +223,6 @@ export default function ServicesGallery() {
                     </li>
                   ))}
                 </ul>
-                <Link
-                  to={service.href || LINK}
-                  className="inline-block self-start rounded-xl bg-white px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-accent"
-                >
-                  {heading.ctaLabel || "Get in touch"}
-                </Link>
               </div>
             </article>
           );
@@ -253,7 +245,7 @@ export default function ServicesGallery() {
           <Chevron d="M9 5l7 7-7 7" />
         </button>
 
-        <div className="absolute inset-x-0 bottom-0 z-[4] flex items-center justify-between gap-4 px-6 pb-4 pt-8 md:px-16">
+        <div className="absolute inset-x-0 bottom-0 z-[4] flex items-center justify-between gap-4 px-[44px] pb-4 pt-8 md:px-[84px]">
           <div className="flex gap-2">
             {SERVICES.map((service, index) => (
               <button

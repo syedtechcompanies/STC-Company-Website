@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, X } from "lucide-react";
-import { ProjectsFullData } from "../constants/demoData.js";
 import { useFirestoreCollection } from "../lib/firestore.js";
 
 const imageColors = ["#e1e8ff", "#fff3c8", "#ddf9e8", "#fbe6f2"];
@@ -71,7 +70,7 @@ export default function ProjectDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [lightbox, setLightbox] = useState(null);
-  const projects = useFirestoreCollection("projects", ProjectsFullData);
+  const projects = useFirestoreCollection("projects");
   const project = projects.find(
     (item) =>
       String(item.id ?? item._id) === id ||

@@ -2,8 +2,10 @@ import CTASection from "../components/sections/Cta.jsx";
 import ServicesFolders from "../components/sections/ServicesFolders.jsx";
 import ServicesGallery from "../components/sections/ServicesGallery.jsx";
 import SEO from "../services/SEO";
+import { useFirestoreDocument } from "../lib/firestore.js";
 
 const ServicesPage = () => {
+  const servicePage = useFirestoreDocument("servicePage/main") || {};
   return (
     <>
       {/* ✅ SEO Component - Complete SEO for Services Page */}
@@ -35,7 +37,7 @@ const ServicesPage = () => {
         <ServicesFolders />
 
         {/* CTA Section */}
-        <CTASection />
+        <CTASection pageContent={{ title: servicePage.ctaTitle, subtitle: servicePage.ctaSubtitle }} />
       </div>
     </>
   );

@@ -10,11 +10,12 @@ import { cleanValue, friendlyError, normalizeOrder, slugify, sortRows, thumbUrl,
 import { LEGACY_COLLECTIONS } from "../legacyContent";
 import { getCachedCollection, setCachedCollection } from "../lib/cache";
 import { useSingleDoc } from "../useSingleDoc";
+import ServiceCategoryIcon from "../../../src/components/common/ServiceCategoryIcon.jsx";
 
 // ─── Field helpers ────────────────────────────────────────────────────────────
 const T = (key, label, o = {}) => ({ key, label, type: "text", ...o });
 const area = (k, l, o = {}) => T(k, l, { type: "textarea", ...o });
-const img = (k, l) => T(k, l, { type: "image" });
+const img = (k, l, o = {}) => T(k, l, { type: "image", ...o });
 const rpt = (k, l, fields) => ({ key: k, label: l, type: "repeater", fields });
 const sel = (k, l, options) => T(k, l, { type: "select", options });
 const order = T("order", "Display Order (1 = first)", { type: "number" });
@@ -23,7 +24,21 @@ const CATEGORY_FIELDS = [
   T("name", "Category Name", { placeholder: "e.g. Web Development", required: true, maxLength: 120 }),
   T("slug", "Slug (khali chhodo to name se ban jata hai)", { placeholder: "e.g. web-development", slug: true, maxLength: 60 }),
   area("description", "Short Description", { maxLength: 500 }),
-  img("icon", "Category Icon Image (optional)"),
+  sel("iconName", "Category Icon", [
+    { value: "Code2", label: "Code — Web Development" },
+    { value: "Smartphone", label: "Phone — Mobile Apps" },
+    { value: "Palette", label: "Palette — Design & Branding" },
+    { value: "ShoppingCart", label: "Shopping cart — E-commerce" },
+    { value: "Monitor", label: "Monitor — Software" },
+    { value: "Layers", label: "Layers — Product / Platform" },
+    { value: "Sparkles", label: "Sparkles — Creative" },
+    { value: "Globe", label: "Globe — Digital / Web" },
+    { value: "Database", label: "Database — Data" },
+    { value: "Megaphone", label: "Megaphone — Marketing" },
+    { value: "Brush", label: "Brush — Creative Design" },
+    { value: "PenTool", label: "Pen tool — Design" },
+    { value: "Blocks", label: "Blocks — Systems" },
+  ]),
   T("iconEmoji", "Icon Emoji (optional)", { placeholder: "e.g. 💻", maxLength: 8 }),
   order,
 ];
@@ -34,7 +49,7 @@ const SERVICE_FIELDS = [
   area("shortDescription", "Short Description", { maxLength: 300 }),
   rpt("features", "Checklist Feature", [T("title", "Feature Title", { maxLength: 120 }), area("description", "Description (optional)", { maxLength: 500 })]),
   T("tags", "Technology / Service Tags", { type: "tags", placeholder: "HTML, CSS, React" }),
-  img("image", "Main Service Image (one image)"),
+  img("image", "Main Service Image (transparent PNG/WebP recommended)", { fit: "contain" }),
   area("fullDescription", "Full Description", { maxLength: 5000 }),
   T("link", "Learn More URL (optional)", { placeholder: "https://...", url: "link", maxLength: 500 }),
   T("price", "Starting Price (optional)", { placeholder: "e.g. From $500", maxLength: 60 }),
@@ -383,27 +398,28 @@ export default function ServicesAdmin() {
       {loadError ? <ErrorCard message={loadError} onRetry={() => load()} /> : (
         <div className="flex flex-col gap-4 lg:flex-row">
           <nav aria-label="Services sections" className={`${cardCls} flex shrink-0 flex-row gap-2 overflow-x-auto p-2 lg:w-64 lg:flex-col lg:overflow-visible`}>
-            <button type="button" onClick={() => { setSectionTab("categories"); setView("list"); setEditCat(null); setEditSvc(null); }} aria-pressed={sectionTab === "categories"} className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm font-semibold lg:w-full ${sectionTab === "categories" ? "bg-[#2d5a6f] text-white" : `${muted} hover:bg-[#f4f8fa]`}`}><Layers size={16}/> Categories <span className="ml-auto rounded-full bg-black/5 px-2 text-xs">{categories.length}</span></button>
-            {sectionTab === "categories" && <div className="flex max-h-[55vh] flex-col gap-1 overflow-y-auto lg:max-h-[55vh]">
-              {categories.map((cat) => <div key={cat.id} className="flex items-center gap-1">
-                <button type="button" onClick={() => { setEditCat(cat); setView("cat-form"); }} className={`min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-left text-sm ${editCat?.id === cat.id ? "bg-[#e3eff5] font-bold text-[#1b3440]" : `${muted} hover:bg-[#f4f8fa]`}`}>{cat.iconEmoji ? `${cat.iconEmoji} ` : ""}{cat.name}</button>
-                <button type="button" title={`Add service to ${cat.name}`} onClick={() => { setSectionTab("services"); setEditSvc({ categoryId: cat.id }); setView("svc-form"); }} className="rounded-lg p-2 hover:bg-[#f4f8fa]"><Plus size={14}/></button>
-              </div>)}
-              {!categories.length && <p className={`px-3 py-2 text-xs ${muted}`}>Abhi koi category nahi.</p>}
-            </div>}
-            <button type="button" onClick={() => { setSectionTab("services"); setView("list"); setEditCat(null); setEditSvc(null); }} aria-pressed={sectionTab === "services"} className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-left text-sm font-semibold lg:w-full ${sectionTab === "services" ? "bg-[#2d5a6f] text-white" : `${muted} hover:bg-[#f4f8fa]`}`}><Wrench size={16}/> Services <span className="ml-auto rounded-full bg-black/5 px-2 text-xs">{services.length}</span></button>
-            {sectionTab === "services" && <div className="flex max-h-[60vh] flex-col gap-1 overflow-y-auto lg:max-h-[60vh]">
-              {categories.map((cat) => <div key={cat.id} className="pt-2">
-                <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-[#8396a0]">{cat.name}</p>
-                {services.filter((svc) => svc.categoryId === cat.id).map((svc) => <button key={svc.id} type="button" onClick={() => { setEditSvc(svc); setView("svc-form"); }} className={`mb-1 w-full truncate rounded-lg px-3 py-2 text-left text-sm ${editSvc?.id === svc.id ? "bg-[#e3eff5] font-bold text-[#1b3440]" : `${muted} hover:bg-[#f4f8fa]`}`}>{svc.name}</button>)}
-              </div>)}
-              {!services.length && <p className={`px-3 py-2 text-xs ${muted}`}>Abhi koi service nahi.</p>}
-            </div>}
+            <button type="button" onClick={() => { setSectionTab("categories"); setView("list"); setEditCat(null); setEditSvc(null); }} aria-pressed={sectionTab === "categories"} className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-3 text-left text-sm font-semibold lg:w-full ${sectionTab === "categories" ? "bg-[#2d5a6f] text-white" : `${muted} hover:bg-[#f4f8fa]`}`}><Layers size={17}/> Categories <span className="ml-auto rounded-full bg-black/5 px-2 py-0.5 text-xs">{categories.length}</span></button>
+            <button type="button" onClick={() => { setSectionTab("services"); setView("list"); setEditCat(null); setEditSvc(null); }} aria-pressed={sectionTab === "services"} className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-3 text-left text-sm font-semibold lg:w-full ${sectionTab === "services" ? "bg-[#2d5a6f] text-white" : `${muted} hover:bg-[#f4f8fa]`}`}><Wrench size={17}/> Services <span className="ml-auto rounded-full bg-black/5 px-2 py-0.5 text-xs">{services.length}</span></button>
           </nav>
           <div className={`${cardCls} min-w-0 flex-1 p-5`}>
             {view === "cat-form" ? <EntityForm key={editCat?.id || "new-cat"} heading={editCat?.id ? "Edit Category" : "New Category"} hint="Website service category details" fields={CATEGORY_FIELDS} initial={editCat} onSave={saveCategory} onCancel={closeForm} saving={saving} />
               : view === "svc-form" ? <EntityForm key={editSvc?.id || `new-svc-${editSvc?.categoryId || ""}`} heading={editSvc?.id ? "Edit Service" : "New Service"} hint="Choose a category and add website service details" fields={SERVICE_FIELDS} initial={editSvc} onSave={saveService} onCancel={closeForm} saving={saving} top={(form, set) => <fieldset className="mb-5"><legend className="mb-2 block text-xs font-semibold">Category <span className="text-red-700">*</span></legend><div className="flex flex-wrap gap-2">{categories.map((c) => <button key={c.id} type="button" aria-pressed={form.categoryId === c.id} onClick={() => set("categoryId", c.id)} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${form.categoryId === c.id ? "border-[#2d5a6f] bg-[#2d5a6f] text-white" : "border-[#d9e5ec] bg-white text-[#4f6977]"}`}>{c.name}</button>)}</div></fieldset>} />
-              : <div className="flex min-h-72 flex-col items-center justify-center text-center"><span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#e3eff5] text-[#2d5a6f]">{sectionTab === "categories" ? <Layers size={26}/> : <Wrench size={26}/>}</span><h3 className="mt-4 text-base font-bold">{sectionTab === "categories" ? "Categories" : "Services"}</h3><p className={`mt-1 max-w-sm text-sm ${muted}`}>{sectionTab === "categories" ? "Left panel se category select karein ya Add Category se nayi category banayein." : "Left panel se service select karein ya Add Service se nayi service banayein."}</p><button type="button" onClick={() => { if (sectionTab === "categories") { setEditCat(null); setView("cat-form"); } else if (categories.length) { setEditSvc({ categoryId: categories[0].id }); setView("svc-form"); } }} disabled={sectionTab === "services" && !categories.length} className={`${btnPrimary} mt-4`}><Plus size={15}/> Add {sectionTab === "categories" ? "Category" : "Service"}</button></div>}
+              : <>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#d9e5ec] pb-4">
+                  <div><h3 className="text-base font-bold">{sectionTab === "categories" ? "Categories" : "Services"}</h3><p className={`mt-0.5 text-xs ${muted}`}>{sectionTab === "categories" ? `${categories.length} categories on your services page` : `${services.length} services across ${categories.length} categories`}</p></div>
+                  <button type="button" disabled={sectionTab === "services" && categories.length === 0} onClick={() => { if (sectionTab === "categories") { setEditCat(null); setView("cat-form"); } else { setEditSvc({ categoryId: categories[0]?.id }); setView("svc-form"); } }} className={btnPrimary}><Plus size={15}/> Add {sectionTab === "categories" ? "Category" : "Service"}</button>
+                </div>
+                {sectionTab === "categories" ? categories.length ? <ul className="flex flex-col gap-3">{categories.map((cat) => <li key={cat.id} className="flex items-center gap-3 rounded-2xl border border-[#d9e5ec] p-3 sm:p-4">
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#eaf1fb] text-[#3566b5]">{cat.iconEmoji && !cat.iconName ? <span className="text-xl">{cat.iconEmoji}</span> : <ServiceCategoryIcon category={cat} className="h-6 w-6" />}</div>
+                  <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong className="text-sm font-bold">{cat.name || "(unnamed)"}</strong><span className="rounded-full bg-[#e3eff5] px-2.5 py-0.5 text-[11px] font-semibold text-[#2d5a6f]">{services.filter((svc) => svc.categoryId === cat.id).length} services</span></div>{cat.description && <p className={`mt-1 truncate text-xs ${muted}`}>{cat.description}</p>}{cat.slug && <p className={`mt-1 text-[11px] ${muted}`}>/{cat.slug}</p>}</div>
+                  <div className="flex shrink-0 items-center gap-1.5"><button type="button" className={btnSmall} onClick={() => { setEditCat(cat); setView("cat-form"); }}><Pencil size={13}/> Edit</button><button type="button" className={btnDangerSmall} onClick={() => askDelete("cat", cat)} aria-label={`Delete ${cat.name}`}><Trash2 size={13}/></button></div>
+                </li>)}</ul> : <div className="flex min-h-64 flex-col items-center justify-center text-center"><Layers size={35} className="text-[#2d5a6f]"/><h4 className="mt-3 font-bold">No categories yet</h4><p className={`mt-1 text-sm ${muted}`}>Add a category to organize website services.</p></div>
+                  : services.length ? <div className="flex flex-col gap-5">{categories.map((cat) => { const rows = services.filter((svc) => svc.categoryId === cat.id); if (!rows.length) return null; return <section key={cat.id} aria-label={cat.name}><h4 className="mb-2 text-sm font-bold text-[#2d5a6f]">{cat.name}</h4><ul className="flex flex-col gap-3">{rows.map((svc) => <li key={svc.id} className="flex items-center gap-3 rounded-2xl border border-[#d9e5ec] p-3 sm:p-4">
+                    {svc.image ? <img src={svc.image} alt="" className="h-14 w-14 shrink-0 rounded-xl object-contain bg-white p-1.5"/> : <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#e3eff5] text-[#2d5a6f]"><Wrench size={20}/></div>}
+                    <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong className="text-sm font-bold">{svc.name || "(unnamed)"}</strong>{svc.status && <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusCls(svc.status)}`}>{svc.status}</span>}</div>{svc.shortDescription && <p className={`mt-1 truncate text-xs ${muted}`}>{svc.shortDescription}</p>}{svc.order != null && <p className={`mt-1 text-[11px] ${muted}`}>Order #{svc.order}</p>}</div>
+                    <div className="flex shrink-0 items-center gap-1.5"><button type="button" className={btnSmall} onClick={() => { setEditSvc(svc); setView("svc-form"); }}><Pencil size={13}/> Edit</button><button type="button" className={btnDangerSmall} onClick={() => askDelete("svc", svc)} aria-label={`Delete ${svc.name}`}><Trash2 size={13}/></button></div>
+                  </li>)}</ul></section>; })}</div> : <div className="flex min-h-64 flex-col items-center justify-center text-center"><Wrench size={35} className="text-[#2d5a6f]"/><h4 className="mt-3 font-bold">No services yet</h4><p className={`mt-1 text-sm ${muted}`}>Add a service and assign it to a category.</p></div>}
+              </>}
           </div>
         </div>
       )}

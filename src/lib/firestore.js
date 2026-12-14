@@ -73,6 +73,7 @@ export async function preloadHomeContent() {
     readCollection("services"),
     readCollection("serviceCategories"),
     readCollection("team"),
+    readCollection("publicImages"),
   ]);
 }
 
@@ -107,8 +108,8 @@ export async function createPublicMessage({ name, email, message, service = "" }
   }
 }
 
-export function useFirestoreCollection(name, fallback = []) {
-  const [data, setData] = useState(() => collectionCache.get(name) ?? fallback);
+export function useFirestoreCollection(name) {
+  const [data, setData] = useState(() => collectionCache.get(name) || []);
   useEffect(() => {
     let active = true;
     let pending = false;

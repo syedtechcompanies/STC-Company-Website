@@ -5,10 +5,8 @@ import {
   Phone,
   MessageCircle,
   MapPin,
-  ArrowRight,
 } from "lucide-react";
 
-import { socialLinks } from "../constants/socialLinks.js";
 import { useFirestoreDocument } from "../lib/firestore.js";
 import ContactForm from "../components/UI/Form.jsx";
 import SEO from "../services/SEO";
@@ -29,13 +27,12 @@ const ContactPage = () => {
       name: "Syed Tech Company",
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Bannu",
-        addressRegion: "KPK",
+        streetAddress: content.address || undefined,
         addressCountry: "Pakistan",
       },
       contactPoint: {
         "@type": "ContactPoint",
-        telephone: "+92319162469",
+        telephone: content.phone || undefined,
         contactType: "Customer Support",
         availableLanguage: ["English", "Urdu"],
       },
@@ -45,19 +42,19 @@ const ContactPage = () => {
   const contactCards = [
     {
       title: "Call our team",
-      value: "+92 319 162469",
+      value: content.phone || "",
       icon: Phone,
-      href: "tel:+92319162469",
+      href: content.phone ? `tel:${content.phone.replace(/[^+\d]/g, "")}` : "",
     },
     {
       title: "WhatsApp",
-      value: "+92 321 3268095",
+      value: content.whatsapp || "",
       icon: MessageCircle,
-      href: "https://wa.me/923213268095",
+      href: content.whatsapp ? `https://wa.me/${content.whatsapp.replace(/\D/g, "")}` : "",
     },
     {
       title: "Visit us",
-      value: "Bannu, KPK, Pakistan",
+      value: content.address || "",
       icon: MapPin,
       href: null,
     },
@@ -67,7 +64,7 @@ const ContactPage = () => {
     <>
       <SEO
         title="Contact Syed Tech Company | Start a Project"
-        description="Contact Syed Tech Company to discuss custom software, web development, mobile applications, and digital product design."
+        description={content.heroSubtitle || ""}
         keywords="contact Syed Tech Company, STC software company, software development, web development, mobile apps, digital product design"
         url="https://www.ssibannu.com/contact"
         image="https://www.ssibannu.com/stc-logo.svg"
@@ -99,17 +96,15 @@ const ContactPage = () => {
 
           <header className="mb-9 max-w-5xl">
             <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500">
-              Contact Syed Tech Company
+              {content.address || "Contact Syed Tech Company"}
             </p>
 
             <h1 className="text-[30px] font-extrabold leading-[1.08] tracking-tight text-[#151d30] sm:text-[38px] md:whitespace-nowrap lg:text-[44px]">
-              {selectedService ? `Let's talk about your ${selectedService} project.` : "Let's talk about your next project."}
+              {content.heroTitle ? (selectedService ? `${content.heroTitle} (${selectedService})` : content.heroTitle) : ""}
             </h1>
 
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-600 sm:text-base">
-              {selectedService
-                ? `Tell us what you need for ${selectedService}. We'll review your requirements and get back to you with a practical next step.`
-                : "Tell us what you want to build or improve. We'll listen to your goals and help you find a practical next step."}
+              {content.heroSubtitle || ""}
             </p>
           </header>
 
@@ -121,7 +116,7 @@ const ContactPage = () => {
 
             <div className="flex flex-col gap-3">
 
-              {contactCards.map((item, index) => {
+              {contactCards.filter((item) => item.value).map((item, index) => {
                 const Icon = item.icon;
 
                 const content = (
@@ -171,19 +166,20 @@ const ContactPage = () => {
                 </span>
 
                 <div className="flex gap-2">
-                  {socialLinks.map((link) => {
-                    const Icon = link.Icon;
-
+                  {[
+                    ["Facebook", content.facebook], ["Instagram", content.instagram], ["LinkedIn", content.linkedin],
+                    ["Twitter", content.twitter], ["YouTube", content.youtube], ["GitHub", content.github],
+                  ].filter(([, href]) => href).map(([label, href]) => {
                     return (
                       <a
-                        key={link.label}
-                        href={link.href}
+                        key={label}
+                        href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`Follow Syed Tech Company on ${link.label}`}
+                        aria-label={`Follow Syed Tech Company on ${label}`}
                         className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all duration-300 hover:bg-white hover:text-black"
                       >
-                        <Icon className="h-4 w-4" />
+                        <span className="text-xs font-bold">{label.slice(0, 1)}</span>
                       </a>
                     );
                   })}
@@ -198,10 +194,10 @@ const ContactPage = () => {
             <div className="rounded-3xl border border-[#e9e9e9] bg-white p-5 sm:p-8 lg:p-8">
 
               <h2 className="mb-5 text-2xl font-bold tracking-tight text-[#151d30]">
-                {selectedService ? `Start your ${selectedService} enquiry` : "Tell us about your project"}
+                {content.formTitle || ""}
               </h2>
 
-              <ContactForm key={selectedService || "general"} serviceName={selectedService} />
+              <ContactForm key={selectedService || "general"} serviceName={selectedService} successMessage={content.formSuccessMessage || undefined} />
 
             </div>
 
@@ -215,17 +211,15 @@ const ContactPage = () => {
 
               <div>
                 <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500">
-                  Find us
+                  {content.address || ""}
                 </p>
 
                 <h2 className="text-2xl font-bold tracking-tight text-[#151d30] sm:text-3xl">
-                  Come meet us in Bannu
+                  {content.address || ""}
                 </h2>
               </div>
 
-              <p className="text-sm text-gray-600">
-                Bannu, KPK, Pakistan
-              </p>
+              <p className="text-sm text-gray-600">{content.address || ""}</p>
 
             </div>
 
@@ -233,13 +227,13 @@ const ContactPage = () => {
 
             <div className="h-[260px] overflow-hidden rounded-3xl bg-white sm:h-[320px] lg:h-[360px]">
 
-              <iframe
+              {content.mapEmbedUrl && <iframe
                 title="Syed Tech Company location map - Bannu, Pakistan"
-                src={content.mapEmbedUrl || "https://www.google.com/maps?q=32.98346808626968,70.48658987237324&z=15&output=embed"}
+                src={content.mapEmbedUrl}
                 className="h-full w-full border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-              />
+              />}
 
             </div>
 

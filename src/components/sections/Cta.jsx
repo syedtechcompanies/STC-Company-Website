@@ -1,12 +1,12 @@
 import { ArrowBtn } from "../UI/ArrowBtn";
-import { CTAData } from "../../constants/HomeData";
 import { useFirestoreDocument } from "../../lib/firestore.js";
 
 
 // ─── CTASection ───────────────────────────────────────────────────────────────
-const CTASection = () => {
+const CTASection = ({ pageContent }) => {
     const home = useFirestoreDocument("homeSections/main") || {};
-    const content = home.cta_banner || {};
+    const content = pageContent || home.cta_banner || {};
+    if (!content.title && !content.subtitle && !content.ctaLabel) return null;
     return (
     <>
 
@@ -19,15 +19,15 @@ const CTASection = () => {
                     <div className="flex flex-col items-center text-center gap-6 px-0 lg:px-8">
 
                         <h2 className="text-text-primary text-3xl sm:text-4xl font-medium tracking-tight">
-                            {content.title || CTAData.heading}
+                            {content.title || ""}
                         </h2>
 
                         <p className="text-text-muted text-lg leading-relaxed max-w-150">
-                            {content.subtitle || CTAData.description}
+                            {content.subtitle || ""}
                         </p>
 
                         {/* ArrowBtn renders the router Link itself (no nested <a><button>) */}
-                        <ArrowBtn label={content.ctaLabel || CTAData.button.label} to={content.ctaLink || CTAData.button.link} />
+                        {content.ctaLabel && <ArrowBtn label={content.ctaLabel} to={content.ctaLink || "/contact"} />}
 
                     </div>
 

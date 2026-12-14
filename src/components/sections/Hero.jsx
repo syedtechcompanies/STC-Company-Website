@@ -10,6 +10,7 @@ import {
   FiBox,
   FiCpu,
 } from "react-icons/fi";
+import { usePublicImage } from "../common/PublicImagesProvider.jsx";
 
 const FONT = "'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif";
 const BRAND_ICONS = {
@@ -37,10 +38,8 @@ const ICONS = [
   { name: "github", position: "right-[clamp(1rem,6vw,6rem)] top-[58%]", tilt: "-5deg", bobDuration: "3.8s", delay: "0.8s", entrance: "up", entranceDelay: "1.55s", brand: "github", color: "text-[#171515]" },
 ];
 
-function Icon({ className, brand }) {
-  if (brand === "vscode") {
-    return <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="" className={className} />;
-  }
+function Icon({ className, brand, src }) {
+  if (src) return <img src={src} alt="" className={className} />;
   const BrandIcon = BRAND_ICONS[brand];
   return BrandIcon ? <BrandIcon aria-hidden="true" className={className} /> : null;
 }
@@ -52,27 +51,17 @@ const DOTS = [
   "left-[61%] top-[75%]", "left-[45%] top-[10%]", "left-[55%] top-[82%]",
 ];
 
-/* Bottom strip. Edit these labels freely. */
-const SKILLS = [
-  { label: "Web Engineering", Icon: FiGlobe },
-  { label: "UI/UX Craft", Icon: FiPenTool },
-  { label: "Motion Editing", Icon: FiLayers },
-  { label: "Cyber Security", Icon: FiCpu },
-  { label: "Growth Marketing", Icon: FiShoppingCart },
-  { label: "React Development", Icon: FiCode },
-  { label: "C++ Systems", Icon: FiBox },
-  { label: "Mobile Apps", Icon: FiSmartphone },
-  { label: "Visual Design", Icon: FiPenTool },
-  { label: "3D Experience", Icon: FiBox },
-];
+const SKILL_ICONS = [FiGlobe, FiPenTool, FiLayers, FiCpu, FiShoppingCart, FiCode, FiBox, FiSmartphone];
 
-export default function Hero({
-  startProjectHref = "/contact",
-  expertiseHref = "/services",
-  content = {},
-}) {
-  startProjectHref = content.ctaPrimaryLink || startProjectHref;
-  expertiseHref = content.ctaSecondaryLink || expertiseHref;
+export default function Hero({ content = {} }) {
+  const skills = Array.isArray(content.skills) ? content.skills.filter(Boolean) : [];
+  const iconSources = {
+    firebase: usePublicImage("hero-icon-firebase"),
+    react: usePublicImage("hero-icon-react"),
+    vscode: usePublicImage("hero-icon-vscode"),
+    github: usePublicImage("hero-icon-github"),
+  };
+  if (!content.headline && !content.subHeadline && !content.ctaPrimary && !content.ctaSecondary) return null;
   return (
     <section
       aria-labelledby="hero-title"
@@ -106,7 +95,7 @@ export default function Hero({
               style={{ animationDelay: entranceDelay }}
               className={`flex h-[80px] w-[80px] items-center justify-center rounded-[20px] border border-[#E4E7EC] bg-white/75 shadow-[0_14px_30px_-4px_rgba(16,24,40,0.13)] backdrop-blur-lg stc-icon-enter-${entrance}`}
             >
-              <Icon className={`${brand === "react" ? "h-12 w-12" : "h-14 w-14"} ${color}`} brand={brand} />
+              <Icon className={`${brand === "react" ? "h-12 w-12" : "h-14 w-14"} ${color}`} brand={brand} src={iconSources[brand]} />
             </div>
           </div>
         ))}
@@ -119,26 +108,26 @@ export default function Hero({
             id="hero-title"
             className="bg-[linear-gradient(100deg,#414141_4%,#284b53_54%,#17677a_100%)] bg-clip-text pb-2 text-[clamp(30px,8.5vw,36px)] font-bold leading-[1.08] tracking-[-0.045em] text-transparent sm:text-[clamp(36px,4vw,96px)]"
           >
-            {content.headline || "Digital Products That Move Your Business Forward."}
+            {content.headline}
           </h1>
 
           <p className="mt-5 max-w-[1000px] text-[clamp(15px,4vw,16px)] font-medium leading-[1.55] text-[#41484c] sm:text-[clamp(16px,1.25vw,30px)] lg:min-h-[9svh]">
-            Websites, apps, and software built to grow your business.
+            {content.subHeadline}
           </p>
 
           <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:gap-4">
-            <Link
-              to={startProjectHref}
+            {content.ctaPrimary && <Link
+              to={content.ctaPrimaryLink || "/contact"}
               className="inline-flex h-[44px] min-w-[135px] items-center justify-center rounded-full bg-[#111827] px-5 text-xs font-semibold text-white shadow-none transition hover:bg-[#1d2738] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a] sm:h-[max(44px,3.45vw)] sm:min-w-[max(135px,10.5vw)] sm:px-[max(16px,1.67vw)] sm:text-[max(12px,0.94vw)]"
             >
               {content.ctaPrimary || "Start a Project"}
-            </Link>
-            <Link
-              to={expertiseHref}
+            </Link>}
+            {content.ctaSecondary && <Link
+              to={content.ctaSecondaryLink || "/services"}
               className="inline-flex h-[44px] min-w-[157px] items-center justify-center rounded-full border-2 border-[#111827] bg-white px-5 text-xs font-semibold text-[#111827] transition hover:bg-[#f8fafc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a] sm:h-[max(44px,3.6vw)] sm:min-w-[max(157px,12.25vw)] sm:px-[max(16px,1.67vw)] sm:text-[max(12px,0.94vw)]"
             >
               {content.ctaSecondary || "View Our Expertise"}
-            </Link>
+            </Link>}
           </div>
 
           {/* Service icons on smaller screens */}
@@ -148,7 +137,7 @@ export default function Hero({
                 key={name}
                 className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E4E7EC] bg-white shadow-[0_8px_20px_-4px_rgba(16,24,40,0.12)]"
               >
-                <Icon className={`h-7 w-7 ${color}`} brand={brand} />
+                <Icon className={`h-7 w-7 ${color}`} brand={brand} src={iconSources[brand]} />
               </div>
             ))}
           </div>
@@ -157,7 +146,7 @@ export default function Hero({
       </div>
 
       {/* bottom skills strip */}
-      <div
+      {skills.length > 0 && <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 z-30 overflow-hidden py-[12px] sm:py-[18px]"
         style={{ background: "linear-gradient(90deg, #edf5f7 0%, #ffffff 18%, #ffffff 82%, #edf5f7 100%)" }}
@@ -167,19 +156,22 @@ export default function Hero({
         <div className="stc-marquee-track flex w-max">
           {[0, 1, 2].map((copy) => (
             <div key={copy} className="flex shrink-0 gap-4">
-              {SKILLS.map((skill, i) => (
+              {skills.map((skill, i) => {
+                const SkillIcon = SKILL_ICONS[i % SKILL_ICONS.length];
+                return (
                 <div
-                  key={`${copy}-${i}`}
+                  key={`${copy}-${i}-${skill}`}
                   className="flex shrink-0 items-center gap-2.5 px-5 text-[#65747b] transition-colors duration-300 hover:text-[#214d5a]"
                 >
-                  <skill.Icon className="h-[18px] w-[18px] shrink-0 text-[#214d5a]" />
-                  <span className="whitespace-nowrap text-sm font-medium sm:text-base">{skill.label}</span>
+                  <SkillIcon className="h-[18px] w-[18px] shrink-0 text-[#214d5a]" />
+                  <span className="whitespace-nowrap text-sm font-medium sm:text-base">{skill}</span>
                 </div>
-              ))}
+                );
+              })}
             </div>
           ))}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }

@@ -79,7 +79,7 @@ import React from 'react';
 import ScrollReveal from '../../../hooks/ScrollReveal.jsx';
 import { Link } from 'react-router-dom';
 import { ArrowBtn } from '../../UI/ArrowBtn.jsx';
-import { ProjectsFullData } from '../../../constants/demoData.js';
+import { useFirestoreCollection } from '../../../lib/firestore.js';
 
 const EmptyProjectsCard = () => {
   return (
@@ -116,7 +116,7 @@ const EmptyProjectsCard = () => {
 };
 
 const ProjectDetails = () => {
-  const projects = ProjectsFullData;
+  const projects = useFirestoreCollection("projects").filter((project) => project.status !== "Draft");
 
   return (
     <div className="relative z-10 -mt-20 pt-10 pb-20 backdrop-blur-xs bg-white/90 rounded-t-3xl">
@@ -131,7 +131,7 @@ const ProjectDetails = () => {
             >
               <ScrollReveal className="rounded-3xl overflow-hidden bg-gray-100">
                 <img
-                  src={item?.thumbnail?.url}
+                  src={item?.thumbnailImage || item?.thumbnail?.url || item?.screenshots?.[0] || ""}
                   alt={item?.name}
                   className="aspect-[16/10] w-full object-cover transition duration-500 hover:scale-105"
                 />

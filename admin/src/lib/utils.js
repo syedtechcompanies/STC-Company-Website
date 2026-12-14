@@ -45,7 +45,8 @@ export function isLinkTarget(v) {
 export function isGoogleMapsEmbed(v) {
   try {
     const u = new URL(String(v).trim());
-    return u.protocol === "https:" && u.hostname === "www.google.com" && u.pathname.startsWith("/maps/embed");
+    return u.protocol === "https:" && u.hostname === "www.google.com" &&
+      (u.pathname.startsWith("/maps/embed") || (u.pathname === "/maps" && u.searchParams.get("output") === "embed"));
   } catch {
     return false;
   }

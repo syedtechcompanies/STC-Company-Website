@@ -34,6 +34,9 @@ const CONTACT_FIELDS = [
   T("formSubmitEmail", "Form Submissions → Email", { placeholder: "e.g. inbox@stc.com", email: true, maxLength: 254 }),
   T("formTitle", "Contact Form Title", { placeholder: "e.g. Send Us a Message", maxLength: 120 }),
   area("formSuccessMessage", "Success Message After Submit", { maxLength: 300 }),
+  T("faqTitle", "FAQ Section Heading", { maxLength: 120 }),
+  area("faqSubtitle", "FAQ Section Intro", { maxLength: 500 }),
+  T("faqCtaLabel", "FAQ Button Label", { maxLength: 40 }),
 
   rpt("faqs", "FAQ", [T("question", "Question", { maxLength: 200 }), area("answer", "Answer", { maxLength: 1500 })]),
 ];
@@ -43,7 +46,7 @@ const FIELD_GROUPS = [
   { id: "social", title: "Social Links", keys: ["facebook", "instagram", "linkedin", "twitter", "youtube", "github"] },
   { id: "page_hero", title: "Page Hero", keys: ["heroTitle", "heroSubtitle", "heroImage"] },
   { id: "form_config", title: "Contact Form", keys: ["formSubmitEmail", "formTitle", "formSuccessMessage"] },
-  { id: "faqs", title: "FAQs", keys: ["faqs"] },
+  { id: "faqs", title: "FAQs", keys: ["faqTitle", "faqSubtitle", "faqCtaLabel", "faqs"] },
 ];
 
 const fieldMap = Object.fromEntries(CONTACT_FIELDS.map((f) => [f.key, f]));

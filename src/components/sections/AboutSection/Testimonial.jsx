@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef } from "react"
-import { testimonials } from "../../../constants/aboutdata.js"
 import gsap from "gsap"
 import { useFirestoreDocument } from "../../../lib/firestore.js";
 
@@ -8,7 +7,7 @@ const Testimonial = () => {
   const testimonialSection = home.testimonials;
   const rows = Array.isArray(testimonialSection?.items)
     ? testimonialSection.items.map((item) => ({ h1: item.quote, name: [item.name, item.company].filter(Boolean).join(" — "), img: item.avatar }))
-    : testimonials;
+    : [];
   const [index, setIndex] = useState(0)
   const sectionRef = useRef(null)
   const contentRef = useRef(null)
@@ -67,12 +66,12 @@ const Testimonial = () => {
         {/* Image Section */}
       <div ref={imageRef} className="flex w-full justify-center lg:w-[min(34vw,420px)] lg:shrink-0">
         <div className="h-72 w-full max-w-[350px] sm:h-[400px] sm:max-w-[380px] lg:h-[min(70vh,520px)] lg:max-w-none">
-            <img
-              src={current.img || "https://res.cloudinary.com/dzblxtvh9/image/upload/v1776410357/about-hero_a6dxph.webp"}
-            className="h-full w-full rounded-[40px] object-cover object-center shadow-2xl grayscale"
+            {current.img ? <img
+              src={current.img}
+              className="h-full w-full rounded-[40px] object-cover object-center shadow-2xl grayscale"
               alt={current.name || "Client testimonial"}
               decoding="async"
-            />
+            /> : <div className="grid h-full w-full place-items-center rounded-[40px] bg-[#303030] text-6xl font-semibold text-white">{current.name?.slice(0, 1) || ""}</div>}
           </div>
         </div>
 
@@ -92,7 +91,7 @@ const Testimonial = () => {
           {/* Text Content */}
           <div className="tracking-tighter leading-tight flex flex-col gap-3 md:gap-4 lg:gap-5">
             <p className="text-[18px] sm:text-[20px] md:text-[22px] lg:text-[24px] font-medium text-gray-300">
-              {testimonialSection?.title || "Testimonials"}
+              {testimonialSection?.title || ""}
             </p>
 
             <h2 className="text-[24px] font-medium leading-[1.2] tracking-tighter sm:text-[30px] md:text-[36px] lg:text-[40px] xl:text-[52px]">

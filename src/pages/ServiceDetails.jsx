@@ -14,7 +14,6 @@ import { ArrowBtn } from "../components/UI/ArrowBtn.jsx";
 import CTASection from "../components/sections/Cta.jsx";
 import useInView from "../hooks/useInView";
 import HeroCarousel from "../components/common/Carousel.jsx";
-import { demoServiceDetails, demoServices } from "../constants/demoData.js";
 import { useFirestoreCollection } from "../lib/firestore.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -312,8 +311,8 @@ const NotFound = () => (
 
 const ServiceDetails = () => {
   const { subServiceId: id, serviceId } = useParams();
-  const savedServices = useFirestoreCollection("services", []);
-  const savedCategories = useFirestoreCollection("serviceCategories", []);
+  const savedServices = useFirestoreCollection("services");
+  const savedCategories = useFirestoreCollection("serviceCategories");
 
   // ── Find matching subcategory + its parent category ──
   // Derived during render (not state + effect) so the first paint already has the
@@ -330,16 +329,17 @@ const ServiceDetails = () => {
       benefits: (saved.features || []).map((feature) => ({ title: feature.title, caption: feature.description })),
       whyTake: saved.fullDescription || "",
     };
-    return demoServiceDetails[id] || demoServiceDetails["web-apps"];
+    return null;
   }, [id, savedServices]);
   const parentCategory = useMemo(
-    () => savedCategories.find((item) => item.id === serviceId)
-      ? { ...savedCategories.find((item) => item.id === serviceId), title: savedCategories.find((item) => item.id === serviceId).name }
-      : demoServices.find((item) => item._id === serviceId) || demoServices[0],
+    () => {
+      const saved = savedCategories.find((item) => item.id === serviceId);
+      return saved ? { ...saved, title: saved.name } : null;
+    },
     [serviceId, savedCategories]
   );
 
-  if (!service) return <NotFound />;
+  if (!service || !parentCategory) return <NotFound />;
 
   // ── Map data to what each section expects ──
 

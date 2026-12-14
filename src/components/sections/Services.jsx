@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { ArrowBtn } from "../UI/ArrowBtn";
 import { SecHeading } from "../UI/Secheading";
-import { ServicesData } from "../../constants/HomeData.js";
 import { useFirestoreCollection, useFirestoreDocument } from "../../lib/firestore.js";
 import { FaChevronDown } from "react-icons/fa";
 
@@ -128,7 +127,7 @@ const ServiceRow = ({
 
 // ─── Services Section ────────────────────────────────────────────────
 const Services = () => {
-    const serviceRows = useFirestoreCollection("services", ServicesData.ServicesList);
+    const serviceRows = useFirestoreCollection("services");
     const home = useFirestoreDocument("homeSections/main") || {};
     const section = home.services_snippet || {};
     const highlights = Array.isArray(section.highlights) && section.highlights.length ? section.highlights : null;
@@ -167,7 +166,7 @@ const Services = () => {
                 {/* HEADER */}
                 <div className="mb-5">
                     <ArrowBtn
-                        label="Our Services"
+                        label={section.ctaLabel || ""}
                         className="services-intro-cta"
                         iconBg="bg-black"
                         iconColor="text-white"
@@ -181,7 +180,7 @@ const Services = () => {
                 </div>
 
                 <div className="mb-6">
-                <SecHeading title={section.title || ServicesData.Title} />
+                <SecHeading title={section.title || ""} />
                 {section.subtitle && <p className="mt-2 max-w-2xl text-sm text-text-label">{section.subtitle}</p>}
                 </div>
 

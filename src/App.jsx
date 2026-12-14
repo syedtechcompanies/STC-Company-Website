@@ -1,12 +1,13 @@
 import React from 'react'
 import AppRoutes from './routes/AppRoutes'
 import { ToastContainer } from "react-toastify";
+import { PublicImagesProvider } from "./components/common/PublicImagesProvider.jsx";
 
 const App = () => {
 
 
   return (
-    <>
+    <PublicImagesProvider>
       <AppRoutes />
 
       <ToastContainer
@@ -17,7 +18,7 @@ const App = () => {
         pauseOnHover
         theme="dark"
       />
-    </>
+    </PublicImagesProvider>
   )
 }
 

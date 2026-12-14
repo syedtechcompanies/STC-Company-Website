@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { usePublicImage } from "../common/PublicImagesProvider.jsx";
 
 function Navbar2() {
+  const brandLogo = usePublicImage("brand-logo");
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
@@ -159,7 +161,7 @@ function Navbar2() {
           }}
         >
           <img
-            src="/assets/stclogo-transparent.png"
+            src={brandLogo}
             alt="STC"
             className="w-full h-full object-contain p-1.5"
           />

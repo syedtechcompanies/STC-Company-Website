@@ -4,20 +4,12 @@ import { useNavigate } from "react-router-dom";
 import { ArrowBtn } from "../../UI/ArrowBtn";
 import ScrollReveal from "../../../hooks/ScrollReveal";
 import { useFirestoreDocument } from "../../../lib/firestore.js";
+import { usePublicImage } from "../../common/PublicImagesProvider.jsx";
 
-const storyImages = [
-    {
-        src: "https://res.cloudinary.com/dzo12ba3f/image/upload/v1778054586/file_qd9o9h.webp",
-        alt: "Our team presenting a project",
-    },
-    {
-        src: "https://res.cloudinary.com/dzo12ba3f/image/upload/v1778054583/file_dopmcv.webp",
-        alt: "Our team working together",
-    },
-    {
-        src: "https://res.cloudinary.com/dzo12ba3f/image/upload/v1778054582/file_o4rme5.webp",
-        alt: "Our team sharing their knowledge",
-    },
+const STORY_IMAGE_INFO = [
+    { id: "about-story-1", alt: "Our team presenting a project" },
+    { id: "about-story-2", alt: "Our team working together" },
+    { id: "about-story-3", alt: "Our team sharing their knowledge" },
 ];
 
 const collage = [
@@ -31,6 +23,10 @@ const StoryComponent = () => {
     const [selected, setSelected] = useState(null);
     const about = useFirestoreDocument("aboutSections/main") || {};
     const story = about.story || {};
+    const storyImage1 = usePublicImage("about-story-1", story.image);
+    const storyImage2 = usePublicImage("about-story-2");
+    const storyImage3 = usePublicImage("about-story-3");
+    const storyImages = [storyImage1, storyImage2, storyImage3].map((src, index) => ({ ...STORY_IMAGE_INFO[index], src })).filter((image) => image.src);
 
     useEffect(() => {
         if (!selected) return undefined;
@@ -48,6 +44,8 @@ const StoryComponent = () => {
             document.body.style.overflow = previousOverflow;
         };
     }, [selected]);
+
+    if (story.active === false || (!story.title && !story.body && !story.founded && !story.location)) return null;
 
     return (
         <div className="w-full bg-white pt-20">
@@ -75,14 +73,14 @@ const StoryComponent = () => {
                                 digital experiences
                             </h2>
 
-                            <div className="mt-5 flex max-w-xl flex-col gap-4">
+                            {story.body && <div className="mt-5 flex max-w-xl flex-col gap-4">
                                 <p className="text-[15px] leading-relaxed tracking-tight text-gray-500">
                                     {story.body?.split("\n")[0] || "SSIB IT Institute was started with a simple goal — to provide practical and skill-based education to students in our region. From a small setup, we have grown into a learning platform where students gain real-world knowledge in web development, graphic design, freelancing, and more."}
                                 </p>
                                 <p className="text-[15px] leading-relaxed tracking-tight text-gray-500">
                                     {story.body?.split("\n").slice(1).join("\n") || "Our focus is not just on theory, but on hands-on practice. Students work on real projects, build their portfolios, and learn how to earn online using modern tools and technologies. We aim to make every student confident and job-ready."}
                                 </p>
-                            </div>
+                            </div>}
                             {(story.founded || story.location) && <p className="mt-4 text-sm font-medium text-gray-500">{[story.founded && `Founded ${story.founded}`, story.location].filter(Boolean).join(" · ")}</p>}
                         </div>
 
@@ -97,7 +95,7 @@ const StoryComponent = () => {
                                         className="h-44 min-w-0 cursor-zoom-in overflow-hidden rounded-xl border-4 border-white p-0 text-left shadow-lg sm:h-72"
                                     >
                                         <img
-                                            src={index === 0 && story.image ? story.image : image.src}
+                                            src={image.src}
                                             alt={image.alt}
                                             className="h-full w-full object-cover object-top transition-transform duration-500 hover:scale-110"
                                             loading="lazy"
@@ -120,7 +118,7 @@ const StoryComponent = () => {
                                         className={`absolute cursor-zoom-in appearance-none overflow-hidden rounded-2xl border-[5px] border-white bg-white p-0 text-left shadow-xl transition-transform duration-500 ease-out hover:z-40 hover:scale-[1.08] ${collage[index]}`}
                                     >
                                         <img
-                                            src={index === 0 && story.image ? story.image : image.src}
+                                            src={image.src}
                                             alt={image.alt}
                                             className="h-full w-full object-cover object-top"
                                             loading="lazy"

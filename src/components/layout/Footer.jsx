@@ -4,6 +4,7 @@ import { UseInViewWrapper } from "../UI/UseInViewWrapper";
 
 import { NAV_COLUMNS, FooterLists } from "../../constants/footerData.js";
 import { socialLinks } from "../../constants/socialLinks.js";
+import { usePublicImage } from "../common/PublicImagesProvider.jsx";
 
 // ─── SocialIcon ───────────────────────────────────────────────────────────────
 const SocialIcon = ({ href, label, Icon }) => (
@@ -42,7 +43,9 @@ const FooterLink = ({ href, label }) => {
 };
 
 // ─── Footer ───────────────────────────────────────────────────────────────────
-const Footer = () => (
+const Footer = () => {
+  const brandLogo = usePublicImage("brand-logo");
+  return (
   <footer className="bg-bg-card">
     <div className="max-w-330 mx-auto px-6 lg:px-10">
       <UseInViewWrapper distance={30} duration={600} delay={100} className="w-full">
@@ -60,7 +63,7 @@ const Footer = () => (
               className="inline-flex items-center gap-4"
             >
               <img
-                src="/assets/stclogo-transparent.png"
+                src={brandLogo}
                 alt="Syed Tec Company"
                 className="h-16 w-16 shrink-0 object-contain sm:h-[76px] sm:w-[76px]"
               />
@@ -112,6 +115,7 @@ const Footer = () => (
       </div>
     </div>
   </footer>
-);
+  );
+};
 
 export default Footer;

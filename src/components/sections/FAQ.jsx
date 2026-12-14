@@ -5,7 +5,6 @@ import { Plus, Minus } from "lucide-react";
 import { SecHeading } from "../UI/Secheading";
 import { ArrowBtn } from "../UI/ArrowBtn"; // your existing ArrowBtn component
 import { UseInViewWrapper } from '../UI/UseInViewWrapper';
-import { FAQData } from '../../constants/HomeData.js';
 import { useFirestoreDocument } from '../../lib/firestore.js';
 
 const FaqItem = ({ item, isOpen, onToggle, panelId }) => (
@@ -61,7 +60,7 @@ const FAQ = () => {
     // Clicking the open item closes it (null). Clicking another swaps to it.
     const [openId, setOpenId] = useState(null);
     const contact = useFirestoreDocument("contact/main") || {};
-    const questions = Array.isArray(contact.faqs) ? contact.faqs : FAQData.items;
+    const questions = Array.isArray(contact.faqs) ? contact.faqs : [];
 
     const handleToggle = (id) => {
         setOpenId((prev) => (prev === id ? null : id));
@@ -80,17 +79,17 @@ const FAQ = () => {
                         <div className="header flex flex-col items-center text-center gap-5 max-w-175 mx-auto">
 
                             {/* Heading */}
-                            <SecHeading title={FAQData.heading} />
+                            <SecHeading title={contact.faqTitle || ""} />
 
                             {/* Subtitle */}
                             <p className="text-gray-500 text-sm md:text-base leading-relaxed max-w-150">
-                                {FAQData.subtitle}
+                                {contact.faqSubtitle || ""}
                             </p>
 
                             {/* Button */}
                             <UseInViewWrapper delay={150}>
                                 <div className="mt-2">
-                                    <ArrowBtn label="Talk to Our Team" to="/contact" />
+                                    {contact.faqCtaLabel && <ArrowBtn label={contact.faqCtaLabel} to="/contact" />}
                                 </div>
                             </UseInViewWrapper>
 

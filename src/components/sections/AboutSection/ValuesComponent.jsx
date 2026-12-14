@@ -1,11 +1,10 @@
 import { ArrowBtn } from '../../UI/ArrowBtn';
-import { cardsData } from "../../../constants/aboutdata.js"
 import { useFirestoreDocument } from "../../../lib/firestore.js";
 
 const ValuesComponent = () => {
     const about = useFirestoreDocument("aboutSections/main") || {};
     const section = about.values || {};
-    const values = section.values || cardsData.map((card) => ({ title: card.name, description: card.description, icon: card.Icon }));
+    const values = Array.isArray(section.values) ? section.values : [];
     return (
         <div className='w-full bg-[#171717] px-4 py-14 md:px-6 md:py-20 lg:px-8'>
             {/* Section Button */}
@@ -27,15 +26,14 @@ const ValuesComponent = () => {
             {/* Main Heading */}
             <div className="w-full flex items-center justify-center text-center px-4">
                 <h1 className='text-[28px] sm:text-[34px] md:text-[40px] lg:text-[44px] font-medium tracking-tighter text-white leading-tight'>
-                    {section.title || "Selected work across diverse industries"}
+                    {section.title}
                 </h1>
             </div>
 
             {/* Subheading - Two lines on mobile, one line on desktop */}
             <div className="w-full flex items-center justify-center text-center mt-4 md:mt-6 px-4">
                 <h2 className='text-[#A3A3A3] text-base sm:text-lg md:text-xl font-medium max-w-3xl mx-auto flex flex-col tracking-tighter'>
-                    {section.subtitle || <><span className="block sm:inline">Digital experiences shaped around each client's goals, </span>
-                    <span className="block sm:inline">audience, and operating reality.</span></>}
+                    {section.subtitle}
                 </h2>
             </div>
 

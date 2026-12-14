@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { collection, getCountFromServer, query, where } from "firebase/firestore";
-import { FolderKanban, Inbox, Users, Wrench } from "lucide-react";
+import { collection, doc, getCountFromServer, getDocs, getDoc, query, serverTimestamp, setDoc, where } from "firebase/firestore";
+import { Download, FolderKanban, Inbox, Users, Wrench } from "lucide-react";
 import { db } from "./firebase";
 import { cardCls, muted } from "./ui";
 import { friendlyError } from "./lib/utils";
 import { getCachedCollection, setCachedCollection } from "./lib/cache";
+import { LEGACY_ABOUT, LEGACY_COLLECTIONS, LEGACY_CONTACT, LEGACY_HOME, LEGACY_SERVICE_PAGE } from "./legacyContent";
 
 const METRICS = [
   { key: "projects", label: "Projects", description: "Project records", icon: FolderKanban, tone: "blue" },
@@ -24,11 +25,33 @@ const TONES = {
   amber: "bg-amber-100 text-amber-800",
 };
 
+function fillMissing(existing, defaults) {
+  if (!existing || typeof existing !== "object" || Array.isArray(existing)) return { value: defaults, changed: true };
+  const value = { ...existing };
+  let changed = false;
+  for (const [key, fallback] of Object.entries(defaults || {})) {
+    if (!(key in existing) || existing[key] === undefined) {
+      value[key] = fallback;
+      changed = true;
+    } else if (
+      fallback && typeof fallback === "object" && !Array.isArray(fallback) &&
+      existing[key] && typeof existing[key] === "object" && !Array.isArray(existing[key])
+    ) {
+      const nested = fillMissing(existing[key], fallback);
+      value[key] = nested.value;
+      changed ||= nested.changed;
+    }
+  }
+  return { value, changed };
+}
+
 export default function Dashboard() {
   const cached = getCachedCollection("dashboardOverview");
   const [counts, setCounts] = useState(cached || null);
   const [loading, setLoading] = useState(cached === undefined);
   const [error, setError] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [importMessage, setImportMessage] = useState("");
   const chartValues = CHART_METRICS.map((metric) => Number(counts?.[metric.key]) || 0);
   const chartStep = Math.max(1, Math.ceil(Math.max(...chartValues, 1) / 4));
   const chartMax = chartStep * 4;
@@ -68,6 +91,49 @@ export default function Dashboard() {
 
   useEffect(() => { load(); }, [load]);
 
+  const importMissingContent = async () => {
+    if (!db || importing) return;
+    if (!window.confirm("Current website ka hardcoded content Firebase mein import karein? Existing records overwrite nahi honge.")) return;
+    setImporting(true);
+    setImportMessage("");
+    try {
+      let imported = 0;
+      for (const [name, rows] of Object.entries(LEGACY_COLLECTIONS)) {
+        const snapshot = await getDocs(collection(db, name));
+        const existingIds = new Set(snapshot.docs.map((row) => row.id));
+        const normalize = (value) => String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+        const existingNames = new Set(snapshot.docs.map((row) => normalize(row.data()?.name)).filter(Boolean));
+        const missing = rows.filter((row) => !existingIds.has(row.id) && !existingNames.has(normalize(row.name)));
+        await Promise.all(missing.map(({ id, ...data }) => setDoc(doc(db, name, id), {
+          ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+        })));
+        imported += missing.length;
+      }
+      for (const [collectionName, defaults] of [["homeSections", LEGACY_HOME], ["aboutSections", LEGACY_ABOUT], ["contact", LEGACY_CONTACT], ["servicePage", LEGACY_SERVICE_PAGE]]) {
+        const ref = doc(db, collectionName, "main");
+        const snapshot = await getDoc(ref);
+        if (!snapshot.exists()) {
+          await setDoc(ref, { ...defaults, updatedAt: serverTimestamp() });
+          imported += 1;
+        } else {
+          const missing = fillMissing(snapshot.data(), defaults);
+          if (missing.changed) {
+            await setDoc(ref, { ...missing.value, updatedAt: serverTimestamp() }, { merge: true });
+            imported += 1;
+          }
+        }
+      }
+      setImportMessage(imported
+        ? `${imported} missing records imported. Existing Firebase values were kept.`
+        : "Website content is already imported. Existing Firebase values were kept.");
+      await load();
+    } catch (e) {
+      setImportMessage(`Import nahi ho saka: ${friendlyError(e)}`);
+    } finally {
+      setImporting(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-5">
       <section className={`${cardCls} relative overflow-hidden p-5 sm:p-6`}>
@@ -77,6 +143,11 @@ export default function Dashboard() {
           <h2 className="mt-1 text-xl font-bold tracking-tight text-[#1b3440] sm:text-2xl">Website overview</h2>
           <p className={`mt-1 text-sm ${muted}`}>A quick view of your content and messages that need attention.</p>
         </div>
+      </section>
+
+      <section className={`${cardCls} flex flex-wrap items-center justify-between gap-4 p-5`}>
+        <div><h2 className="text-sm font-bold text-[#1b3440]">Move current website content to Firebase</h2><p className={`mt-1 text-xs ${muted}`}>Imports missing projects, team, services and page settings. Saved Firebase values stay unchanged.</p>{importMessage && <p role="status" className="mt-2 text-xs font-semibold text-[#2d5a6f]">{importMessage}</p>}</div>
+        <button type="button" onClick={importMissingContent} disabled={importing || !db} className="inline-flex items-center gap-2 rounded-xl bg-[#2d5a6f] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#214556] disabled:opacity-60"><Download size={16}/>{importing ? "Importing…" : "Import missing content"}</button>
       </section>
 
       {error && <div role="status" className={`${cardCls} p-4 text-sm text-red-700`}>{error}</div>}

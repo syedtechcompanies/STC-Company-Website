@@ -1,6 +1,9 @@
 // components/SEO.jsx
 import React from 'react';
 import { Helmet } from "react-helmet-async";
+import { usePublicImage } from "../components/common/PublicImagesProvider.jsx";
+
+const DEFAULT_SITE_LOGO = "https://www.ssibannu.com/stc-logo.svg";
 
 const SEO = ({
     // Required props
@@ -38,6 +41,8 @@ const SEO = ({
     // Children for custom schema
     children
 }) => {
+    const publicLogo = usePublicImage("site-logo", image);
+    const imageUrl = image === DEFAULT_SITE_LOGO ? publicLogo : image;
     
     // ===== HELPER FUNCTIONS =====
     const generateKeywords = () => {
@@ -66,7 +71,7 @@ const SEO = ({
         "name": "Syed Tec Company",
         "alternateName": "STC",
         "url": url,
-        "logo": image,
+        "logo": imageUrl,
         "description": description || "Syed Tec Company builds custom software and digital experiences for businesses.",
         "address": {
             "@type": "PostalAddress",
@@ -130,7 +135,7 @@ const SEO = ({
             <meta property="og:type" content={type} />
             <meta property="og:title" content={title} />
             <meta property="og:description" content={description} />
-            <meta property="og:image" content={image} />
+            <meta property="og:image" content={imageUrl} />
             <meta property="og:image:width" content={imageWidth} />
             <meta property="og:image:height" content={imageHeight} />
             <meta property="og:image:alt" content={`${siteName} - ${title}`} />
@@ -142,7 +147,7 @@ const SEO = ({
             <meta name="twitter:card" content={twitterCard} />
             <meta name="twitter:title" content={title} />
             <meta name="twitter:description" content={description} />
-            <meta name="twitter:image" content={image} />
+            <meta name="twitter:image" content={imageUrl} />
             <meta name="twitter:image:alt" content={`${siteName} - ${title}`} />
             
             {/* === Robots === */}

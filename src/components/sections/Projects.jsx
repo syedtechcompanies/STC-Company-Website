@@ -2,9 +2,9 @@ import { Link } from "react-router-dom";
 import { BsArrowUpRight } from "react-icons/bs";
 import { SecHeading } from "../UI/Secheading";
 import { UseInViewWrapper } from "../UI/UseInViewWrapper";
-import { ProjectsFullData } from "../../constants/demoData.js";
 import { useFirestoreCollection } from "../../lib/firestore.js";
 import { useFirestoreDocument } from "../../lib/firestore.js";
+import { usePublicImage } from "../common/PublicImagesProvider.jsx";
 
 
 
@@ -14,95 +14,116 @@ import { useFirestoreDocument } from "../../lib/firestore.js";
 
 const logos = [
   {
+    id: "technology-react",
     name: "React",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
   },
   {
+    id: "technology-html",
     name: "HTML",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg",
   },
   {
+    id: "technology-css",
     name: "CSS",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg",
   },
   {
+    id: "technology-javascript",
     name: "JavaScript",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg",
   },
   {
+    id: "technology-nodejs",
     name: "Node.js",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg",
   },
 
   {
+    id: "technology-mongodb",
     name: "MongoDB",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg",
   },
   // ✅ Newly Added
   {
+    id: "technology-redux",
     name: "Redux",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redux/redux-original.svg",
   },
   {
+    id: "technology-git",
     name: "Git",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg",
   },
 
   {
+    id: "technology-cloudinary",
     name: "Cloudinary",
     logo: "https://res.cloudinary.com/cloudinary-marketing/image/upload/v1599098500/creative_source/Logo/PNG/cloudinary_logo_blue_0720_2x.png",
   },
   {
+    id: "technology-tailwind",
     name: "Tailwind CSS",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg",
   },
   {
+    id: "technology-typescript",
     name: "TypeScript",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg",
   },
   {
+    id: "technology-postman",
     name: "Postman",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postman/postman-original.svg",
   },
   {
+    id: "technology-vscode",
     name: "VS Code",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg",
   },
 
   // 🗄️ Database & Backend
   {
+    id: "technology-mongoose",
     name: "Mongoose",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongoose/mongoose-original.svg",
   },
   {
+    id: "technology-mysql",
     name: "MySQL",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg",
   },
   {
+    id: "technology-firebase",
     name: "Firebase",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg",
   },
 
   // ⚙️ Dev Tools & Build
   {
+    id: "technology-vite",
     name: "Vite",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitejs/vitejs-original.svg",
   },
   {
+    id: "technology-npm",
     name: "npm",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/npm/npm-original-wordmark.svg",
   },
   {
+    id: "technology-webpack",
     name: "Webpack",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/webpack/webpack-original.svg",
   },
 
   // ☁️ Cloud & Deployment
   {
+    id: "technology-docker",
     name: "Docker",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg",
   },
   {
+    id: "technology-aws",
     name: "AWS",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
   },
@@ -110,28 +131,34 @@ const logos = [
 
   // 🔌 Real-time & Auth
   {
+    id: "technology-socketio-devicon",
     name: "Socket.io",
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/socketio/socketio-original.svg",
   },
   {
+    id: "technology-jwt",
     name: "JWT",
     logo: "https://cdn.worldvectorlogo.com/logos/jwt-3.svg",
   },
 
   // ⚪ Light versions using Simple Icons CDN
   {
+    id: "technology-github",
     name: "GitHub",
     logo: "https://cdn.simpleicons.org/github/ffffff",
   },
   {
+    id: "technology-vercel",
     name: "Vercel",
     logo: "https://cdn.simpleicons.org/vercel/ffffff",
   },
   {
+    id: "technology-express",
     name: "Express",
     logo: "https://cdn.simpleicons.org/express/ffffff",
   },
   {
+    id: "technology-socketio-simpleicons",
     name: "Socket.io",
     logo: "https://cdn.simpleicons.org/socketdotio/ffffff",
   },
@@ -139,9 +166,35 @@ const logos = [
 
 const repeatedLogos = [...logos, ...logos, ...logos];
 
+function TechnologyLogo({ item, index }) {
+  const logo = usePublicImage(item.id, item.logo);
+  return (
+    <div
+      key={`${item.id}-${index}`}
+      className="flex shrink-0 items-center justify-center px-2 opacity-75 transition duration-300 hover:scale-110 hover:opacity-100"
+    >
+      <img
+        src={logo}
+        alt={`${item.name} logo`}
+        title={item.name}
+        className="size-14 object-contain sm:size-16"
+        loading="lazy"
+        decoding="async"
+        onError={(event) => {
+          if (event.currentTarget.dataset.fallbackApplied) {
+            event.currentTarget.style.visibility = "hidden";
+            return;
+          }
+          event.currentTarget.dataset.fallbackApplied = "true";
+          event.currentTarget.src = item.logo;
+        }}
+      />
+    </div>
+  );
+}
+
 
 // ─── Projects Data (heading/description text only — NOT the cards) ────────
-import { ProjectsData } from "../../constants/HomeData";
 
 
 
@@ -215,7 +268,7 @@ const ProjectCard = ({ project }) => {
 
 // ─── ProjectsSection ─────────────────────────────────────────────────────────
 const ProjectsSection = () => {
-  const projects = useFirestoreCollection("projects", ProjectsFullData).filter((project) => project.status !== "Draft");
+  const projects = useFirestoreCollection("projects").filter((project) => project.status !== "Draft");
   const home = useFirestoreDocument("homeSections/main") || {};
   const content = home.projects_snippet || {};
 
@@ -226,7 +279,7 @@ const ProjectsSection = () => {
 
 
         <div className="mx-auto w-full min-w-0 grid justify-center items-center">
-          <h3 className="my-6 text-center text-xl font-semibold text-white sm:text-2xl">{content.topHead || ProjectsData.topHead}</h3>
+          {content.topHead && <h3 className="my-6 text-center text-xl font-semibold text-white sm:text-2xl">{content.topHead}</h3>}
 
           <div className="relative mb-10 overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
             <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#101010] to-transparent sm:w-28" />
@@ -236,20 +289,7 @@ const ProjectsSection = () => {
               style={{ animationPlayState: "running" }}
             >
               {repeatedLogos.map((item, index) => (
-                <div
-                  key={`${item.name}-${index}`}
-                  className="flex shrink-0 items-center justify-center px-2 opacity-75 transition duration-300 hover:scale-110 hover:opacity-100"
-                >
-                  <img
-                    src={item.logo}
-                    alt={`${item.name} logo`}
-                    title={item.name}
-                    className="size-14 object-contain sm:size-16"
-                    loading="lazy"
-                    decoding="async"
-                    onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
-                  />
-                </div>
+                <TechnologyLogo key={`${item.id}-${index}`} item={item} index={index} />
               ))}
             </div>
           </div>
@@ -259,17 +299,17 @@ const ProjectsSection = () => {
         <div className="mb-10 mt-12 flex flex-col items-center gap-4 text-center sm:mt-16 lg:mt-20">
           {/* SectionBtn — light variant (light bg section) */}
           <UseInViewWrapper delay={100}>
-            <Link to={content.ctaLink || "/projects"} className="inline-flex items-center gap-2 text-sm font-medium text-white">
+            {content.ctaLabel && <Link to={content.ctaLink || "/projects"} className="inline-flex items-center gap-2 text-sm font-medium text-white">
               <span className="grid size-7 place-items-center rounded-full bg-white text-[#101010]"><BsArrowUpRight size={15} /></span>
-              {content.ctaLabel || "Our Projects"}
-            </Link>
+              {content.ctaLabel}
+            </Link>}
           </UseInViewWrapper>
 
           {/* ── Section heading ── */}
           <UseInViewWrapper delay={200}>
             <div className="mb-4 [&_*]:!text-white">
               <SecHeading
-                title={content.title || ProjectsData.heading}
+                title={content.title || ""}
               text="text-white"
               />
             </div>
@@ -277,7 +317,7 @@ const ProjectsSection = () => {
 
             {/* Subtitle — right side on desktop */}
             <p className="text-[#A3A3A3] md:max-w-xl font-medium text-base sm:text-xl leading-relaxed">
-              {content.subtitle || ProjectsData.description}
+              {content.subtitle || ""}
             </p>
           </UseInViewWrapper>
         </div>

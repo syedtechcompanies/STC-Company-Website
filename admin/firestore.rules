@@ -23,10 +23,12 @@ service cloud.firestore {
     match /projects/{id}          { allow read: if true; allow write: if isAdmin(); }
     match /serviceCategories/{id} { allow read: if true; allow write: if isAdmin(); }
     match /services/{id}          { allow read: if true; allow write: if isAdmin(); }
+    match /servicePage/{id}       { allow read: if true; allow write: if isAdmin(); }
+    match /publicImages/{id}      { allow read: if true; allow write: if isAdmin(); }
 
     // Contact form: visitors may only CREATE a well-formed message. Only admins read, mark read or delete.
     match /messages/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'message', 'createdAt', 'read'])
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'service', 'message', 'createdAt', 'read'])
         && request.resource.data.keys().hasAll(['name', 'email', 'message', 'createdAt', 'read'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120

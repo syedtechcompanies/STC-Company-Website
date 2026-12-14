@@ -104,7 +104,13 @@ function Media({ f, value, onChange, id }) {
               {kind === "video" ? (
                 <video src={u} poster={videoPoster(u, 320) || undefined} controls preload="none" className="w-40 h-27 object-cover rounded-xl bg-black block" />
               ) : (
-                <img src={thumbUrl(u, 320)} alt="" loading="lazy" decoding="async" className="w-40 h-27 object-cover rounded-xl bg-[#e3eff5] block" />
+                <img
+                  src={f.fit === "contain" ? u : thumbUrl(u, 320)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className={`w-40 h-27 rounded-xl block ${f.fit === "contain" ? "object-contain bg-white p-2" : "object-cover bg-[#e3eff5]"}`}
+                />
               )}
               <button
                 type="button"
@@ -264,11 +270,10 @@ export default function Field({ f, value, onChange, id }) {
       return (
         <select id={id} className={inputCls} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
           <option value="">Select {f.label}…</option>
-          {(f.options || []).map((o) => (
-            <option key={o} value={o}>
-              {o}
-            </option>
-          ))}
+          {(f.options || []).map((o) => {
+            const option = typeof o === "string" ? { value: o, label: o } : o;
+            return <option key={option.value} value={option.value}>{option.label}</option>;
+          })}
         </select>
       );
     case "tags":

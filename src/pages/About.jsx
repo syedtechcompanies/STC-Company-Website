@@ -51,12 +51,6 @@ import SEO from "../services/SEO";
 import { useFirestoreDocument } from "../lib/firestore.js";
 import AnimatedNumber from "../components/UI/AnimatedNumber.jsx";
 
-const defaultAboutStats = [
-  { value: "85%", caption: "build Real", label: "Projects" },
-  { value: "90%", caption: "Clients", label: "Satisfaction" },
-  { value: "95%", caption: "Practical Training", label: "Approach" },
-];
-
 const About = () => {
   const aboutContent = useFirestoreDocument("aboutSections/main") || {};
   const homeContent = useFirestoreDocument("homeSections/main") || {};
@@ -94,10 +88,10 @@ const About = () => {
 
       <div className="pt-2">
         {aboutContent.hero?.active !== false && <AboutusComponent />}
-        {aboutContent.stats?.active !== false && <section aria-label="Company achievements" className="mt-8 bg-white px-2 py-8 sm:px-3 md:mt-10 lg:mt-16 lg:px-5">
+        {aboutContent.stats?.active !== false && Array.isArray(aboutContent.stats?.items) && aboutContent.stats.items.length > 0 && <section aria-label="Company achievements" className="mt-8 bg-white px-2 py-8 sm:px-3 md:mt-10 lg:mt-16 lg:px-5">
           <div className="overflow-hidden rounded-[22px] border border-[#d1d1d1] bg-white">
             <div className="flex items-stretch">
-            {(aboutContent.stats?.items || defaultAboutStats).map((stat, index) => {
+            {aboutContent.stats.items.map((stat, index) => {
               const value = String(stat.value ?? "");
               const numericValue = /^(\d+)(.*)$/.exec(value);
 
@@ -125,10 +119,10 @@ const About = () => {
         {aboutContent.story?.active !== false && <StoryComponent />}
         {aboutContent.mission_vision?.active !== false && (missionVision.missionBody || missionVision.visionBody) && (
           <section className="mx-auto grid max-w-6xl gap-5 px-4 py-12 md:grid-cols-2">
-            {[[missionVision.missionTitle || "Our Mission", missionVision.missionBody], [missionVision.visionTitle || "Our Vision", missionVision.visionBody]].filter(([, body]) => body).map(([title, body]) => (
+            {[[missionVision.missionTitle, missionVision.missionBody], [missionVision.visionTitle, missionVision.visionBody]].filter(([title, body]) => title || body).map(([title, body]) => (
               <article key={title} className="rounded-2xl border border-border-light bg-white p-6 sm:p-8">
-                <h2 className="text-xl font-semibold text-text-dark">{title}</h2>
-                <p className="mt-3 leading-relaxed text-text-label">{body}</p>
+                {title && <h2 className="text-xl font-semibold text-text-dark">{title}</h2>}
+                {body && <p className="mt-3 leading-relaxed text-text-label">{body}</p>}
               </article>
             ))}
           </section>

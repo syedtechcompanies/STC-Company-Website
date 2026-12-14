@@ -1,5 +1,4 @@
 import { forwardRef, useState } from "react";
-import { TeamData } from "../../constants/HomeData.js";
 
 const getMemberImage = (member) => {
   const image = member.image ?? member.img;
@@ -90,7 +89,7 @@ export const TeamGlassCard = forwardRef(function TeamGlassCard(
   );
 });
 
-export default function TeamGalleryGlass({ members = TeamData.Members }) {
+export default function TeamGalleryGlass({ members = [] }) {
   return (
     <section className="mx-auto w-full max-w-[1100px] px-5 py-10">
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

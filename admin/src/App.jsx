@@ -17,6 +17,7 @@ const AboutAdmin = lazy(() => import("./pages/AboutAdmin"));
 const ServicesAdmin = lazy(() => import("./pages/ServicesAdmin"));
 const ContactAdmin = lazy(() => import("./pages/ContactAdmin"));
 const InboxAdmin = lazy(() => import("./pages/InboxAdmin"));
+const PublicImagesAdmin = lazy(() => import("./pages/PublicImagesAdmin"));
 
 const AVATAR_KEY = "stc_admin_avatar";
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
@@ -279,6 +280,7 @@ function Shell() {
                 <Route path="/projects/new" element={<Manager key="projects" name="projects" cfg={SCHEMA.projects} mode="new" />} />
                 <Route path="/projects/edit/:id" element={<Manager key="projects" name="projects" cfg={SCHEMA.projects} mode="edit" />} />
                 <Route path="/services" element={<ServicesAdmin />} />
+                <Route path="/public-images" element={<PublicImagesAdmin />} />
                 <Route path="/contact" element={<ContactAdmin />} />
                 <Route path="/inbox" element={<InboxAdmin />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
