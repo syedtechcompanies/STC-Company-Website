@@ -10,7 +10,7 @@ import { cleanValue, friendlyError, normalizeOrder, slugify, sortRows, thumbUrl,
 import { LEGACY_COLLECTIONS } from "../legacyContent";
 import { getCachedCollection, setCachedCollection } from "../lib/cache";
 import { useSingleDoc } from "../useSingleDoc";
-import ServiceCategoryIcon from "../../../src/components/common/ServiceCategoryIcon.jsx";
+import ServiceCategoryIcon from "../components/common/ServiceCategoryIcon";
 
 // ─── Field helpers ────────────────────────────────────────────────────────────
 const T = (key, label, o = {}) => ({ key, label, type: "text", ...o });
