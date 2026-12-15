@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc } from "firebase/firestore";
-import { ArrowLeft, ChevronRight, Download, ExternalLink, FolderKanban, Pencil, Plus, Save, Search, Trash2, Users } from "lucide-react";
+import { ArrowLeft, ChevronRight, Download, ExternalLink, FolderKanban, Pencil, Plus, Save, Search, Trash2, Users, X } from "lucide-react";
 import { db } from "./firebase";
 import { FieldRow } from "./Field";
 import { ConfirmDialog, ErrorCard, LoadingCard, Toast, btnGhost, btnPrimary, cardCls, iconBtn, muted, useFlash } from "./ui";
@@ -14,15 +14,67 @@ import { getCachedCollection, getCachedDocument, setCachedCollection, setCachedD
 const createFeatureGroup = () => ({ features: [{}] });
 const createFeatureGroups = () => Array.from({ length: 4 }, createFeatureGroup);
 
+function projectMediaUrl(value) {
+  if (typeof value === "string") return value.trim();
+  if (Array.isArray(value)) return projectMediaUrl(value[0]);
+  if (value && typeof value === "object") return value.secure_url || value.url || "";
+  return "";
+}
+
+function isMissingProjectValue(value) {
+  if (value === null || value === undefined || value === "") return true;
+  if (Array.isArray(value)) return value.length === 0 || value.every(isMissingProjectValue);
+  if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.values(value).every(isMissingProjectValue);
+  }
+  return false;
+}
+
+function fillMissingProjectData(current, source) {
+  if (isMissingProjectValue(source)) return current;
+  if (isMissingProjectValue(current)) return source;
+  if (Array.isArray(current) && Array.isArray(source)) {
+    return source.map((value, index) => index < current.length
+      ? fillMissingProjectData(current[index], value)
+      : value);
+  }
+  if (
+    current && source &&
+    Object.getPrototypeOf(current) === Object.prototype &&
+    Object.getPrototypeOf(source) === Object.prototype
+  ) {
+    const merged = { ...current };
+    Object.entries(source).forEach(([key, value]) => {
+      merged[key] = key in current ? fillMissingProjectData(current[key], value) : value;
+    });
+    return merged;
+  }
+  return current;
+}
+
 function prepareProjectForEditing(record) {
-  if (Array.isArray(record.featureGroups) && record.featureGroups.length > 0) {
+  record = {
+    ...record,
+    name: record.name || record.title || "",
+    link: record.link || record.href || "",
+    year: record.year || 2026,
+    status: record.status || "Completed",
+    thumbnailImage: projectMediaUrl(record.thumbnailImage || record.thumbnail),
+    video: projectMediaUrl(record.video),
+    screenshots: (Array.isArray(record.screenshots) ? record.screenshots : []).map(projectMediaUrl).filter(Boolean).slice(0, 4),
+  };
+  const groupedFeatureCount = Array.isArray(record.featureGroups)
+    ? record.featureGroups.reduce((total, group) => total + (Array.isArray(group.features) ? group.features.length : 0), 0)
+    : 0;
+  const savedFeatures = Array.isArray(record.features) ? record.features : [];
+  if (Array.isArray(record.featureGroups) && record.featureGroups.length > 0 && groupedFeatureCount >= savedFeatures.length) {
     const groups = record.featureGroups.slice(0, 4).map((group) => {
       const features = Array.isArray(group.features) ? group.features.slice(0, 3) : [];
       const sharedImage = features[0]?.image || "";
       return {
         ...group,
         features: features.length
-          ? features.map((feature) => ({ ...feature, image: sharedImage }))
+          ? features.map((feature) => ({ ...feature, image: projectMediaUrl(sharedImage) }))
           : [{}],
       };
     });
@@ -30,15 +82,22 @@ function prepareProjectForEditing(record) {
     return { ...record, featureGroups: groups };
   }
 
-  const savedFeatures = Array.isArray(record.features) ? record.features : [];
-  const groups = createFeatureGroups();
-  if (savedFeatures.length > 0 && savedFeatures.length <= 3) {
-    const sharedImage = savedFeatures[0]?.image || "";
-    groups[0] = {
-      features: savedFeatures.map((feature) => ({ ...feature, image: sharedImage })),
-    };
-  }
+  const completeFeatures = savedFeatures.slice(0, 12);
+  const groups = Array.from({ length: Math.ceil(completeFeatures.length / 3) }, (_, index) => {
+    const rows = completeFeatures.slice(index * 3, index * 3 + 3);
+    const sharedImage = projectMediaUrl(rows.find((feature) => feature?.image)?.image);
+    return { features: rows.map((feature) => ({ ...feature, image: sharedImage })) };
+  });
+  while (groups.length < 4) groups.push(createFeatureGroup());
   return { ...record, featureGroups: groups };
+}
+
+function legacyProjectOverflow(record) {
+  const groupedCount = Array.isArray(record.featureGroups)
+    ? record.featureGroups.reduce((total, group) => total + (Array.isArray(group.features) ? group.features.length : 0), 0)
+    : 0;
+  const featureCount = Math.max(groupedCount, Array.isArray(record.features) ? record.features.length : 0);
+  return Math.max(0, featureCount - 12);
 }
 
 export default function Manager({ name, cfg, mode }) {
@@ -57,6 +116,7 @@ export default function Manager({ name, cfg, mode }) {
   const [q, setQ] = useState("");
   const [filterVal, setFilterVal] = useState("All");
   const [editTab, setEditTab] = useState("main");
+  const [projectEditing, setProjectEditing] = useState(false);
   const [openFeatureIndex, setOpenFeatureIndex] = useState(0);
   const [removedLegacyFeatureCount, setRemovedLegacyFeatureCount] = useState(0);
   const [confirmItem, setConfirmItem] = useState(null);
@@ -111,16 +171,9 @@ export default function Manager({ name, cfg, mode }) {
     const cachedRecord = getCachedDocument(path) || getCachedCollection(name)?.find((row) => row.id === routeId);
     if (cachedRecord) {
       const editorRecord = name === "projects" ? prepareProjectForEditing(cachedRecord) : cachedRecord;
-      setRemovedLegacyFeatureCount(
-        name === "projects" &&
-        (!Array.isArray(cachedRecord.featureGroups) || cachedRecord.featureGroups.length === 0) &&
-        Array.isArray(cachedRecord.features) &&
-        cachedRecord.features.length > 3
-          ? cachedRecord.features.length
-          : 0,
-      );
+      setRemovedLegacyFeatureCount(name === "projects" ? legacyProjectOverflow(cachedRecord) : 0);
       setEdit(editorRecord);
-      setBaseline(JSON.stringify(name === "projects" ? cachedRecord : editorRecord));
+      setBaseline(JSON.stringify(editorRecord));
       setLoading(false);
     } else setLoading(true);
     setLoadError("");
@@ -130,16 +183,9 @@ export default function Manager({ name, cfg, mode }) {
         const rec = { id: snap.id, ...snap.data() };
         setCachedDocument(path, rec);
         const editorRecord = name === "projects" ? prepareProjectForEditing(rec) : rec;
-        setRemovedLegacyFeatureCount(
-          name === "projects" &&
-          (!Array.isArray(rec.featureGroups) || rec.featureGroups.length === 0) &&
-          Array.isArray(rec.features) &&
-          rec.features.length > 3
-            ? rec.features.length
-            : 0,
-        );
+        setRemovedLegacyFeatureCount(name === "projects" ? legacyProjectOverflow(rec) : 0);
         setEdit(editorRecord);
-        setBaseline(JSON.stringify(name === "projects" ? rec : editorRecord));
+        setBaseline(JSON.stringify(editorRecord));
       } else {
         navigate(`/${name}`, { replace: true, state: { flash: { text: "Item nahi mila", tone: "error" } } });
       }
@@ -156,6 +202,7 @@ export default function Manager({ name, cfg, mode }) {
       setEditTab("main");
       setOpenFeatureIndex(0);
       setRemovedLegacyFeatureCount(0);
+      setProjectEditing(mode === "new");
     }
     if (mode === "new") {
       setLoadError("");
@@ -192,9 +239,16 @@ export default function Manager({ name, cfg, mode }) {
       };
     });
     const projectFeatures = normalizedGroups.flatMap((group) => group.features);
-    const data = cleanValue(name === "projects"
-      ? { ...rest, featureGroups: normalizedGroups, features: projectFeatures }
-      : rest);
+    const projectData = {
+      ...rest,
+      // Keep the website's legacy aliases in sync with the fields managed here.
+      title: rest.name,
+      thumbnail: rest.thumbnailImage,
+      href: rest.link,
+      featureGroups: normalizedGroups,
+      features: projectFeatures,
+    };
+    const data = cleanValue(name === "projects" ? projectData : rest);
     data.order = normalizeOrder(data.order);
     const problem = validateFields(cfg.fields, data);
     if (problem) return flash(problem, "error");
@@ -255,18 +309,69 @@ export default function Manager({ name, cfg, mode }) {
 
   const importLegacy = async () => {
     const rows = LEGACY_COLLECTIONS[name];
-    if (!rows?.length || importing || !window.confirm(`Purane website ke ${cfg.label.toLowerCase()} import karein? Firestore ke maujooda records overwrite nahi honge.`)) return;
+    if (!rows?.length || importing) return;
+    if (!db) return flash("Firebase connect nahi hai; website data import nahi ho sakta.", "error");
+    const isProjectImport = name === "projects";
+    const prompt = isProjectImport
+      ? `${rows.length} website projects aur unke tamam highlights, images, descriptions, categories, status aur links Admin mein laayen? Maujooda project data overwrite nahi hoga; sirf khaali fields bhare jayenge.`
+      : `Purane website ke ${cfg.label.toLowerCase()} import karein? Firestore ke maujooda records overwrite nahi honge.`;
+    if (!window.confirm(prompt)) return;
     setImporting(true);
     try {
       const snapshot = await getDocs(collection(db, name));
-      const existing = new Set(snapshot.docs.map((row) => row.id));
-      const missingRows = rows.filter((row) => !existing.has(row.id));
-      await Promise.all(missingRows.map(({ id, ...data }) => setDoc(doc(db, name, id), {
-        ...data,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      })));
-      flash(`${missingRows.length} purane ${cfg.label.toLowerCase()} import ho gaye.`);
+      if (isProjectImport) {
+        const existingRows = snapshot.docs.map((row) => ({ id: row.id, ...row.data() }));
+        const byName = new Map(existingRows.map((row) => [
+          String(row.name || row.title || "").trim().toLowerCase(),
+          row,
+        ]).filter(([projectName]) => projectName));
+        let added = 0;
+        let completed = 0;
+        let alreadyComplete = 0;
+        const writes = [];
+
+        rows.forEach((sourceRow) => {
+          const { id: suggestedId, ...sourceData } = sourceRow;
+          const target = existingRows.find((row) => row.id === suggestedId) ||
+            byName.get(String(sourceData.name || sourceData.title || "").trim().toLowerCase());
+
+          if (!target) {
+            added += 1;
+            writes.push(setDoc(doc(db, name, suggestedId), {
+              ...sourceData,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            }));
+            return;
+          }
+
+          const merged = fillMissingProjectData(target, sourceData);
+          const changed = Object.keys(sourceData).some((key) => JSON.stringify(target[key]) !== JSON.stringify(merged[key]));
+          if (!changed) {
+            alreadyComplete += 1;
+            return;
+          }
+          completed += 1;
+          const data = { ...merged };
+          const targetId = data.id;
+          delete data.id;
+          delete data.createdAt;
+          delete data.updatedAt;
+          writes.push(setDoc(doc(db, name, targetId), { ...data, updatedAt: serverTimestamp() }, { merge: true }));
+        });
+
+        await Promise.all(writes);
+        flash(`Website projects: ${added} added, ${completed} existing projects filled, ${alreadyComplete} already complete.`);
+      } else {
+        const existing = new Set(snapshot.docs.map((row) => row.id));
+        const missingRows = rows.filter((row) => !existing.has(row.id));
+        await Promise.all(missingRows.map(({ id, ...data }) => setDoc(doc(db, name, id), {
+          ...data,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })));
+        flash(`${missingRows.length} purane ${cfg.label.toLowerCase()} import ho gaye.`);
+      }
       await loadList();
     } catch (err) {
       flash(`Import error: ${friendlyError(err)}`, "error");
@@ -290,15 +395,32 @@ export default function Manager({ name, cfg, mode }) {
     const featureGroupsField = cfg.fields.find((field) => field.key === "featureGroups");
     const featureRowsField = featureGroupsField?.fields.find((field) => field.key === "features");
     const featureFields = featureRowsField?.fields || [];
-    const mainFields = projectEditor ? cfg.fields.filter((field) => field.key !== "featureGroups") : cfg.fields;
+    const mediaKeys = new Set(["thumbnailImage", "video", "screenshots"]);
+    const mainFields = projectEditor
+      ? cfg.fields.filter((field) => field.key !== "featureGroups" && !mediaKeys.has(field.key))
+      : cfg.fields;
+    const mediaFields = projectEditor ? cfg.fields.filter((field) => mediaKeys.has(field.key)) : [];
     const featureGroups = Array.isArray(edit.featureGroups) ? edit.featureGroups : [];
     const activeGroupIndex = editTab.startsWith("key-") ? Number(editTab.slice(4)) : 0;
     const activeGroup = featureGroups[activeGroupIndex] || { features: [] };
     const features = Array.isArray(activeGroup.features) ? activeGroup.features : [];
     const editorTabs = [
-      { id: "main", title: "Main" },
-      ...Array.from({ length: 4 }, (_, index) => ({ id: `key-${index}`, title: `Key ${index + 1}` })),
+      { id: "main", title: "Project Overview", description: "Project name, category, year, status, description and live website link" },
+      { id: "media", title: "Images & Video", description: "Cover image, up to four project screenshots and demo video" },
+      ...Array.from({ length: 4 }, (_, index) => ({ id: `key-${index}`, title: `Project Highlights ${index + 1}`, description: "Highlight titles, descriptions and the section image shown on the website" })),
     ];
+    const activeEditorTab = editorTabs.find((tab) => tab.id === editTab) || editorTabs[0];
+
+    const cancelProjectEdit = () => {
+      if (edit.id && baseline) {
+        try {
+          setEdit(JSON.parse(baseline));
+        } catch {
+          // Keep the current draft if the saved snapshot cannot be parsed.
+        }
+        setProjectEditing(false);
+      }
+    };
 
     const updateFeature = (groupIndex, index, key, value) => {
       setEdit((current) => {
@@ -350,8 +472,8 @@ export default function Manager({ name, cfg, mode }) {
 
     return (
       <>
-        <form onSubmit={save} className={`${cardCls} p-5 md:p-6`} noValidate>
-          <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-[#d9e5ec] flex-wrap">
+        <form onSubmit={save} className={projectEditor ? "flex flex-col gap-4" : `${cardCls} p-5 md:p-6`} noValidate>
+          <div className={`${projectEditor ? `${cardCls} px-5 py-3.5` : "pb-4 mb-5 border-b border-[#d9e5ec]"} flex items-center justify-between gap-3 flex-wrap`}>
             <div className="flex items-center gap-3">
               <Link to={`/${name}`} onClick={guardLink} className={iconBtn} aria-label="Wapas list par" title="Back">
                 <ArrowLeft size={16} />
@@ -361,7 +483,7 @@ export default function Manager({ name, cfg, mode }) {
                   {edit.id ? `Edit ${cfg.singular || cfg.label}` : `New ${cfg.singular || cfg.label}`}
                 </h2>
                 <span className={`text-xs ${muted}`}>
-                  {cfg.label} details neeche fill karein
+                  {projectEditor ? <>Stored in <code className="rounded bg-[#f4f8fa] px-1.5 py-0.5 text-[11px]">projects/{edit.id || "new"}</code>. Project sections save together.</> : `${cfg.label} details neeche fill karein`}
                   {dirty && <b className="ml-2 text-amber-800">• Unsaved changes</b>}
                 </span>
               </div>
@@ -371,15 +493,15 @@ export default function Manager({ name, cfg, mode }) {
               <Link to={`/${name}`} onClick={guardLink} className={btnGhost}>
                 Cancel
               </Link>
-              <button className={btnPrimary} disabled={saving}>
-                <Save size={15} /> {saving ? "Saving…" : "Save"}
+              <button className={btnPrimary} disabled={saving || (projectEditor && !projectEditing)}>
+                <Save size={15} /> {saving ? "Saving…" : projectEditor ? "Save Project" : "Save"}
               </button>
             </div>
           </div>
 
           {projectEditor ? (
             <div className="flex flex-col gap-4 lg:flex-row">
-              <div role="tablist" aria-label="Project editor sections" className={`${cardCls} p-2 flex flex-row lg:flex-col gap-1 overflow-x-auto lg:w-52 shrink-0`}>
+              <div role="tablist" aria-label="Project editor sections" className={`${cardCls} p-2 flex flex-row lg:flex-col gap-1 overflow-x-auto lg:w-56 shrink-0`}>
                 {editorTabs.map((tab) => (
                   <button
                     key={tab.id}
@@ -406,26 +528,49 @@ export default function Manager({ name, cfg, mode }) {
                 id="project-editor-panel"
                 role="tabpanel"
                 aria-labelledby={`project-tab-${editTab}`}
-                className={`${cardCls} p-5 flex-1 min-w-0`}
+                className={`${cardCls} p-5 md:p-6 flex-1 min-w-0`}
               >
-                {editTab === "main" ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="pb-4 mb-5 border-b border-[#d9e5ec]">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base font-bold">{activeEditorTab.title}</h3>
+                        {projectEditing
+                          ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">Editing</span>
+                          : <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900">View mode</span>}
+                      </div>
+                      <p className={`mt-0.5 text-xs ${muted}`}>{activeEditorTab.description}</p>
+                    </div>
+                    {!projectEditing && <button type="button" onClick={() => setProjectEditing(true)} className={`${btnPrimary} sm:ml-auto`}><Pencil size={15} /> Edit {activeEditorTab.title}</button>}
+                    {projectEditing && edit.id && <button type="button" onClick={cancelProjectEdit} disabled={saving} className={`${btnGhost} sm:ml-auto`}><X size={15} /> Cancel edit</button>}
+                  </div>
+                </div>
+
+                {editTab === "main" && (
+                  <fieldset disabled={!projectEditing || saving} aria-label="Project details" className="grid min-w-0 grid-cols-1 gap-4 disabled:opacity-75 md:grid-cols-2">
                     {mainFields.map((f) => (
                       <FieldRow key={f.key} f={f} value={edit[f.key]} onChange={(v) => setEdit((prev) => ({ ...prev, [f.key]: v }))} />
                     ))}
-                  </div>
-                ) : (
-                  <div>
+                  </fieldset>
+                )}
+
+                {editTab === "media" && (
+                  <fieldset disabled={!projectEditing || saving} aria-label="Project images and video" className="grid min-w-0 grid-cols-1 gap-5 disabled:opacity-75 md:grid-cols-2">
+                    {mediaFields.map((f) => (
+                      <FieldRow key={f.key} f={f} value={edit[f.key]} onChange={(v) => setEdit((prev) => ({ ...prev, [f.key]: v }))} />
+                    ))}
+                  </fieldset>
+                )}
+
+                {editTab.startsWith("key-") && (
+                  <fieldset disabled={!projectEditing || saving} aria-label={`Project highlights section ${activeGroupIndex + 1}`} className="min-w-0 disabled:opacity-75">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h3 className="text-base font-bold">Key {activeGroupIndex + 1}</h3>
-                        <p className={`text-xs ${muted} mt-0.5`}>1 se 3 details add karein. Is Key ki pehli image tamam details par use hogi.</p>
-                      </div>
+                      <p className={`text-xs ${muted}`}>Add up to three highlights. One section image is shared across its highlights.</p>
                       <span className={`text-xs font-semibold ${muted}`}>{features.length} of {featureRowsField?.maxItems || 3}</span>
                     </div>
                     {removedLegacyFeatureCount > 0 && (
                       <p role="status" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                        Purani {removedLegacyFeatureCount} ungrouped keys hata di gayi hain. Save karne par yeh change Firebase mein save hoga.
+                        {removedLegacyFeatureCount} additional highlights are beyond the four-section limit and are not included in the editor.
                       </p>
                     )}
 
@@ -441,14 +586,14 @@ export default function Manager({ name, cfg, mode }) {
                                 className="flex min-w-0 items-center gap-2 text-left text-sm font-bold"
                               >
                                 <ChevronRight size={14} className={`shrink-0 transition-transform ${openFeatureIndex === index ? "rotate-90" : ""}`} />
-                                Key detail #{index + 1}
+                                Highlight #{index + 1}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => removeFeature(activeGroupIndex, index)}
                                 disabled={features.length <= 1}
                                 className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                                aria-label={`Key ${activeGroupIndex + 1} detail ${index + 1} remove karein`}
+                                aria-label={`Highlight ${index + 1} remove karein`}
                               >
                                 <Trash2 size={13} /> Remove
                               </button>
@@ -468,7 +613,7 @@ export default function Manager({ name, cfg, mode }) {
                                   ))}
                                 {index === 0 && (
                                   <FieldRow
-                                    f={{ ...featureFields.find((field) => field.key === "image"), label: `Shared Image (all Key ${activeGroupIndex + 1} details)` }}
+                                    f={{ ...featureFields.find((field) => field.key === "image"), label: `Section Image (shared by all highlights)` }}
                                     nested
                                     value={feature.image}
                                     onChange={(value) => updateFeature(activeGroupIndex, index, "image", value)}
@@ -483,7 +628,7 @@ export default function Manager({ name, cfg, mode }) {
                               onClick={() => addFeature(activeGroupIndex)}
                               className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d9e5ec] bg-white px-3 py-2 text-xs font-semibold hover:bg-[#f4f8fa]"
                             >
-                              <Plus size={14} /> Add Key
+                              <Plus size={14} /> Add highlight
                             </button>
                           )}
                         </div>
@@ -496,10 +641,10 @@ export default function Manager({ name, cfg, mode }) {
                         onClick={() => addFeature(activeGroupIndex)}
                         className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#d9e5ec] bg-white px-3 py-1.5 text-xs font-semibold hover:bg-[#f4f8fa]"
                       >
-                        <Plus size={14} /> Add Key
+                        <Plus size={14} /> Add highlight
                       </button>
                     )}
-                  </div>
+                  </fieldset>
                 )}
               </div>
             </div>
@@ -518,16 +663,17 @@ export default function Manager({ name, cfg, mode }) {
 
   const mf = cfg.fields.find((f) => f.type === "image") || cfg.fields.find((f) => f.type === "video");
   const filterOptions = cfg.badge ? ["All", ...new Set(items.map((it) => it[cfg.badge]).filter(Boolean))] : [];
+  const itemTitle = (item) => name === "projects" ? item.name || item.title : item[cfg.title];
 
   const term = q.trim().toLowerCase();
   const shown = items.filter((it) => {
-    const matchText = `${it[cfg.title] ?? ""} ${it[cfg.sub] ?? ""} ${it[cfg.badge] ?? ""}`.toLowerCase().includes(term);
+    const matchText = `${itemTitle(it) ?? ""} ${it[cfg.sub] ?? ""} ${it[cfg.badge] ?? ""}`.toLowerCase().includes(term);
     const matchBadge = filterVal === "All" || it[cfg.badge] === filterVal;
     return matchText && matchBadge;
   });
 
   const thumb = (it) => {
-    const src = mf && it[mf.key];
+    const src = mf && (name === "projects" && mf.key === "thumbnailImage" ? it.thumbnailImage || it.thumbnail : it[mf.key]);
     if (!src) {
       return (
         <div className="w-15 h-15 rounded-xl bg-[#e3eff5] text-[#2d5a6f] grid place-items-center">
@@ -562,7 +708,21 @@ export default function Manager({ name, cfg, mode }) {
             />
           </div>
 
-          <div className={`flex items-center gap-2.5 ${name === "projects" ? "order-2" : "order-1"}`}>
+          <div className={`flex flex-wrap items-center justify-end gap-2.5 ${name === "projects" ? "order-2" : "order-1"}`}>
+            {name === "projects" && LEGACY_COLLECTIONS.projects?.length > 0 && (
+              <button
+                type="button"
+                onClick={importLegacy}
+                disabled={importing}
+                className={`${btnGhost} px-3`}
+                title="Hardcoded website project data ko Firestore Admin mein import karein"
+              >
+                <Download size={15} />
+                <span className="hidden sm:inline">{importing ? "Importing…" : "Import website projects"}</span>
+                <span className="sm:hidden">{importing ? "Importing…" : "Import projects"}</span>
+                {!importing && <span>({LEGACY_COLLECTIONS.projects.length})</span>}
+              </button>
+            )}
             <span className={`text-xs font-semibold ${muted} bg-[#f4f8fa] px-2.5 py-1 rounded-full`}>
               {shown.length} of {items.length}
             </span>
@@ -604,7 +764,7 @@ export default function Manager({ name, cfg, mode }) {
           </p>
           {items.length === 0 && (
             <div className="flex flex-wrap justify-center gap-2">
-              {LEGACY_COLLECTIONS[name]?.length > 0 && (
+              {name !== "projects" && LEGACY_COLLECTIONS[name]?.length > 0 && (
                 <button type="button" onClick={importLegacy} disabled={importing} className={btnGhost}>
                   <Download size={16} /> {importing ? "Import ho raha hai…" : "Import current website data"}
                 </button>
@@ -625,7 +785,7 @@ export default function Manager({ name, cfg, mode }) {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <strong className="text-sm font-bold">{it[cfg.title] || "(untitled)"}</strong>
+                    <strong className="text-sm font-bold">{itemTitle(it) || "(untitled)"}</strong>
                     {cfg.badge && it[cfg.badge] && (
                       <span className="text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full bg-[#e3eff5] text-[#2d5a6f]">{it[cfg.badge]}</span>
                     )}
@@ -651,7 +811,7 @@ export default function Manager({ name, cfg, mode }) {
                     type="button"
                     className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 cursor-pointer"
                     onClick={() => setConfirmItem(it)}
-                    aria-label={`${it[cfg.title] || "Item"} delete karein`}
+                    aria-label={`${itemTitle(it) || "Item"} delete karein`}
                     title="Delete"
                   >
                     <Trash2 size={14} />
@@ -665,7 +825,7 @@ export default function Manager({ name, cfg, mode }) {
 
       {confirmItem && (
         <ConfirmDialog title={`Delete ${cfg.singular || "Item"}?`} busy={deleting} onConfirm={confirmDelete} onCancel={() => setConfirmItem(null)}>
-          Kya aap pakka <b>"{confirmItem[cfg.title] || "this item"}"</b> ko delete karna chahte hain? Ye wapas nahi aayega.
+          Kya aap pakka <b>"{itemTitle(confirmItem) || "this item"}"</b> ko delete karna chahte hain? Ye wapas nahi aayega.
         </ConfirmDialog>
       )}
       <Toast msg={msg} />

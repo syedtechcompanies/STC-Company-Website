@@ -24,6 +24,7 @@ const CATEGORY_FIELDS = [
   T("name", "Category Name", { placeholder: "e.g. Web Development", required: true, maxLength: 120 }),
   T("slug", "Slug (khali chhodo to name se ban jata hai)", { placeholder: "e.g. web-development", slug: true, maxLength: 60 }),
   area("description", "Short Description", { maxLength: 500 }),
+  img("coverImage", "Carousel Background Image (wide landscape image)"),
   sel("iconName", "Category Icon", [
     { value: "Code2", label: "Code — Web Development" },
     { value: "Smartphone", label: "Phone — Mobile Apps" },
@@ -68,6 +69,7 @@ const PAGE_FIELDS = [
   area("ctaSubtitle", "Bottom CTA Text", { maxLength: 500 }),
 ];
 const PAGE_META = { title: "Services page layout", to: "/services" };
+const imageUrl = (value) => typeof value === "string" ? value.trim() : value?.secure_url || value?.url || "";
 
 // ─── One form for both entities ───────────────────────────────────────────────
 function EntityForm({ heading, hint, fields, initial, onSave, onCancel, saving, top }) {
@@ -165,16 +167,40 @@ export default function ServicesAdmin() {
       ]);
       const nextCategories = catSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(sortRows);
       const nextServices = svcSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(sortRows);
-      setCachedCollection("serviceCategories", nextCategories);
+
+      // Move the currently displayed carousel images into the new editable category field.
+      const carouselImagesToImport = nextCategories.flatMap((category) => {
+        if (imageUrl(category.coverImage)) return [];
+        const firstService = nextServices.find((service) => service.categoryId === category.id && service.status !== "Archived");
+        const image = imageUrl(firstService?.image) || imageUrl(category.icon);
+        return image ? [{ category, image }] : [];
+      });
+      let importedIds = new Set();
+      let importFailures = 0;
+      if (carouselImagesToImport.length) {
+        const writes = await Promise.allSettled(carouselImagesToImport.map(({ category, image }) =>
+          setDoc(doc(db, "serviceCategories", category.id), { coverImage: image, updatedAt: serverTimestamp() }, { merge: true }),
+        ));
+        importedIds = new Set(carouselImagesToImport.filter((_, index) => writes[index].status === "fulfilled").map(({ category }) => category.id));
+        importFailures = writes.length - importedIds.size;
+      }
+      const categoriesWithCarouselImages = nextCategories.map((category) => {
+        const imported = carouselImagesToImport.find((entry) => entry.category.id === category.id);
+        return imported && importedIds.has(category.id) ? { ...category, coverImage: imported.image } : category;
+      });
+      if (importedIds.size) flash(`${importedIds.size} existing carousel image${importedIds.size === 1 ? "" : "s"} category mein import ho gayi.`);
+      else if (importFailures) flash("Kuch carousel images import nahi ho saki. Firebase permissions check karein.", "error");
+
+      setCachedCollection("serviceCategories", categoriesWithCarouselImages);
       setCachedCollection("services", nextServices);
-      setCategories(nextCategories);
+      setCategories(categoriesWithCarouselImages);
       setServices(nextServices);
     } catch (e) {
       setLoadError(friendlyError(e));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [flash]);
 
   useEffect(() => {
     load();

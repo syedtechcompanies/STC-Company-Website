@@ -35,7 +35,8 @@ export const SCHEMA = {
     fields: [
       T("name", "Project Name", { placeholder: "e.g. E-Commerce Platform", required: true, maxLength: 120 }),
       T("category", "Category", { placeholder: "e.g. Web Development, Mobile App, UI/UX", maxLength: 80 }),
-      sel("status", "Status", ["Live", "Featured", "In Progress", "Draft"]),
+      T("year", "Project Year", { type: "number", placeholder: "e.g. 2026" }),
+      sel("status", "Status", ["Completed", "Live", "Featured", "In Progress", "Draft"]),
       T("client", "Client Name (optional)", { placeholder: "e.g. Acme Corp", maxLength: 120 }),
       area("description", "Project Description", { maxLength: 5000 }),
       T("link", "Live URL (optional)", { placeholder: "https://...", url: "http", maxLength: 500 }),
@@ -44,19 +45,19 @@ export const SCHEMA = {
       { key: "screenshots", label: "Project Screenshots (maximum 4)", type: "images", maxItems: 4 },
       {
         key: "featureGroups",
-        label: "Project Key Sections",
+        label: "Project Highlights",
         type: "repeater",
         maxItems: 4,
         fields: [
           {
             key: "features",
-            label: "Key Details",
+            label: "Highlights",
             type: "repeater",
             maxItems: 3,
             fields: [
-              T("title", "Feature Title", { maxLength: 120 }),
-              area("caption", "Feature Caption", { maxLength: 500 }),
-              img("image", "Shared Image"),
+              T("title", "Highlight Title", { maxLength: 120 }),
+              area("caption", "Highlight Description", { maxLength: 500 }),
+              img("image", "Highlight Section Image"),
             ],
           },
         ],

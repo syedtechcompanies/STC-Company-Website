@@ -31,6 +31,21 @@ const services = demoServices.flatMap((category, categoryIndex) =>
   }),
 );
 
+const projectImageUrl = (value) => {
+  if (typeof value === "string") return value.trim();
+  if (Array.isArray(value)) return projectImageUrl(value[0]);
+  if (value && typeof value === "object") return value.secure_url || value.url || "";
+  return "";
+};
+
+function getProjectHighlights(project) {
+  const source = Array.isArray(project.features) ? project.features : [];
+  return source.slice(0, 12).map((feature) => ({
+    ...feature,
+    image: projectImageUrl(feature.image),
+  }));
+}
+
 export const LEGACY_COLLECTIONS = {
   team: TeamData.Members.map((member, index) => ({
     id: `legacy-team-${member.id ?? index + 1}`,
@@ -41,23 +56,47 @@ export const LEGACY_COLLECTIONS = {
     department: "Management",
     order: index + 1,
   })),
-  projects: ProjectsFullData.map((project, index) => ({
-    id: `legacy-project-${project.id ?? index + 1}`,
-    name: project.name || project.title,
-    category: project.category,
-    status: project.status || "Live",
-    client: project.client || "",
-    description: project.description || "",
-    link: project.link || project.href || "",
-    thumbnailImage: project.thumbnailImage || project.thumbnail || "",
-    video: project.video || "",
-    screenshots: (project.screenshots || []).slice(0, 4),
-    features: project.features || [],
-    featureGroups: project.featureGroups || Array.from({ length: Math.ceil((project.features || []).length / 3) }, (_, groupIndex) => ({
-      features: project.features.slice(groupIndex * 3, groupIndex * 3 + 3),
-    })).slice(0, 4),
-    order: index + 1,
-  })),
+  projects: ProjectsFullData.map((project, index) => {
+    const highlights = getProjectHighlights(project);
+    const link = project.link || project.href || "";
+    const thumbnailImage = projectImageUrl(project.thumbnailImage || project.thumbnail);
+    const screenshots = (Array.isArray(project.screenshots) ? project.screenshots : [])
+      .map(projectImageUrl)
+      .filter(Boolean)
+      .slice(0, 4);
+    const featureGroups = Array.isArray(project.featureGroups) && project.featureGroups.length
+      ? project.featureGroups.slice(0, 4).map((group) => ({
+          ...group,
+          features: (Array.isArray(group.features) ? group.features : []).slice(0, 3).map((feature) => ({
+            ...feature,
+            image: projectImageUrl(feature.image),
+          })),
+        }))
+      : Array.from({ length: Math.ceil(highlights.length / 3) }, (_, groupIndex) => ({
+          features: highlights.slice(groupIndex * 3, groupIndex * 3 + 3),
+        }));
+
+    return {
+      id: `legacy-project-${project.id ?? index + 1}`,
+      name: project.name || project.title,
+      title: project.name || project.title,
+      category: project.category || "",
+      // The public project detail page shows these values as its defaults.
+      status: project.status || "Completed",
+      year: project.year || 2026,
+      client: project.client || "",
+      description: project.description || "",
+      link,
+      href: link,
+      thumbnailImage,
+      thumbnail: thumbnailImage,
+      video: projectImageUrl(project.video),
+      screenshots,
+      features: highlights,
+      featureGroups,
+      order: index + 1,
+    };
+  }),
   serviceCategories: categories,
   services,
 };

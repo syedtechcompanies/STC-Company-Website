@@ -93,7 +93,7 @@ export default function ServicesGallery() {
           i: copy.i || ["web", "app", "brand", "shop"][index % 4],
           c: copy.c || ["#202936", "#526174"],
           desc: category.description || "",
-          img: category.icon || children[0]?.image || "",
+          img: category.coverImage || children[0]?.image || category.icon || "",
           title: category.name,
           tags: children.map((item) => item.name),
           href: children[0] ? `/services/${children[0].slug || children[0].id}/${category.id}` : "/contact",

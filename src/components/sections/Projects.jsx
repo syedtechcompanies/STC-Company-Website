@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { BsArrowUpRight } from "react-icons/bs";
 import { SecHeading } from "../UI/Secheading";
+import { ArrowBtn } from "../UI/ArrowBtn.jsx";
 import { UseInViewWrapper } from "../UI/UseInViewWrapper";
 import { useFirestoreCollection } from "../../lib/firestore.js";
 import { useFirestoreDocument } from "../../lib/firestore.js";
@@ -299,10 +300,13 @@ const ProjectsSection = () => {
         <div className="mb-10 mt-12 flex flex-col items-center gap-4 text-center sm:mt-16 lg:mt-20">
           {/* SectionBtn — light variant (light bg section) */}
           <UseInViewWrapper delay={100}>
-            {content.ctaLabel && <Link to={content.ctaLink || "/projects"} className="inline-flex items-center gap-2 text-sm font-medium text-white">
-              <span className="grid size-7 place-items-center rounded-full bg-white text-[#101010]"><BsArrowUpRight size={15} /></span>
-              {content.ctaLabel}
-            </Link>}
+            {content.ctaLabel && (
+              <ArrowBtn
+                label={content.ctaLabel}
+                to={content.ctaLink || "/projects"}
+                className="!border-white/25 !bg-[#1b1b1b] !text-white hover:!bg-[#242424]"
+              />
+            )}
           </UseInViewWrapper>
 
           {/* ── Section heading ── */}
