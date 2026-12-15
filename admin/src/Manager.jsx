@@ -14,6 +14,21 @@ import { getCachedCollection, getCachedDocument, setCachedCollection, setCachedD
 const createFeatureGroup = () => ({ features: [{}] });
 const createFeatureGroups = () => Array.from({ length: 4 }, createFeatureGroup);
 
+function stableStringify(value) {
+  const normalize = (item) => {
+    if (Array.isArray(item)) return item.map(normalize);
+    if (item && typeof item === "object") {
+      if (typeof item.toJSON === "function") return normalize(item.toJSON());
+      return Object.keys(item).sort().reduce((result, key) => {
+        if (item[key] !== undefined) result[key] = normalize(item[key]);
+        return result;
+      }, {});
+    }
+    return item;
+  };
+  return JSON.stringify(normalize(value));
+}
+
 function projectMediaUrl(value) {
   if (typeof value === "string") return value.trim();
   if (Array.isArray(value)) return projectMediaUrl(value[0]);
@@ -117,12 +132,19 @@ export default function Manager({ name, cfg, mode }) {
   const [filterVal, setFilterVal] = useState("All");
   const [editTab, setEditTab] = useState("main");
   const [projectEditing, setProjectEditing] = useState(false);
+  const [editingProjectTab, setEditingProjectTab] = useState(null);
   const [openFeatureIndex, setOpenFeatureIndex] = useState(0);
   const [removedLegacyFeatureCount, setRemovedLegacyFeatureCount] = useState(0);
   const [confirmItem, setConfirmItem] = useState(null);
   const [importing, setImporting] = useState(false);
 
-  const dirty = !!edit && JSON.stringify(edit) !== baseline;
+  const dirty = !!edit && !!baseline && (() => {
+    try {
+      return stableStringify(edit) !== stableStringify(JSON.parse(baseline));
+    } catch {
+      return true;
+    }
+  })();
   useDirtyGuard(dirty);
 
   // A toast sent along with navigate(): the list page is a new component, so local state would be lost.
@@ -203,6 +225,7 @@ export default function Manager({ name, cfg, mode }) {
       setOpenFeatureIndex(0);
       setRemovedLegacyFeatureCount(0);
       setProjectEditing(mode === "new");
+      setEditingProjectTab(null);
     }
     if (mode === "new") {
       setLoadError("");
@@ -410,16 +433,121 @@ export default function Manager({ name, cfg, mode }) {
       ...Array.from({ length: 4 }, (_, index) => ({ id: `key-${index}`, title: `Project Highlights ${index + 1}`, description: "Highlight titles, descriptions and the section image shown on the website" })),
     ];
     const activeEditorTab = editorTabs.find((tab) => tab.id === editTab) || editorTabs[0];
+    const isProjectEditing = projectEditing || editingProjectTab === editTab;
 
     const cancelProjectEdit = () => {
       if (edit.id && baseline) {
         try {
-          setEdit(JSON.parse(baseline));
+          const saved = JSON.parse(baseline);
+          setEdit((current) => {
+            if (editTab === "main") {
+              return { ...current, ...Object.fromEntries(mainFields.map((field) => [field.key, saved[field.key]])) };
+            }
+            if (editTab === "media") {
+              return { ...current, ...Object.fromEntries(mediaFields.map((field) => [field.key, saved[field.key]])) };
+            }
+            const restoredGroups = [...(Array.isArray(current.featureGroups) ? current.featureGroups : [])];
+            restoredGroups[activeGroupIndex] = saved.featureGroups?.[activeGroupIndex] || createFeatureGroup();
+            return {
+              ...current,
+              featureGroups: restoredGroups,
+              features: restoredGroups.flatMap((group) => group.features || []),
+            };
+          });
         } catch {
           // Keep the current draft if the saved snapshot cannot be parsed.
         }
-        setProjectEditing(false);
+        setEditingProjectTab(null);
       }
+    };
+
+    const saveProjectSection = async () => {
+      if (!edit.id || saving) return;
+      if (!db) return flash("Preview mode: save karne ke liye .env mein Firebase keys dalein", "error");
+      if (isUploading()) return flash("Upload chal raha hai. Khatam hone ka intezar karein.", "error");
+
+      let savedSnapshot;
+      try {
+        savedSnapshot = JSON.parse(baseline);
+      } catch {
+        return flash("Saved project snapshot load nahi ho saka. Dobara reload karein.", "error");
+      }
+
+      let data = {};
+      if (editTab === "main") {
+        data = Object.fromEntries(mainFields.map((field) => [field.key, edit[field.key]]));
+        data.order = normalizeOrder(data.order);
+        const issue = validateFields(mainFields, data);
+        if (issue) return flash(issue, "error");
+        data = cleanValue({ ...data, title: data.name, href: data.link });
+      } else if (editTab === "media") {
+        data = Object.fromEntries(mediaFields.map((field) => [field.key, edit[field.key]]));
+        const issue = validateFields(mediaFields, data);
+        if (issue) return flash(issue, "error");
+        data = cleanValue({ ...data, thumbnail: data.thumbnailImage });
+      } else {
+        const groups = [...(Array.isArray(savedSnapshot.featureGroups) ? savedSnapshot.featureGroups : createFeatureGroups())];
+        const group = featureGroups[activeGroupIndex] || { features: [] };
+        const rows = Array.isArray(group.features) ? group.features.slice(0, featureRowsField?.maxItems || 3) : [];
+        const sharedImage = rows[0]?.image || "";
+        groups[activeGroupIndex] = {
+          ...groups[activeGroupIndex],
+          ...group,
+          features: rows.map((feature) => ({ ...feature, image: sharedImage })),
+        };
+        const issue = validateFields([featureRowsField], { features: groups[activeGroupIndex].features }, `${activeEditorTab.title} › `);
+        if (issue) return flash(issue, "error");
+        data = cleanValue({
+          featureGroups: groups,
+          features: groups.flatMap((item) => item.features || []),
+        });
+      }
+
+      setSaving(true);
+      try {
+        await setDoc(doc(db, "projects", edit.id), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+
+        const nextSnapshot = prepareProjectForEditing({ ...savedSnapshot, ...data, id: edit.id });
+        setBaseline(JSON.stringify(nextSnapshot));
+        setEdit((current) => {
+          if (editTab.startsWith("key-")) {
+            const currentGroups = Array.isArray(current.featureGroups) ? [...current.featureGroups] : [];
+            currentGroups[activeGroupIndex] = data.featureGroups?.[activeGroupIndex] || createFeatureGroup();
+            return prepareProjectForEditing({
+              ...current,
+              featureGroups: currentGroups,
+              features: currentGroups.flatMap((group) => group.features || []),
+              id: edit.id,
+            });
+          }
+          return prepareProjectForEditing({ ...current, ...data, id: edit.id });
+        });
+        setEditingProjectTab(null);
+
+        const cachePath = `projects/${edit.id}`;
+        const cachedRecord = getCachedDocument(cachePath) || {};
+        const savedRecord = { ...cachedRecord, ...data, id: edit.id };
+        setCachedDocument(cachePath, savedRecord);
+        const cachedRows = getCachedCollection("projects");
+        if (cachedRows !== undefined) {
+          setCachedCollection("projects", cachedRows.map((row) => row.id === edit.id ? savedRecord : row));
+        }
+        logActivity({ action: "updated", col: "projects", id: edit.id, title: nextSnapshot.name, to: `/projects/edit/${edit.id}` });
+        flash(`${activeEditorTab.title} saved.`);
+      } catch (err) {
+        flash(`Error: ${friendlyError(err)}`, "error");
+      } finally {
+        setSaving(false);
+      }
+    };
+
+    const submitEditor = (event) => {
+      if (projectEditor && edit.id) {
+        event.preventDefault();
+        saveProjectSection();
+        return;
+      }
+      save(event);
     };
 
     const updateFeature = (groupIndex, index, key, value) => {
@@ -472,7 +600,7 @@ export default function Manager({ name, cfg, mode }) {
 
     return (
       <>
-        <form onSubmit={save} className={projectEditor ? "flex flex-col gap-4" : `${cardCls} p-5 md:p-6`} noValidate>
+        <form onSubmit={submitEditor} className={projectEditor ? "flex flex-col gap-4" : `${cardCls} p-5 md:p-6`} noValidate>
           <div className={`${projectEditor ? `${cardCls} px-5 py-3.5` : "pb-4 mb-5 border-b border-[#d9e5ec]"} flex items-center justify-between gap-3 flex-wrap`}>
             <div className="flex items-center gap-3">
               <Link to={`/${name}`} onClick={guardLink} className={iconBtn} aria-label="Wapas list par" title="Back">
@@ -483,7 +611,7 @@ export default function Manager({ name, cfg, mode }) {
                   {edit.id ? `Edit ${cfg.singular || cfg.label}` : `New ${cfg.singular || cfg.label}`}
                 </h2>
                 <span className={`text-xs ${muted}`}>
-                  {projectEditor ? <>Stored in <code className="rounded bg-[#f4f8fa] px-1.5 py-0.5 text-[11px]">projects/{edit.id || "new"}</code>. Project sections save together.</> : `${cfg.label} details neeche fill karein`}
+                  {projectEditor ? <>Stored in <code className="rounded bg-[#f4f8fa] px-1.5 py-0.5 text-[11px]">projects/{edit.id || "new"}</code>. {edit.id ? "Save each section separately." : "Complete the sections, then save the new project."}</> : `${cfg.label} details neeche fill karein`}
                   {dirty && <b className="ml-2 text-amber-800">• Unsaved changes</b>}
                 </span>
               </div>
@@ -493,9 +621,11 @@ export default function Manager({ name, cfg, mode }) {
               <Link to={`/${name}`} onClick={guardLink} className={btnGhost}>
                 Cancel
               </Link>
-              <button className={btnPrimary} disabled={saving || (projectEditor && !projectEditing)}>
-                <Save size={15} /> {saving ? "Saving…" : projectEditor ? "Save Project" : "Save"}
-              </button>
+              {(!projectEditor || !edit.id) && (
+                <button className={btnPrimary} disabled={saving || (projectEditor && !projectEditing)}>
+                  <Save size={15} /> {saving ? "Saving…" : projectEditor ? "Save Project" : "Save"}
+                </button>
+              )}
             </div>
           </div>
 
@@ -535,19 +665,24 @@ export default function Manager({ name, cfg, mode }) {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-base font-bold">{activeEditorTab.title}</h3>
-                        {projectEditing
+                        {isProjectEditing
                           ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">Editing</span>
                           : <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900">View mode</span>}
                       </div>
                       <p className={`mt-0.5 text-xs ${muted}`}>{activeEditorTab.description}</p>
                     </div>
-                    {!projectEditing && <button type="button" onClick={() => setProjectEditing(true)} className={`${btnPrimary} sm:ml-auto`}><Pencil size={15} /> Edit {activeEditorTab.title}</button>}
-                    {projectEditing && edit.id && <button type="button" onClick={cancelProjectEdit} disabled={saving} className={`${btnGhost} sm:ml-auto`}><X size={15} /> Cancel edit</button>}
+                    {!isProjectEditing && edit.id && <button type="button" onClick={() => setEditingProjectTab(editTab)} className={`${btnPrimary} sm:ml-auto`}><Pencil size={15} /> Edit {activeEditorTab.title}</button>}
+                    {isProjectEditing && edit.id && (
+                      <div className="flex flex-wrap gap-2 sm:ml-auto">
+                        <button type="button" onClick={cancelProjectEdit} disabled={saving} className={btnGhost}><X size={15} /> Cancel edit</button>
+                        <button type="button" onClick={saveProjectSection} disabled={saving} className={btnPrimary}><Save size={15} /> {saving ? "Saving…" : `Save ${activeEditorTab.title}`}</button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 {editTab === "main" && (
-                  <fieldset disabled={!projectEditing || saving} aria-label="Project details" className="grid min-w-0 grid-cols-1 gap-4 disabled:opacity-75 md:grid-cols-2">
+                  <fieldset disabled={!isProjectEditing || saving} aria-label="Project details" className="grid min-w-0 grid-cols-1 gap-4 disabled:opacity-75 md:grid-cols-2">
                     {mainFields.map((f) => (
                       <FieldRow key={f.key} f={f} value={edit[f.key]} onChange={(v) => setEdit((prev) => ({ ...prev, [f.key]: v }))} />
                     ))}
@@ -555,7 +690,7 @@ export default function Manager({ name, cfg, mode }) {
                 )}
 
                 {editTab === "media" && (
-                  <fieldset disabled={!projectEditing || saving} aria-label="Project images and video" className="grid min-w-0 grid-cols-1 gap-5 disabled:opacity-75 md:grid-cols-2">
+                  <fieldset disabled={!isProjectEditing || saving} aria-label="Project images and video" className="grid min-w-0 grid-cols-1 gap-5 disabled:opacity-75 md:grid-cols-2">
                     {mediaFields.map((f) => (
                       <FieldRow key={f.key} f={f} value={edit[f.key]} onChange={(v) => setEdit((prev) => ({ ...prev, [f.key]: v }))} />
                     ))}
@@ -563,7 +698,7 @@ export default function Manager({ name, cfg, mode }) {
                 )}
 
                 {editTab.startsWith("key-") && (
-                  <fieldset disabled={!projectEditing || saving} aria-label={`Project highlights section ${activeGroupIndex + 1}`} className="min-w-0 disabled:opacity-75">
+                  <fieldset disabled={!isProjectEditing || saving} aria-label={`Project highlights section ${activeGroupIndex + 1}`} className="min-w-0 disabled:opacity-75">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                       <p className={`text-xs ${muted}`}>Add up to three highlights. One section image is shared across its highlights.</p>
                       <span className={`text-xs font-semibold ${muted}`}>{features.length} of {featureRowsField?.maxItems || 3}</span>
