@@ -17,7 +17,7 @@ export const TeamGlassCard = forwardRef(function TeamGlassCard(
     <article
       ref={ref}
       tabIndex={0}
-      className="team-card animate-team-card group relative aspect-[4/5] shrink-0 cursor-pointer overflow-hidden rounded-[18px] bg-[#111] shadow-sm outline-none transition duration-300 hover:z-10 hover:-translate-y-2 focus-visible:ring-4 focus-visible:ring-primary/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="team-card animate-team-card group relative aspect-[4/5] shrink-0 cursor-pointer overflow-hidden rounded-[14px] bg-[#111] shadow-sm outline-none transition duration-300 hover:z-10 hover:-translate-y-2 focus-visible:ring-4 focus-visible:ring-primary/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:rounded-[18px]"
       style={{ animationDelay: `${animDelay}ms`, width: cardWidth }}
       onClick={(event) => {
         if (event.target.closest("a")) return;
@@ -57,9 +57,15 @@ export const TeamGlassCard = forwardRef(function TeamGlassCard(
           </div>
       )}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-2/3 bg-[linear-gradient(to_top,rgba(0,0,0,.88),rgba(0,0,0,.42)_55%,transparent)] md:hidden" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-4 pt-12 text-left text-white md:hidden">
-        <h3 className="text-xl font-bold leading-tight tracking-tight [text-shadow:0_1px_4px_rgba(0,0,0,.9)]">{member.name}</h3>
-        <p className="mt-1 text-[11px] font-bold uppercase tracking-[.12em] text-sky-300 [text-shadow:0_1px_3px_rgba(0,0,0,.9)]">{member.role}</p>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-3 pb-3 pt-10 text-left text-white md:hidden">
+        <h3 className="text-[16px] font-bold leading-tight tracking-tight [text-shadow:0_1px_4px_rgba(0,0,0,.9)]">{member.name}</h3>
+        <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.1em] text-sky-300 [text-shadow:0_1px_3px_rgba(0,0,0,.9)]">{member.role}</p>
+        {member.description && <p className="mt-1.5 line-clamp-2 text-[10px] leading-[1.35] text-white/95 [text-shadow:0_1px_3px_rgba(0,0,0,.9)]">{member.description}</p>}
+        {Array.isArray(member.skills) && member.skills.length > 0 && (
+          <div className="mt-1.5 flex flex-wrap items-start gap-x-2.5 gap-y-1">
+            {member.skills.slice(0, 3).map((skill, index) => <span key={`${skill}-${index}`} className="w-fit max-w-full border-b border-white/50 pb-0.5 text-[9px] font-medium leading-tight text-white">{skill}</span>)}
+          </div>
+        )}
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 hidden bg-[linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,.72))] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 md:block" />
       <div className={`pointer-events-none absolute inset-0 z-20 hidden flex-col items-start justify-end p-6 pb-7 text-left text-white transition-[opacity,transform] duration-300 ease-out md:flex motion-reduce:transition-none ${open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"}`}>

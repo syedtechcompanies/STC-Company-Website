@@ -27,14 +27,14 @@ const StarRating = () => (
 
 // ─── SuccessSection ───────────────────────────────────────────────────────────
 const SuccessStory = () => (
-  <section className="bg-white py-12 md:py-16 lg:py-24">
-    <div className="mx-auto w-full max-w-[1320px] px-6 lg:px-0">
+  <section className="bg-white py-8 md:py-16 lg:py-24">
+    <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-0">
       {/* GRID */}
-      <div className="grid grid-cols-1 items-stretch gap-6 *:text-lg md:grid-cols-2 lg:auto-rows-[500px] lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-5 *:text-lg md:gap-6 md:grid-cols-2 lg:auto-rows-[500px] lg:grid-cols-3">
         {/* ───────── CARD 1 ───────── */}
         <UseInViewWrapper className="h-full md:col-span-2 lg:col-span-1">
           <div
-            className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl bg-[#f8f8f6] p-7 shadow-soft sm:min-h-[320px] md:min-h-[360px] lg:min-h-0 sm:p-8"
+            className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl bg-[#f8f8f6] p-6 shadow-soft sm:min-h-[320px] md:min-h-[360px] lg:min-h-0 sm:p-8"
           >
             {/* Top Left */}
             <div>
@@ -53,7 +53,7 @@ const SuccessStory = () => (
 
         {/* ───────── CARD 2 (MATCHED DESIGN) ───────── */}
         {/* <UseInViewWrapper delay={700}> */}
-        <article className="group relative h-full min-h-[280px] overflow-hidden rounded-2xl bg-[#eee] shadow-soft sm:min-h-[320px] md:min-h-[360px] lg:min-h-0">
+        <article className="group relative h-full min-h-[360px] overflow-hidden rounded-2xl bg-[#eee] shadow-soft sm:min-h-[360px] md:min-h-[380px] lg:min-h-0">
           {/* Background Image */}
           <img
             src={successStoryData.image}
@@ -63,7 +63,7 @@ const SuccessStory = () => (
           />
 
           {/* Testimonial content remains visible over the soft image fade. */}
-          <div className="absolute inset-0 z-10 flex flex-col justify-end bg-[linear-gradient(to_top,rgba(255,255,255,.98)_0%,rgba(255,255,255,.76)_42%,rgba(255,255,255,.12)_78%,transparent_100%)] p-6 opacity-100 transition-opacity duration-500 sm:p-8">
+          <div className="absolute inset-0 z-10 flex flex-col justify-end bg-[linear-gradient(to_top,rgba(255,255,255,.98)_0%,rgba(255,255,255,.76)_42%,rgba(255,255,255,.12)_78%,transparent_100%)] p-5 opacity-100 transition-opacity duration-500 sm:p-8">
             <div className="max-w-md">
               <p className="text-text-dark text-base leading-relaxed md:text-lg">
                 {successStoryData.list[0].feedback}
@@ -85,7 +85,7 @@ const SuccessStory = () => (
         {/* ───────── CARD 3 ───────── */}
         <UseInViewWrapper delay={150} className="h-full">
           <div
-            className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl bg-[#f2f3f5] p-7 shadow-soft sm:min-h-[320px] md:min-h-[360px] lg:min-h-0"
+            className="flex h-full min-h-[320px] flex-col justify-between rounded-2xl bg-[#f2f3f5] p-6 shadow-soft sm:min-h-[340px] md:min-h-[360px] lg:min-h-0 sm:p-8"
           >
             {/* TOP */}
             <div className="flex flex-col gap-4">
