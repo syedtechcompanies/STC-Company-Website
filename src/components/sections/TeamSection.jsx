@@ -80,13 +80,6 @@ export default function TeamSection({ members = [], isPage = false }) {
     };
   }, [activeIndex, cardsPerView, members.length]);
 
-  const Controls = (
-    <div className="flex items-center gap-2">
-      <ArrowControl direction="left" onClick={() => goTo(activeIndex - 1)} disabled={activeIndex === 0} />
-      {activeIndex < maxIndex && <ArrowControl direction="right" onClick={() => goTo(activeIndex + 1)} />}
-    </div>
-  );
-
   const Heading = isPage ? "h1" : "h2";
 
   return (
@@ -143,14 +136,12 @@ export default function TeamSection({ members = [], isPage = false }) {
                 ))}
               </div>
               {canSlide && (
-                <div className="absolute inset-x-3 top-1/2 z-20 flex -translate-y-1/2 items-center justify-between lg:hidden">
+                <div className="absolute inset-x-3 top-1/2 z-20 flex -translate-y-1/2 items-center justify-between">
                   <ArrowControl direction="left" onClick={() => goTo(activeIndex - 1)} disabled={activeIndex === 0} dark />
                   {activeIndex < maxIndex && <ArrowControl direction="right" onClick={() => goTo(activeIndex + 1)} dark />}
                 </div>
               )}
             </div>
-
-            {canSlide && <div className="hidden justify-center lg:flex">{Controls}</div>}
 
           </>
         ) : (
