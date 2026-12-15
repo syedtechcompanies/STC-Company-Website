@@ -66,14 +66,14 @@ export default function Hero({ content = {} }) {
     <section
       aria-labelledby="hero-title"
       style={{ fontFamily: FONT }}
-      className="relative -mx-2 flex min-h-[100svh] flex-col overflow-hidden bg-white text-[#101828] sm:-mx-3 lg:-mx-4"
+      className="relative -mx-2 flex min-h-[450px] flex-col overflow-hidden bg-white text-[#101828] sm:-mx-3 sm:min-h-[100svh] lg:-mx-4"
     >
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
 
       {/* soft gradient card, sides fade out towards the bottom */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[10svh] bottom-[60px] z-0 w-[94%] -translate-x-1/2 rounded-[24px] bg-gradient-to-b from-[#F1F9FC] via-[#F8FCFD] to-white sm:top-[12svh] sm:w-[90%] lg:top-[calc(clamp(18px,1.35vw,22px)+clamp(48px,3.7vw,72px))] lg:w-[96%] lg:rounded-[32px] 2xl:top-[calc(clamp(18px,1.35vw,22px)+clamp(48px,3.7vw,72px)+40px)] 2xl:w-[81%]"
+        className="pointer-events-none absolute left-1/2 top-[70px] bottom-[54px] z-0 w-[94%] -translate-x-1/2 rounded-[24px] bg-gradient-to-b from-[#F1F9FC] via-[#F8FCFD] to-white sm:top-[12svh] sm:bottom-[60px] sm:w-[90%] lg:top-[calc(clamp(18px,1.35vw,22px)+clamp(48px,3.7vw,72px))] lg:w-[96%] lg:rounded-[32px] 2xl:top-[calc(clamp(18px,1.35vw,22px)+clamp(48px,3.7vw,72px)+40px)] 2xl:w-[81%]"
       />
 
       {/* speckled dots */}
@@ -102,29 +102,29 @@ export default function Hero({ content = {} }) {
       </div>
 
       {/* main content */}
-      <div className="relative z-30 flex flex-1 items-center justify-center px-5 pb-24 pt-24 sm:px-8 sm:pb-32 sm:pt-28 lg:-translate-y-[3svh] lg:pb-32 lg:pt-28">
+      <div className="relative z-30 flex flex-1 items-center justify-start px-5 pb-[96px] pt-[86px] sm:justify-center sm:px-8 sm:pb-32 sm:pt-28 lg:-translate-y-[3svh] lg:pb-32 lg:pt-28">
         <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center text-center motion-safe:animate-[stc-rise_0.6s_ease-out_both]">
           <h1
             id="hero-title"
-            className="bg-[linear-gradient(100deg,#414141_4%,#284b53_54%,#17677a_100%)] bg-clip-text pb-2 text-[clamp(30px,8.5vw,36px)] font-bold leading-[1.08] tracking-[-0.045em] text-transparent sm:text-[clamp(36px,4vw,96px)]"
+            className="bg-[linear-gradient(100deg,#414141_4%,#284b53_54%,#17677a_100%)] bg-clip-text pb-2 text-[clamp(30px,8.5vw,36px)] font-bold leading-[1.08] tracking-[-0.045em] text-transparent max-[360px]:text-[28px] sm:text-[clamp(36px,4vw,96px)]"
           >
             {content.headline}
           </h1>
 
-          <p className="mt-5 max-w-[1000px] text-[clamp(15px,4vw,16px)] font-medium leading-[1.55] text-[#41484c] sm:text-[clamp(16px,1.25vw,30px)] lg:min-h-[9svh]">
+          <p className="mt-3 max-w-[1000px] text-[clamp(14px,4vw,16px)] font-medium leading-[1.5] text-[#41484c] sm:mt-5 sm:text-[clamp(16px,1.25vw,30px)] lg:min-h-[9svh]">
             {content.subHeadline}
           </p>
 
-          <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:gap-4">
+          <div className="mt-4 flex w-full flex-col items-stretch gap-2.5 sm:mt-8 sm:w-auto sm:flex-row sm:gap-4">
             {content.ctaPrimary && <Link
               to={content.ctaPrimaryLink || "/contact"}
-              className="inline-flex h-[44px] min-w-[135px] items-center justify-center rounded-full bg-[#111827] px-5 text-xs font-semibold text-white shadow-none transition hover:bg-[#1d2738] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a] sm:h-[max(44px,3.45vw)] sm:min-w-[max(135px,10.5vw)] sm:px-[max(16px,1.67vw)] sm:text-[max(12px,0.94vw)]"
+              className="inline-flex h-10 min-w-[135px] items-center justify-center rounded-full bg-[#111827] px-5 text-xs font-semibold text-white shadow-none transition hover:bg-[#1d2738] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a] sm:h-[max(44px,3.45vw)] sm:min-w-[max(135px,10.5vw)] sm:px-[max(16px,1.67vw)] sm:text-[max(12px,0.94vw)]"
             >
               {content.ctaPrimary || "Start a Project"}
             </Link>}
             {content.ctaSecondary && <Link
               to={content.ctaSecondaryLink || "/services"}
-              className="inline-flex h-[44px] min-w-[157px] items-center justify-center rounded-full border-2 border-[#111827] bg-white px-5 text-xs font-semibold text-[#111827] transition hover:bg-[#f8fafc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a] sm:h-[max(44px,3.6vw)] sm:min-w-[max(157px,12.25vw)] sm:px-[max(16px,1.67vw)] sm:text-[max(12px,0.94vw)]"
+              className="inline-flex h-10 min-w-[157px] items-center justify-center rounded-full border-2 border-[#111827] bg-white px-5 text-xs font-semibold text-[#111827] transition hover:bg-[#f8fafc] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214d5a] sm:h-[max(44px,3.6vw)] sm:min-w-[max(157px,12.25vw)] sm:px-[max(16px,1.67vw)] sm:text-[max(12px,0.94vw)]"
             >
               {content.ctaSecondary || "View Our Expertise"}
             </Link>}
