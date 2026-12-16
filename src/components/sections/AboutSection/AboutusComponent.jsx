@@ -3,6 +3,8 @@ import { useFirestoreDocument } from "../../../lib/firestore.js";
 const AboutusComponent = () => {
     const about = useFirestoreDocument("aboutSections/main") || {};
     const hero = about.hero || {};
+    const mobileSubtitle = hero.mobileSubtitle || hero.subtitle || "Practical IT training and custom software engineering in Bannu—turning ambitious learners into builders through real projects, modern tech stacks, and hands-on mentorship.";
+    const desktopSubtitle = hero.desktopSubtitle || hero.subtitle || "Where hands-on technology training and custom software engineering come together in Bannu. We bridge the gap between classroom theory and industry demand through real-world projects, modern development workflows, and direct mentorship—helping students build job-ready portfolios and freelancing careers while delivering reliable web platforms and digital solutions that help businesses launch, operate, and scale with confidence.";
     return (
     <section className="mt-24 w-full bg-white px-2 sm:px-3">
         <div className="relative mx-auto aspect-[16/8] w-full overflow-hidden rounded-2xl bg-primary">
@@ -21,10 +23,10 @@ const AboutusComponent = () => {
                         {hero.title || "About Us"}
                     </h1>
                     <p className="mt-2.5 max-w-[215px] text-[10px] leading-snug text-white/90 sm:hidden">
-                        {hero.subtitle || "Practical IT training and custom software engineering in Bannu—turning ambitious learners into builders through real projects, modern tech stacks, and hands-on mentorship."}
+                        {mobileSubtitle}
                     </p>
                     <p className="mt-3 hidden max-w-[220px] text-xs leading-relaxed text-white/95 sm:mt-5 sm:block sm:max-w-none sm:text-base">
-                        {hero.subtitle || "Where hands-on technology training and custom software engineering come together in Bannu. We bridge the gap between classroom theory and industry demand through real-world projects, modern development workflows, and direct mentorship—helping students build job-ready portfolios and freelancing careers while delivering reliable web platforms and digital solutions that help businesses launch, operate, and scale with confidence."}
+                        {desktopSubtitle}
                     </p>
                 </div>
             </div>

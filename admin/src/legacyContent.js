@@ -84,7 +84,13 @@ export const LEGACY_HOME = {
 };
 
 export const LEGACY_ABOUT = {
-  hero: { title: "About Us", subtitle: "Where hands-on technology training and custom software engineering come together in Bannu.", heroImage: "/assets/hero.png" },
+  hero: {
+    title: "About Us",
+    subtitle: "Where hands-on technology training and custom software engineering come together in Bannu.",
+    mobileSubtitle: "Practical IT training and custom software engineering in Bannu—turning ambitious learners into builders through real projects, modern tech stacks, and hands-on mentorship.",
+    desktopSubtitle: "Where hands-on technology training and custom software engineering come together in Bannu. We bridge the gap between classroom theory and industry demand through real-world projects, modern development workflows, and direct mentorship—helping students build job-ready portfolios and freelancing careers while delivering reliable web platforms and digital solutions that help businesses launch, operate, and scale with confidence.",
+    heroImage: "/assets/hero.png",
+  },
   story: { title: "Starting small to shaping digital experiences", body: "SSIB IT Institute was started with a simple goal: to provide practical, skill-based education and useful digital solutions.\nOur focus is hands-on practice, real projects, and helping people build confidence with modern technology.", founded: "2018", location: "Bannu, Pakistan" },
   mission_vision: { missionTitle: "Our Mission", missionBody: "Build practical digital products and make useful technology skills accessible.", visionTitle: "Our Vision", visionBody: "Help people and businesses grow through thoughtful technology." },
   values: { title: "What We Stand For", subtitle: "Practical experiences shaped around real goals.", values: cardsData.map((card) => ({ icon: card.Icon, title: card.name, description: card.description })) },

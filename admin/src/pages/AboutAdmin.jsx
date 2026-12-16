@@ -13,7 +13,8 @@ const ABOUT_SECTIONS = [
     description: "Top banner of the About page",
     fields: [
       T("title", "Page Title", { placeholder: "e.g. About STC", maxLength: 120 }),
-      area("subtitle", "Sub-title / Intro", { maxLength: 500 }),
+      area("mobileSubtitle", "Mobile Intro / Paragraph", { maxLength: 500 }),
+      area("desktopSubtitle", "Desktop Intro / Paragraph", { maxLength: 1000 }),
       img("backgroundImage", "Background Image"),
       img("heroImage", "Hero Image (optional)"),
     ],
