@@ -48,7 +48,7 @@ function ProjectImage({ src, name, index, onOpen }) {
           src={src}
           alt={`${name} project view ${index + 1}`}
           loading="lazy"
-          className="aspect-[4/3] w-full rounded-[20px] object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+          className="aspect-[4/3] w-full rounded-[20px] bg-white object-contain transition-transform duration-300 group-hover:scale-[1.015]"
         />
       </button>
     );
