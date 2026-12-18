@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import { useFirestoreCollection, useFirestoreDocument } from "../../lib/firestore.js";
 import { ArrowBtn } from "../UI/ArrowBtn.jsx";
 import ServiceCategoryIcon from "../common/ServiceCategoryIcon.jsx";
@@ -54,7 +54,7 @@ const ServicesFolders = () => {
   };
 
   return (
-    <section id="services-folders" className="bg-[#eef3fb] px-3 pb-14 pt-7 sm:px-6 sm:pb-20 sm:pt-10 lg:px-8 lg:pb-24 lg:pt-14">
+    <section id="services-folders" className="bg-white px-3 pb-14 pt-7 sm:px-6 sm:pb-20 sm:pt-10 lg:px-8 lg:pb-24 lg:pt-14">
       <div className="mx-auto grid max-w-7xl items-start gap-4 sm:gap-5 md:grid-cols-[280px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-7">
         <nav aria-label="Service categories" className="rounded-[28px] border border-[#e2eaf4] bg-white p-3 shadow-[0_14px_36px_rgba(15,23,42,0.06)] md:sticky md:top-24">
           <div className="flex items-center justify-between px-3 pb-3 pt-2">
@@ -68,6 +68,7 @@ const ServicesFolders = () => {
             {categories.map((category, index) => {
               const isSelected = category._id === selected._id;
               return (
+                <div key={category._id} className={`min-w-0 ${isSelected ? "col-span-2 pb-2" : "col-span-1"} md:col-span-1 md:w-full`}>
                 <button
                   key={category._id}
                   type="button"
@@ -92,13 +93,39 @@ const ServicesFolders = () => {
                   </span>
                   <ChevronRight className={`absolute right-2.5 top-3 h-3.5 w-3.5 shrink-0 transition-transform md:static md:h-4 md:w-4 ${isSelected ? "translate-x-0.5 text-white/75" : "text-[#a0adbd] group-hover:translate-x-0.5"}`} />
                 </button>
+                {isSelected && (
+                  <div className="mt-3 rounded-2xl border border-[#e7edf6] bg-[#f8faff] p-2.5 shadow-[0_6px_18px_rgba(41,72,118,0.04)] sm:p-3">
+                    <p className="mb-2 flex items-center justify-between px-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#74839a]">
+                      <span>Services</span>
+                      <ChevronDown className="h-3.5 w-3.5 text-[#91a1b7]" />
+                    </p>
+                    <div className="space-y-0.5">
+                      {category.subCategories.map((service, serviceIndex) => {
+                        const activeService = service.id === subService.id;
+                        return (
+                          <button
+                            key={service.id}
+                            type="button"
+                            onClick={() => setSelectedServiceId(service.id)}
+                            aria-pressed={activeService}
+                            className={`flex min-h-10 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:px-3 ${activeService ? "bg-[#eaf1ff] font-bold text-[#2455a5]" : "text-[#61728b] hover:bg-[#f4f7fc]"}`}
+                          >
+                            <span className="shrink-0 text-[10px] font-bold text-[#8b98aa]">{String(serviceIndex + 1).padStart(2, "0")}</span>
+                            <span className="truncate">{service.title}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                </div>
               );
             })}
           </div>
         </nav>
 
         <article className="min-w-0 overflow-hidden rounded-[24px] border border-white bg-white p-[15px] shadow-[0_20px_48px_rgba(15,23,42,0.08)] sm:rounded-[32px] lg:rounded-[36px]">
-          {selected.subCategories.length > 1 && (
+          {false && selected.subCategories.length > 1 && (
             <nav aria-label={`${selected.title} services`} className="border-b border-[#edf1f7] px-4 py-3.5 sm:px-7 sm:py-4 lg:px-10">
               <div className="mb-2 flex items-center justify-between gap-2 text-xs font-semibold text-[#7b899d]">
                 <span>Services in {selected.title}</span>
@@ -153,8 +180,8 @@ const ServicesFolders = () => {
                   {tags.slice(0, 5).map((tag) => (
                     <span key={tag} className="rounded-full border border-[#e4eaf3] bg-[#f8faff] px-3 py-1.5 text-xs font-medium text-[#64748b]">{tag}</span>
                   ))}
-                </div>
-              )}
+                  </div>
+                )}
 
               <ArrowBtn
                 label={pageSettings.contactLabel || "Discuss your project"}

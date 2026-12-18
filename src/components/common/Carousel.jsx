@@ -310,7 +310,7 @@ export default function HeroCarousel({ data = [] }) {
           role="dialog"
           aria-modal="true"
           aria-label="Image preview"
-          className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-0"
           onClick={() => setViewerOpen(false)}
         >
           <button
@@ -327,7 +327,7 @@ export default function HeroCarousel({ data = [] }) {
           <img
             src={current.image}
             alt={current.title ?? current.subtitle ?? "Image"}
-            className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-full object-contain"
             onClick={(e) => e.stopPropagation()}
           />
         </div>
