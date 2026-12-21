@@ -34,7 +34,8 @@ export const SCHEMA = {
     badge: "status",
     fields: [
       T("name", "Project Name", { placeholder: "e.g. E-Commerce Platform", required: true, maxLength: 120 }),
-      T("category", "Category", { placeholder: "e.g. Web Development, Mobile App, UI/UX", maxLength: 80 }),
+      sel("category", "Category", ["Web Development", "Mobile App", "UI/UX Design", "Desktop Software", "E-commerce", "SaaS", "Branding", "Other"]),
+      sel("projectType", "Project Type / Platform", ["Web App", "Website", "Mobile App", "Desktop Software", "UI/UX Design", "E-commerce", "SaaS", "Other"]),
       T("year", "Project Year", { type: "number", placeholder: "e.g. 2026" }),
       sel("status", "Status", ["Completed", "Live", "Featured", "In Progress", "Draft"]),
       T("client", "Client Name (optional)", { placeholder: "e.g. Acme Corp", maxLength: 120 }),

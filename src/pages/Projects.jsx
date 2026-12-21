@@ -1,5 +1,5 @@
-import { useState, forwardRef } from "react";
-import { FolderKanban, ExternalLink } from "lucide-react";
+import { useState, useMemo, forwardRef } from "react";
+import { FolderKanban, ExternalLink, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { ArrowBtn } from "../components/UI/ArrowBtn.jsx";
@@ -137,6 +137,11 @@ const ProjectCard = forwardRef(function ProjectCard(
             {project.category}
           </p>
         </div>
+        {(project.projectType || project.platform) && (
+          <span className="mt-2 inline-flex rounded-full border border-black/10 bg-black/[0.03] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-text-muted">
+            {project.projectType || project.platform}
+          </span>
+        )}
       </div>
     </article>
   );
@@ -148,6 +153,24 @@ const ProjectCard = forwardRef(function ProjectCard(
 
 function Projects() {
   const projects = useFirestoreCollection("projects").filter((project) => project.status !== "Draft");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All projects");
+
+  const categories = useMemo(() => [
+    "All projects",
+    ...new Set(projects.map((project) => project.category?.trim()).filter(Boolean)),
+  ], [projects]);
+
+  const visibleProjects = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return projects.filter((project) => {
+      const projectType = project.projectType || project.platform || "";
+      const matchesCategory = category === "All projects" || project.category?.trim() === category;
+      const haystack = [project.name, project.title, project.category, project.description, projectType]
+        .filter(Boolean).join(" ").toLowerCase();
+      return matchesCategory && (!needle || haystack.includes(needle));
+    });
+  }, [projects, query, category]);
 
   const hasProjects = projects.length > 0;
   const isEmpty = projects.length === 0;
@@ -196,16 +219,49 @@ function Projects() {
           </div>
 
           {/* Heading */}
-          <div className="mt-6 mb-12">
-            <div className="w-full text-center lg:text-left">
+          <div className="mt-6 mb-8">
+            <div className="flex w-full flex-col gap-6 text-center lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:text-left">
+              <div>
               <SecHeading title="Digital work." subtitle="Designed with intent." as="h1" />
 
               <p className="mt-3 text-xs font-bold tracking-[0.18em] text-text-muted uppercase">
-                {projectCountLabel(projects.length)}
+                {projectCountLabel(visibleProjects.length)}
               </p>
+              </div>
 
+              {/* Search stays opposite the heading */}
+              {hasProjects && (
+                <label className="relative block w-full self-end sm:w-[260px]">
+                  <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                  <input
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    type="search"
+                    placeholder="Search projects"
+                    aria-label="Search projects"
+                    className="h-12 w-full rounded-full border border-black/10 bg-white pl-11 pr-4 text-sm text-text-dark outline-none transition focus:border-black focus:ring-4 focus:ring-black/5"
+                  />
+                </label>
+              )}
             </div>
           </div>
+
+          {/* Category filters */}
+          {hasProjects && categories.length > 1 && (
+            <div className="mb-4 flex flex-wrap gap-2 pb-1" role="tablist" aria-label="Filter projects by category">
+              {categories.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setCategory(item)}
+                  aria-pressed={category === item}
+                  className={`shrink-0 rounded-full border px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] transition ${category === item ? "border-black bg-black text-white" : "border-black/10 bg-white text-text-muted hover:border-black hover:text-black"}`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Loading */}
           {/* Empty */}
@@ -219,9 +275,15 @@ function Projects() {
           )}
 
           {/* PROJECT GRID */}
-          {hasProjects && (
+          {hasProjects && visibleProjects.length === 0 && (
+            <div className="rounded-2xl border border-black/10 py-16 text-center text-sm text-text-muted">
+              No projects match your search.
+            </div>
+          )}
+
+          {hasProjects && visibleProjects.length > 0 && (
             <div className="grid grid-cols-1 gap-x-3 gap-y-8 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-14">
-              {projects.map((project, idx) => (
+              {visibleProjects.map((project, idx) => (
                 <ProjectCard
                   key={project.id ?? project._id}
                   project={project}
