@@ -77,18 +77,11 @@ export const TeamGlassCard = forwardRef(function TeamGlassCard(
             {member.skills.map((skill, index) => <span key={`${skill}-${index}`} className="w-fit max-w-full border-b border-white/25 pb-1 text-[10px] font-medium leading-snug tracking-wide text-white/90">{skill}</span>)}
           </div>
         )}
-        {(member.linkedin || member.email) && (
+        {member.linkedin && (
           <div className="pointer-events-auto mt-5 flex gap-2">
-            {member.linkedin && (
-              <a href={member.linkedin} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black">
-                LinkedIn
-              </a>
-            )}
-            {member.email && (
-              <a href={`mailto:${member.email}`} className="rounded-lg border border-slate-900/25 bg-white/50 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-white/80">
-                Email
-              </a>
-            )}
+            <a href={member.linkedin} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-black">
+              LinkedIn
+            </a>
           </div>
         )}
       </div>

@@ -3,12 +3,13 @@ import gsap from 'gsap';
 import ScrollReveal from '../../hooks/ScrollReveal';
 import { ArrowBtn } from '../UI/ArrowBtn';
 import { useNavigate } from 'react-router-dom';
-import { useFirestoreDocument } from '../../lib/firestore.js';
+import { useFirestoreCollection, useFirestoreDocument } from '../../lib/firestore.js';
 import { usePublicImage } from '../common/PublicImagesProvider.jsx';
 
 
 const About = () => {
   const home = useFirestoreDocument('homeSections/main') || {};
+  const projects = useFirestoreCollection('projects');
   const snippet = home.about_snippet || {};
   const aboutImage = usePublicImage("about-snippet", snippet.image);
   const lines = [snippet.title, snippet.highlight].filter(Boolean);
@@ -183,7 +184,11 @@ const About = () => {
               <div ref={statsCardRef} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {home.stats.stats.map((stat, index) => (
                   <div key={`${stat.label || "stat"}-${index}`} className="min-h-36 rounded-2xl bg-white p-5">
-                    <span className="text-4xl font-medium text-gray-800">{stat.value}</span>
+                    <span className="text-4xl font-medium text-gray-800">
+                      {/success\s+projects?/i.test(stat.label || "")
+                        ? `${projects.length}+`
+                        : stat.value}
+                    </span>
                     <h3 className="mt-4 text-lg font-medium text-gray-800">{stat.label}</h3>
                   </div>
                 ))}

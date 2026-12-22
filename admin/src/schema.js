@@ -22,7 +22,6 @@ export const SCHEMA = {
       T("email", "Email (optional)", { placeholder: "name@company.com", email: true, maxLength: 254 }),
       area("bio", "Short Bio (optional)", { maxLength: 1000 }),
       img("image", "Profile Photo"),
-      img("hoverImage", "Hover Photo (optional)"),
       order,
     ],
   },

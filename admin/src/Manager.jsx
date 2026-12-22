@@ -831,7 +831,7 @@ export default function Manager({ name, cfg, mode }) {
     <>
       <div className={`${cardCls} flex flex-col gap-3 mb-4 px-4.5 py-3.5`}>
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className={`flex items-center gap-2 bg-[#f4f8fa] border border-[#d9e5ec] rounded-xl px-3 py-1.5 ${muted} ${name === "projects" ? "order-1" : "order-2"}`}>
+          <div className={`order-1 flex items-center gap-2 bg-[#f4f8fa] border border-[#d9e5ec] rounded-xl px-3 py-1.5 ${muted}`}>
             <Search size={15} aria-hidden="true" />
             <input
               type="search"
@@ -843,7 +843,7 @@ export default function Manager({ name, cfg, mode }) {
             />
           </div>
 
-          <div className={`flex flex-wrap items-center justify-end gap-2.5 ${name === "projects" ? "order-2" : "order-1"}`}>
+          <div className="order-2 flex flex-wrap items-center justify-end gap-2.5">
             {name === "projects" && LEGACY_COLLECTIONS.projects?.length > 0 && (
               <button
                 type="button"
