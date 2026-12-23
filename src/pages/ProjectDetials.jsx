@@ -1,18 +1,9 @@
-import React, {
-  useState,
-  useEffect,
-  useMemo,
-  useRef,
-  useLayoutEffect,
-} from "react";
-
+import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, X } from "lucide-react";
 import { useFirestoreCollection } from "../lib/firestore.js";
 
-/* =========================================
-   HOMOGRAPHY CALCULATION
-========================================= */
+/* ========== HOMOGRAPHY ========== */
 
 function solveHomography(source, destination) {
   const rows = [];
@@ -31,9 +22,7 @@ function solveHomography(source, destination) {
     let pivot = col;
 
     for (let row = col + 1; row < 8; row += 1) {
-      if (Math.abs(rows[row][col]) > Math.abs(rows[pivot][col])) {
-        pivot = row;
-      }
+      if (Math.abs(rows[row][col]) > Math.abs(rows[pivot][col])) pivot = row;
     }
 
     if (Math.abs(rows[pivot][col]) < 1e-10) return null;
@@ -41,57 +30,46 @@ function solveHomography(source, destination) {
     [rows[col], rows[pivot]] = [rows[pivot], rows[col]];
 
     const divisor = rows[col][col];
-
-    for (let j = col; j < 9; j += 1) {
-      rows[col][j] /= divisor;
-    }
+    for (let j = col; j < 9; j += 1) rows[col][j] /= divisor;
 
     for (let row = 0; row < 8; row += 1) {
       if (row === col) continue;
-
       const factor = rows[row][col];
-
-      for (let j = col; j < 9; j += 1) {
-        rows[row][j] -= factor * rows[col][j];
-      }
+      for (let j = col; j < 9; j += 1) rows[row][j] -= factor * rows[col][j];
     }
   }
 
   const result = [...rows.map((row) => row[8]), 1];
-
   return result.every(Number.isFinite) ? result : null;
 }
 
-/* =========================================
-   IMAGE COLORS
-========================================= */
+/* ========== CONSTANTS ========== */
 
-const imageColors = [
-  "#e1e8ff",
-  "#fff3c8",
-  "#ddf9e8",
-  "#fbe6f2",
-];
-
-/* =========================================
-   LAPTOP FRAME PATHS
-========================================= */
-
-const LAPTOP_FRAMES = {
-  left: "/assets/laptop-frame-left.webp",
-  right: "/assets/laptop-frame-right.webp",
-};
+const imageColors = ["#e1e8ff", "#fff3c8", "#ddf9e8", "#fbe6f2"];
 
 /*
-  Screenshot ko screen se thora bahar phailao (frame pixels mein).
-  Side ka gap ho to BLEED_X barhao, upar/neeche ho to BLEED_Y.
+  Corner order: Top Left, Top Right, Bottom Right, Bottom Left.
+  bleed = screenshot ko har taraf kitna bahar phailana hai
+  (frame image ke pixels mein). Gap dikhe to us side ki value barhayein.
 */
-const BLEED_X = 10;
-const BLEED_Y = 6;
+const FRAMES = {
+  left: {
+    src: "/assets/laptop-frame-left.webp",
+    width: 1535,
+    height: 1024,
+    corners: [90, 94, 1027, 41, 1149, 600, 201, 708],
+    bleed: { left: 16, right: 4, top: 8, bottom: 4 },
+  },
+  right: {
+    src: "/assets/laptop-frame-right.webp",
+    width: 1536,
+    height: 1024,
+    corners: [614, 47, 1454, 62, 1329, 750, 487, 666],
+    bleed: { left: 16, right: 18, top: 14, bottom: 6 },
+  },
+};
 
-/* =========================================
-   FEATURE LIST
-========================================= */
+/* ========== FEATURE LIST ========== */
 
 function FeatureList({ features, startIndex }) {
   return (
@@ -101,10 +79,7 @@ function FeatureList({ features, startIndex }) {
 
         return (
           <article
-            key={
-              feature?._id ||
-              `${feature?.title || "feature"}-${number}`
-            }
+            key={feature?._id || `${feature?.title || "feature"}-${number}`}
             className="grid grid-cols-[26px_minmax(0,1fr)] gap-3 border-t border-slate-200 py-4 first:pt-3"
           >
             <span className="pt-0.5 text-xs font-bold text-black">
@@ -129,128 +104,59 @@ function FeatureList({ features, startIndex }) {
   );
 }
 
-/* =========================================
-   PROJECT IMAGE COMPONENT
-========================================= */
+/* ========== PROJECT IMAGE ========== */
 
-function ProjectImage({
-  src,
-  name,
-  index,
-  onOpen,
-  frameSide = "left",
-}) {
+function ProjectImage({ src, name, index, onOpen, frameSide = "left" }) {
   const stageRef = useRef(null);
-
   const [transform, setTransform] = useState("none");
   const [clipPath, setClipPath] = useState("");
 
-  /*
-    Actual transparent screen boundaries measured
-    from the laptop frame images.
-
-    Order:
-    1. Top left
-    2. Top right
-    3. Bottom right
-    4. Bottom left
-  */
-
-  const frame =
-    frameSide === "right"
-      ? {
-          width: 1536,
-          height: 1024,
-          corners: [
-            614, 47,
-            1454, 62,
-            1329, 750,
-            487, 666,
-          ],
-        }
-      : {
-          width: 1535,
-          height: 1024,
-          corners: [
-            90, 94,
-            1027, 41,
-            1149, 600,
-            201, 708,
-          ],
-        };
+  const frame = FRAMES[frameSide];
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
-
     if (!stage) return undefined;
 
     const update = () => {
-      const { width, height } = stage.getBoundingClientRect();
-
+      // offsetWidth/Height par CSS transform/animation ka asar nahi hota
+      const width = stage.offsetWidth;
+      const height = stage.offsetHeight;
       if (!width || !height) return;
 
-      /* Corners ko center se bahar phailao (bleed) */
+      // Frame image "object-contain" hai, is liye uska asal size aur offset nikalein
+      const scale = Math.min(width / frame.width, height / frame.height);
+      const offsetX = (width - frame.width * scale) / 2;
+      const offsetY = (height - frame.height * scale) / 2;
 
-      const cx =
-        (frame.corners[0] +
-          frame.corners[2] +
-          frame.corners[4] +
-          frame.corners[6]) /
-        4;
+      const { left, right, top, bottom } = frame.bleed;
+      const bleed = [-left, -top, right, -top, right, bottom, -left, bottom];
 
-      const cy =
-        (frame.corners[1] +
-          frame.corners[3] +
-          frame.corners[5] +
-          frame.corners[7]) /
-        4;
+      const destination = frame.corners.map(
+        (value, i) =>
+          (value + bleed[i]) * scale + (i % 2 === 0 ? offsetX : offsetY)
+      );
 
-      const expanded = frame.corners.map((value, i) => {
-        const isX = i % 2 === 0;
-        const center = isX ? cx : cy;
-        const bleed = isX ? BLEED_X : BLEED_Y;
+      const points = [0, 1, 2, 3].map(
+        (i) => `${destination[i * 2]}px ${destination[i * 2 + 1]}px`
+      );
+      setClipPath(`polygon(${points.join(", ")})`);
 
-        return value + (value >= center ? bleed : -bleed);
-      });
-
-      const destination = [];
-      const polygonPoints = [];
-
-      for (let i = 0; i < 4; i += 1) {
-        const x = (expanded[i * 2] / frame.width) * width;
-        const y = (expanded[i * 2 + 1] / frame.height) * height;
-
-        destination.push(x, y);
-
-        polygonPoints.push(
-          `${(x / width) * 100}% ${(y / height) * 100}%`
-        );
-      }
-
-      setClipPath(`polygon(${polygonPoints.join(", ")})`);
-
-      const matrix = solveHomography(
-        [
-          0, 0,
-          width, 0,
-          width, height,
-          0, height,
-        ],
+      const m = solveHomography(
+        [0, 0, width, 0, width, height, 0, height],
         destination
       );
 
-      if (!matrix) {
+      if (!m) {
         setTransform("none");
         return;
       }
 
-      // CSS matrix3d column-major order.
-
+      // CSS matrix3d column-major order
       const cssMatrix = [
-        matrix[0], matrix[3], 0, matrix[6],
-        matrix[1], matrix[4], 0, matrix[7],
+        m[0], m[3], 0, m[6],
+        m[1], m[4], 0, m[7],
         0, 0, 1, 0,
-        matrix[2], matrix[5], 0, 1,
+        m[2], m[5], 0, 1,
       ];
 
       setTransform(`matrix3d(${cssMatrix.join(",")})`);
@@ -259,20 +165,16 @@ function ProjectImage({
     update();
 
     const observer = new ResizeObserver(update);
-
     observer.observe(stage);
 
     return () => observer.disconnect();
-  }, [frameSide]);
+  }, [frame, src]);
 
   if (!src) {
     return (
       <div
         className="flex aspect-[3/2] w-full items-center justify-center rounded-2xl px-5 text-center text-sm text-slate-600"
-        style={{
-          backgroundColor:
-            imageColors[index % imageColors.length],
-        }}
+        style={{ backgroundColor: imageColors[index % imageColors.length] }}
       >
         Project image {index + 1}
       </div>
@@ -282,9 +184,7 @@ function ProjectImage({
   return (
     <button
       type="button"
-      onClick={() =>
-        onOpen(src, `${name} project view ${index + 1}`)
-      }
+      onClick={() => onOpen(src, `${name} project view ${index + 1}`)}
       className="group block w-full cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-4"
       aria-label={`Enlarge ${name} project image ${index + 1}`}
     >
@@ -293,9 +193,8 @@ function ProjectImage({
         className="relative block aspect-[3/2] w-full overflow-hidden bg-white"
       >
         {/* Dashboard screenshot */}
-
         <span
-          className="absolute inset-0 z-0 overflow-hidden"
+          className="absolute inset-0 z-0 block overflow-hidden"
           style={{
             clipPath: clipPath || "none",
             WebkitClipPath: clipPath || "none",
@@ -307,27 +206,20 @@ function ProjectImage({
             loading="lazy"
             decoding="async"
             draggable={false}
-            className="absolute inset-0 h-full w-full object-fill"
-            style={{
-              transform,
-              transformOrigin: "top left",
-            }}
+            className="absolute inset-0 h-full w-full max-w-none object-fill"
+            style={{ transform, transformOrigin: "top left" }}
           />
         </span>
 
-        {/* Original transparent laptop frame */}
-
+        {/* Transparent laptop frame */}
         <img
-          src={LAPTOP_FRAMES[frameSide]}
+          src={frame.src}
           alt=""
           aria-hidden="true"
           draggable={false}
           className="pointer-events-none absolute inset-0 z-10 h-full w-full object-contain"
           onError={(event) => {
-            console.error(
-              "Laptop frame failed to load:",
-              event.currentTarget.src
-            );
+            console.error("Laptop frame failed to load:", event.currentTarget.src);
           }}
         />
       </span>
@@ -335,20 +227,13 @@ function ProjectImage({
   );
 }
 
-/* =========================================
-   PROJECT DETAILS PAGE
-========================================= */
+/* ========== PROJECT DETAILS PAGE ========== */
 
 export default function ProjectDetails() {
   const { id } = useParams();
-
   const navigate = useNavigate();
-
   const [lightbox, setLightbox] = useState(null);
-
   const projects = useFirestoreCollection("projects");
-
-  /* Find project */
 
   const project = projects.find(
     (item) =>
@@ -357,155 +242,95 @@ export default function ProjectDetails() {
       item.name?.toLowerCase().replaceAll(" ", "-") === id
   );
 
-  /* =========================================
-     FEATURE SECTIONS
-  ========================================= */
-
+  /* Feature sections */
   const featureSections = useMemo(() => {
     const screenshots = Array.isArray(project?.screenshots)
       ? project.screenshots
-          .map((image) =>
-            typeof image === "string" ? image : image?.url
-          )
+          .map((image) => (typeof image === "string" ? image : image?.url))
           .filter(Boolean)
       : [];
 
+    const hasText = (feature) =>
+      Boolean(
+        String(feature?.title || "").trim() ||
+        String(feature?.caption || "").trim()
+      );
+
+    const toGroup = (features, sourceIndex) => ({
+      features,
+      image: features.find((feature) => feature?.image)?.image || "",
+      sourceIndex,
+    });
+
     const savedGroups = Array.isArray(project?.featureGroups)
       ? project.featureGroups
-          .map((group, sourceIndex) => {
-            const features = Array.isArray(group?.features)
-              ? group.features.filter((feature) =>
-                  Boolean(
-                    String(feature?.title || "").trim() ||
-                    String(feature?.caption || "").trim()
-                  )
-                )
-              : [];
-
-            return {
-              features,
-
-              image:
-                features.find((feature) => feature?.image)?.image ||
-                "",
-
-              sourceIndex,
-            };
-          })
+          .map((group, i) =>
+            toGroup(
+              Array.isArray(group?.features) ? group.features.filter(hasText) : [],
+              i
+            )
+          )
           .filter((group) => group.features.length > 0)
       : [];
 
-    const groupedSections =
-      savedGroups.length > 0
-        ? savedGroups
-        : (() => {
-            const features = Array.isArray(project?.features)
-              ? project.features
-              : Array.isArray(project?.Features)
-                ? project.Features
-                : [];
+    let sections = savedGroups;
 
-            const groups = [];
+    if (sections.length === 0) {
+      const features = Array.isArray(project?.features)
+        ? project.features
+        : Array.isArray(project?.Features)
+          ? project.Features
+          : [];
 
-            for (
-              let index = 0;
-              index < features.length;
-              index += 3
-            ) {
-              const rows = features
-                .slice(index, index + 3)
-                .filter((feature) =>
-                  Boolean(
-                    String(feature?.title || "").trim() ||
-                    String(feature?.caption || "").trim()
-                  )
-                );
+      sections = [];
+      for (let i = 0; i < features.length; i += 3) {
+        const rows = features.slice(i, i + 3).filter(hasText);
+        if (rows.length) sections.push(toGroup(rows, i / 3));
+      }
+    }
 
-              if (rows.length) {
-                groups.push({
-                  features: rows,
+    let count = 0;
 
-                  image:
-                    rows.find((feature) => feature?.image)?.image ||
-                    "",
+    return sections.map((group) => {
+      const startIndex = count;
+      count += group.features.length;
 
-                  sourceIndex: index / 3,
-                });
-              }
-            }
-
-            return groups;
-          })();
-
-    const startIndices = groupedSections.map((_, index) =>
-      groupedSections
-        .slice(0, index)
-        .reduce(
-          (count, group) => count + group.features.length,
-          0
-        )
-    );
-
-    return groupedSections.map((group, index) => ({
-      ...group,
-
-      image:
-        group.image ||
-        screenshots[group.sourceIndex] ||
-        "",
-
-      startIndex: startIndices[index],
-    }));
+      return {
+        ...group,
+        image: group.image || screenshots[group.sourceIndex] || "",
+        startIndex,
+      };
+    });
   }, [project]);
-
-  /* Total features */
 
   const featureCount = featureSections.reduce(
     (count, section) => count + section.features.length,
     0
   );
 
-  /* =========================================
-     LIGHTBOX KEYBOARD HANDLING
-  ========================================= */
-
+  /* Lightbox keyboard handling */
   useEffect(() => {
     if (!lightbox) return undefined;
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setLightbox(null);
-      }
+      if (event.key === "Escape") setLightbox(null);
     };
 
     const previousOverflow = document.body.style.overflow;
-
     document.body.style.overflow = "hidden";
-
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
-
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [lightbox]);
 
-  /* =========================================
-     PROJECT NOT FOUND
-  ========================================= */
-
   if (!project) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
-        <p className="select-none text-7xl font-black leading-none text-gray-100">
-          404
-        </p>
-
-        <p className="text-lg font-semibold text-gray-600">
-          Project not found
-        </p>
-
+        <p className="select-none text-7xl font-black leading-none text-gray-100">404</p>
+        <p className="text-lg font-semibold text-gray-600">Project not found</p>
         <button
           onClick={() => navigate(-1)}
           className="mt-2 text-sm font-semibold text-slate-700 hover:text-indigo-600"
@@ -516,44 +341,19 @@ export default function ProjectDetails() {
     );
   }
 
-  /* =========================================
-     PROJECT META
-  ========================================= */
-
   const meta = [
-    {
-      label: "Year",
-      value: project.year || "2026",
-    },
-    {
-      label: "Category",
-      value: project.category || "-",
-    },
-    {
-      label: "Features",
-      value: `${featureCount} Modules`,
-    },
-    {
-      label: "Status",
-      value: project.status || "Completed",
-    },
+    { label: "Year", value: project.year || "2026" },
+    { label: "Category", value: project.category || "-" },
+    { label: "Features", value: `${featureCount} Modules` },
+    { label: "Status", value: project.status || "Completed" },
   ];
-
-  /* =========================================
-     MAIN UI
-  ========================================= */
 
   return (
     <div
       className="min-h-screen bg-white pt-20 sm:pt-24"
-      style={{
-        fontFamily: "'Bricolage Grotesque', sans-serif",
-      }}
+      style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
     >
       <div className="mx-auto max-w-[1100px] px-5 sm:px-8 lg:px-10">
-
-        {/* Back button */}
-
         <button
           onClick={() => navigate("/projects")}
           className="inline-flex items-center gap-1.5 text-sm text-slate-600 transition-colors hover:text-slate-950"
@@ -561,8 +361,6 @@ export default function ProjectDetails() {
           <ArrowLeft className="h-4 w-4" />
           Back to Projects
         </button>
-
-        {/* Project header */}
 
         <header className="pt-14 sm:pt-16">
           {project.category && (
@@ -581,15 +379,10 @@ export default function ProjectDetails() {
             </p>
           )}
 
-          {/* Metadata */}
-
           <dl className="mt-8 grid grid-cols-2 gap-x-5 gap-y-5 sm:mt-14 sm:grid-cols-4 sm:gap-x-8 sm:gap-y-6">
             {meta.map(({ label, value }) => (
               <div key={label} className="min-w-0">
-                <dt className="text-xs text-slate-600">
-                  {label}
-                </dt>
-
+                <dt className="text-xs text-slate-600">{label}</dt>
                 <dd
                   className="mt-0.5 break-words text-sm font-bold text-black sm:truncate"
                   title={value}
@@ -600,26 +393,18 @@ export default function ProjectDetails() {
             ))}
           </dl>
 
-          {/* Visit Website */}
-
-          {project.href &&
-            /^https?:\/\//i.test(project.href) && (
-              <a
-                href={project.href}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-slate-800 sm:mt-16"
-              >
-                Visit Website
-
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-            )}
+          {project.href && /^https?:\/\//i.test(project.href) && (
+            <a
+              href={project.href}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-slate-800 sm:mt-16"
+            >
+              Visit Website
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          )}
         </header>
-
-        {/* =====================================
-            PROJECT FEATURES
-        ===================================== */}
 
         {featureSections.length > 0 && (
           <section
@@ -629,52 +414,26 @@ export default function ProjectDetails() {
             {featureSections.map((section, rowIndex) => {
               const imageFirst = rowIndex % 2 === 0;
 
-              const visual = (
-                <ProjectImage
-                  src={section.image}
-                  name={project.name}
-                  index={rowIndex}
-                  frameSide={imageFirst ? "left" : "right"}
-                  onOpen={(src, alt) =>
-                    setLightbox({ src, alt })
-                  }
-                />
-              );
-
-              const list = (
-                <FeatureList
-                  features={section.features}
-                  startIndex={section.startIndex}
-                />
-              );
-
               return (
                 <div
                   key={`feature-row-${rowIndex}`}
                   className="grid grid-cols-1 items-center gap-5 sm:grid-cols-2 sm:gap-12"
                 >
-                  {/* Laptop image */}
-
-                  <div
-                    className={`order-1 ${
-                      imageFirst
-                        ? "sm:order-1"
-                        : "sm:order-2"
-                    }`}
-                  >
-                    {visual}
+                  <div className={`order-1 ${imageFirst ? "sm:order-1" : "sm:order-2"}`}>
+                    <ProjectImage
+                      src={section.image}
+                      name={project.name}
+                      index={rowIndex}
+                      frameSide={imageFirst ? "left" : "right"}
+                      onOpen={(src, alt) => setLightbox({ src, alt })}
+                    />
                   </div>
 
-                  {/* Feature list */}
-
-                  <div
-                    className={`order-2 ${
-                      imageFirst
-                        ? "sm:order-2"
-                        : "sm:order-1"
-                    }`}
-                  >
-                    {list}
+                  <div className={`order-2 ${imageFirst ? "sm:order-2" : "sm:order-1"}`}>
+                    <FeatureList
+                      features={section.features}
+                      startIndex={section.startIndex}
+                    />
                   </div>
                 </div>
               );
@@ -682,10 +441,6 @@ export default function ProjectDetails() {
           </section>
         )}
       </div>
-
-      {/* =====================================
-          LIGHTBOX
-      ===================================== */}
 
       {lightbox && (
         <div

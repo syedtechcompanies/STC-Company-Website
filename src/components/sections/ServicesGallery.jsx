@@ -155,19 +155,7 @@ export default function ServicesGallery() {
   if (!SERVICES.length) return null;
 
   return (
-    <section className="mx-auto w-full max-w-330 px-3 pb-10 pt-24 sm:pt-28">
-      <header className="mx-auto mb-7 max-w-3xl text-center sm:mb-9">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.12em] text-text-label">
-          {heading.title || ""}
-        </p>
-        <h1 className="text-[30px] font-bold leading-[1.08] tracking-[-0.04em] text-text-dark sm:text-[36px] lg:text-[42px]">
-          {heading.galleryTitle || ""}
-        </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-text-label sm:text-[15px] lg:text-base">
-          {heading.subtitle || ""}
-        </p>
-      </header>
-
+    <section className="mx-auto w-full max-w-[1720px] px-2 pb-0 pt-24 sm:px-4 sm:pt-28 lg:px-5">
       <div
         role="region"
         aria-roledescription="carousel"
