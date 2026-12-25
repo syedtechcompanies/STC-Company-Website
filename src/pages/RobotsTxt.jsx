@@ -14,7 +14,7 @@ Disallow: /admin/
 Disallow: /private/
 Disallow: /api/
 
-Sitemap: https://www.ssibannu.com/sitemap.xml
+Sitemap: https://www.syedtechcompanies.com/sitemap.xml
 
 Crawl-delay: 1
 `;

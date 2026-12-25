@@ -10,7 +10,7 @@ export default function Member() {
       <SEO
         title="Our Team | Syed Tec Company"
         description="Meet the people behind Syed Tec Company."
-        url="https://www.ssibannu.com/team"
+        url="https://www.syedtechcompanies.com/team"
         siteName="Syed Tec Company"
       />
       <TeamSection members={members} isPage />

@@ -8,13 +8,10 @@ export function PublicImagesProvider({ children }) {
   const rows = useFirestoreCollection("publicImages");
   const images = useMemo(() => Object.fromEntries(rows.map((row) => [row.id, row.url])), [rows]);
   useEffect(() => {
-    const icon = document.querySelector('link[rel~="icon"]');
-    const logo = images["site-logo"] || PUBLIC_IMAGE_SLOT_BY_ID["site-logo"]?.path;
-    if (icon && logo) {
-      icon.removeAttribute("type");
-      icon.href = logo;
-    }
-  }, [images]);
+    const icon = document.querySelector('link[rel="icon"][type="image/png"]');
+    const logo = "/assets/stclogo-transparent.png";
+    if (icon) icon.href = logo;
+  }, []);
   return <PublicImagesContext.Provider value={images}>{children}</PublicImagesContext.Provider>;
 }
 

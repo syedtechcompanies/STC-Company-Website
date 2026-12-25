@@ -21,9 +21,9 @@
 //                 <meta name="description" content="SSI Bannu provides web development, software solutions and IT courses in Bannu." />
 //                 <meta name="keywords" content="software house in Bannu, web development Bannu, IT courses Bannu" />
 
-//                 <link rel="canonical" href="https://www.ssibannu.com/" />
+//                 <link rel="canonical" href="https://www.syedtechcompanies.com/" />
 
-//                 <meta property="og:url" content="https://www.ssibannu.com/" />
+//                 <meta property="og:url" content="https://www.syedtechcompanies.com/" />
 //                 <meta property="og:type" content="website" />
 //                 <meta property="og:title" content="SSI Bannu" />
 //                 <meta property="og:description" content="Best IT and Software Academy in Bannu" />
@@ -104,8 +104,8 @@ const Home = () => {
                     "software company Bannu",
                 ]}
 
-                url="https://www.ssibannu.com/"
-                image="https://www.ssibannu.com/stc-logo.svg"
+                url="https://www.syedtechcompanies.com/"
+                image="https://www.syedtechcompanies.com/stc-logo.png"
 
                 siteName="Syed Tec Company"
 
@@ -119,7 +119,7 @@ const Home = () => {
                 breadcrumbItems={[
                     {
                         name: "Home",
-                        url: "https://www.ssibannu.com/"
+                        url: "https://www.syedtechcompanies.com/"
                     }
                 ]}
             />

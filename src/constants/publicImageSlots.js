@@ -1,7 +1,7 @@
 // Stable keys for images that ship with the public site. Admin overrides live in
 // Firestore's publicImages collection; these paths keep the site usable offline.
 export const PUBLIC_IMAGE_SLOTS = [
-  { id: "site-logo", name: "Website Logo", path: "/stc-logo.svg", usage: "Browser tab and page previews", group: "Branding", aspectRatio: 1, fit: "contain" },
+  { id: "site-logo", name: "Website Logo", path: "/assets/stclogo-transparent.png", usage: "Browser tab and page previews", group: "Branding", aspectRatio: 1, fit: "contain" },
   { id: "brand-logo", name: "Header and Footer Logo", path: "/assets/stclogo-transparent.png", usage: "Navigation and footer", group: "Branding", aspectRatio: 1, fit: "contain" },
   { id: "hero-icon-firebase", name: "Firebase Icon", path: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-original.svg", usage: "Homepage floating technology icons", group: "Homepage Icons", aspectRatio: 1, fit: "contain" },
   { id: "hero-icon-react", name: "React Icon", path: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg", usage: "Homepage floating technology icons", group: "Homepage Icons", aspectRatio: 1, fit: "contain" },

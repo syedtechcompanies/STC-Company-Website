@@ -21,7 +21,7 @@ const ContactPage = () => {
     name: "Contact Syed Tech Company",
     description:
       "Get in touch with Syed Tech Company about software development and digital product services.",
-    url: "https://www.ssibannu.com/contact",
+    url: "https://www.syedtechcompanies.com/contact",
     mainEntity: {
       "@type": "Organization",
       name: "Syed Tech Company",
@@ -66,8 +66,8 @@ const ContactPage = () => {
         title="Contact Syed Tech Company | Start a Project"
         description={content.heroSubtitle || ""}
         keywords="contact Syed Tech Company, STC software company, software development, web development, mobile apps, digital product design"
-        url="https://www.ssibannu.com/contact"
-        image="https://www.ssibannu.com/stc-logo.svg"
+        url="https://www.syedtechcompanies.com/contact"
+        image="https://www.syedtechcompanies.com/stc-logo.png"
         imageWidth="1200"
         imageHeight="630"
         siteName="Syed Tech Company"
@@ -79,8 +79,8 @@ const ContactPage = () => {
         isLocalBusiness={false}
         isBreadcrumb={true}
         breadcrumbItems={[
-          { name: "Home", url: "https://www.ssibannu.com/" },
-          { name: "Contact", url: "https://www.ssibannu.com/contact" },
+          { name: "Home", url: "https://www.syedtechcompanies.com/" },
+          { name: "Contact", url: "https://www.syedtechcompanies.com/contact" },
         ]}
       >
         <script type="application/ld+json">

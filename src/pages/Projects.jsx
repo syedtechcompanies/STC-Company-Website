@@ -183,8 +183,8 @@ function Projects() {
         title="Projects | Syed Tech Company"
         description="Explore software, web, mobile, and digital product projects by Syed Tech Company."
         keywords="Syed Tech Company projects, software portfolio, web development, custom software, mobile apps, digital products"
-        url="https://www.ssibannu.com/projects"
-        image="https://www.ssibannu.com/stc-logo.svg"
+        url="https://www.syedtechcompanies.com/projects"
+        image="https://www.syedtechcompanies.com/stc-logo.png"
         imageWidth="1200"
         imageHeight="630"
         siteName="Syed Tech Company"
@@ -196,8 +196,8 @@ function Projects() {
         isLocalBusiness={true}
         isBreadcrumb={true}
         breadcrumbItems={[
-          { name: "Home", url: "https://www.ssibannu.com/" },
-          { name: "Projects", url: "https://www.ssibannu.com/projects" },
+          { name: "Home", url: "https://www.syedtechcompanies.com/" },
+          { name: "Projects", url: "https://www.syedtechcompanies.com/projects" },
         ]}
       />
 

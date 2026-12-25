@@ -13,7 +13,7 @@
 //                     content="about SSI Bannu, software house Bannu, IT academy Bannu, web development company Bannu"
 //                 />
 
-//                 <link rel="canonical" href="https://www.ssibannu.com/about" />
+//                 <link rel="canonical" href="https://www.syedtechcompanies.com/about" />
 
 //                 <meta property="og:title" content="About SSI Bannu" />
 //                 <meta
@@ -21,7 +21,7 @@
 //                     content="Discover SSI Bannu - a trusted IT academy and software house in Bannu."
 //                 />
 //                 <meta property="og:type" content="website" />
-//                 <meta property="og:url" content="https://www.ssibannu.com/about" />
+//                 <meta property="og:url" content="https://www.syedtechcompanies.com/about" />
 
 //                 <meta
 //                     property="og:image"
@@ -64,8 +64,8 @@ const About = () => {
         description={aboutContent.seo?.metaDescription || "Meet the team and learn how Syed Tech Company helps businesses build useful digital products and software."}
         keywords="about Syed Tech Company, STC, software company, digital products, web development, software solutions"
         // URL & Images
-        url="https://www.ssibannu.com/about"
-        image={aboutContent.seo?.ogImage || "https://www.ssibannu.com/stc-logo.svg"}
+        url="https://www.syedtechcompanies.com/about"
+        image={aboutContent.seo?.ogImage || "https://www.syedtechcompanies.com/stc-logo.png"}
         imageWidth="1200"
         imageHeight="630"
         // Site Info
@@ -81,8 +81,8 @@ const About = () => {
         isLocalBusiness={true}
         isBreadcrumb={true}
         breadcrumbItems={[
-          { name: "Home", url: "https://www.ssibannu.com/" },
-          { name: "About", url: "https://www.ssibannu.com/about" },
+          { name: "Home", url: "https://www.syedtechcompanies.com/" },
+          { name: "About", url: "https://www.syedtechcompanies.com/about" },
         ]}
       />
 

@@ -8,7 +8,7 @@ const Sitemap = () => {
         const generateSitemap = async () => {
             try {
                 const today = new Date().toISOString().split('T')[0];
-                const BASE_URL = 'https://www.ssibannu.com';
+                const BASE_URL = 'https://www.syedtechcompanies.com';
 
                 let urls = [];
 

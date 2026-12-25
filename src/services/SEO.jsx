@@ -3,7 +3,7 @@ import React from 'react';
 import { Helmet } from "react-helmet-async";
 import { usePublicImage } from "../components/common/PublicImagesProvider.jsx";
 
-const DEFAULT_SITE_LOGO = "https://www.ssibannu.com/stc-logo.svg";
+const DEFAULT_SITE_LOGO = "https://www.syedtechcompanies.com/stc-logo.png";
 
 const SEO = ({
     // Required props
@@ -12,8 +12,8 @@ const SEO = ({
     keywords,
     
     // Optional props with defaults
-    url = "https://www.ssibannu.com/",
-    image = "https://www.ssibannu.com/stc-logo.svg",
+    url = "https://www.syedtechcompanies.com/",
+    image = "https://www.syedtechcompanies.com/stc-logo.png",
     imageWidth = "1200",
     imageHeight = "630",
     type = "website",

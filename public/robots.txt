@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.ssibannu.com/sitemap.xml
+Sitemap: https://www.syedtechcompanies.com/sitemap.xml
