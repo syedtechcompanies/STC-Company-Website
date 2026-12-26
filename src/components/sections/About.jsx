@@ -181,7 +181,7 @@ const About = () => {
 
 
             {home.stats?.active !== false && Array.isArray(home.stats?.stats) && home.stats.stats.length > 0 && (
-              <div ref={statsCardRef} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div ref={statsCardRef} className="grid grid-cols-2 gap-2">
                 {home.stats.stats.map((stat, index) => (
                   <div key={`${stat.label || "stat"}-${index}`} className="min-h-36 rounded-2xl bg-white p-5">
                     <span className="text-4xl font-medium text-gray-800">

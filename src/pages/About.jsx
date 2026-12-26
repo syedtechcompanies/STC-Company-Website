@@ -90,13 +90,13 @@ const About = () => {
         {aboutContent.hero?.active !== false && <AboutusComponent />}
         {aboutContent.stats?.active !== false && Array.isArray(aboutContent.stats?.items) && aboutContent.stats.items.length > 0 && <section aria-label="Company achievements" className="mt-8 bg-white px-2 py-8 sm:px-3 md:mt-10 lg:mt-16 lg:px-5">
           <div className="overflow-hidden rounded-[22px] border border-[#d1d1d1] bg-white">
-            <div className="flex items-stretch">
+            <div className="flex flex-row items-stretch">
             {aboutContent.stats.items.map((stat, index) => {
               const value = String(stat.value ?? "");
               const numericValue = /^(\d+)(.*)$/.exec(value);
 
               return (
-                <div key={stat.label} className="relative flex min-w-0 flex-1 flex-col items-center justify-center px-1.5 py-4 text-center sm:px-4 sm:py-6 md:py-8">
+                <div key={stat.label} className="relative flex min-w-0 flex-1 flex-col items-center justify-center px-2 py-4 text-center sm:px-4 sm:py-6 md:py-8">
                   {index > 0 && (
                     <div aria-hidden="true" className="absolute left-0 top-1/2 h-12 w-px -translate-y-1/2 bg-[#e5e5e5] sm:h-16 md:h-20" />
                   )}

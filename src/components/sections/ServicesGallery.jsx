@@ -196,7 +196,7 @@ export default function ServicesGallery() {
               {/* Neutral dark overlay: text stays readable on any photo, details are always visible */}
               <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-black/90 via-black/60 to-black/20 md:bg-gradient-to-r md:from-black/90 md:via-black/65 md:to-black/10" />
 
-              <div className="absolute inset-x-0 bottom-0 z-[3] flex translate-x-[10px] flex-col justify-end px-5 pb-20 text-white sm:translate-x-[20px] sm:px-6 md:inset-y-0 md:w-[58%] md:translate-x-[30px] md:justify-center md:px-16 md:pb-16">
+              <div className="absolute inset-x-0 bottom-0 z-[3] flex flex-col justify-end px-16 pb-20 text-white sm:px-14 md:inset-y-0 md:w-[58%] md:translate-x-[30px] md:justify-center md:px-16 md:pb-16">
                 <div className="text-xs font-bold uppercase tracking-[.14em] text-white/70">
                   Service 0{index + 1}
                 </div>
@@ -220,7 +220,7 @@ export default function ServicesGallery() {
           type="button"
           onClick={() => go(cur - 1)}
           aria-label="Previous service"
-          className="absolute left-3 top-4 z-[5] grid h-11 w-11 place-items-center rounded-full border border-white/40 bg-white/90 text-primary transition hover:bg-white md:top-1/2 md:-translate-y-1/2"
+          className="absolute left-3 top-1/2 z-[5] grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-white/90 text-primary shadow-md transition hover:bg-white"
         >
           <Chevron d="M15 5l-7 7 7 7" />
         </button>
@@ -228,7 +228,7 @@ export default function ServicesGallery() {
           type="button"
           onClick={() => go(cur + 1)}
           aria-label="Next service"
-          className="absolute right-3 top-4 z-[5] grid h-11 w-11 place-items-center rounded-full border border-white/40 bg-white/90 text-primary transition hover:bg-white md:top-1/2 md:-translate-y-1/2"
+          className="absolute right-3 top-1/2 z-[5] grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-white/90 text-primary shadow-md transition hover:bg-white"
         >
           <Chevron d="M9 5l7 7-7 7" />
         </button>
