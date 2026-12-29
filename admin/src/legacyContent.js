@@ -123,7 +123,7 @@ export const LEGACY_HOME = {
   },
   testimonials: { title: "Testimonials", items: testimonials.map((item) => ({ name: item.name.split(/[—–-]/)[0].trim(), company: item.name, quote: item.h1, avatar: typeof item.img === "string" ? item.img : "" })) },
   cta_banner: { title: CTAData.heading, subtitle: CTAData.description, ctaLabel: CTAData.button.label, ctaLink: CTAData.button.link },
-  seo: { metaTitle: "Syed Tec Company (STC) | Software & Digital Solutions", metaDescription: "Syed Tec Company builds custom software, websites, mobile applications, and digital experiences for businesses.", metaKeywords: "Syed Tec Company, software development, custom software, web development, mobile app development, UI UX design, digital products, Bannu" },
+  seo: { metaTitle: "Syed Tech Company (STC) | Software & Digital Solutions", metaDescription: "Syed Tech Company builds custom software, websites, mobile applications, and digital experiences for businesses.", metaKeywords: "Syed Tech Company, software development, custom software, web development, mobile app development, UI UX design, digital products, Bannu" },
 };
 
 export const LEGACY_ABOUT = {

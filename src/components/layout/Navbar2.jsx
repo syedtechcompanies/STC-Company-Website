@@ -152,7 +152,7 @@ function Navbar2() {
       >
         <Link
           to="/"
-          aria-label="Syed Tec Company home"
+          aria-label="Syed Tech Company home"
           className="block h-11 w-11 rounded-full overflow-hidden bg-white border border-[#e1eaed] shrink-0 md:h-[clamp(44px,2.8vw,52px)] md:w-[clamp(44px,2.8vw,52px)]"
           style={{
             width: isExpanded ? undefined : "40px",

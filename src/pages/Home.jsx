@@ -87,12 +87,12 @@ const Home = () => {
         <>
             {/* ✅ SEO Component - All SEO in one place */}
             <SEO
-                title={seo.metaTitle || "Syed Tec Company (STC) | Software & Digital Solutions"}
+                title={seo.metaTitle || "Syed Tech Company (STC) | Software & Digital Solutions"}
 
-                description={seo.metaDescription || "Syed Tec Company builds custom software, websites, mobile applications, and digital experiences for businesses."}
+                description={seo.metaDescription || "Syed Tech Company builds custom software, websites, mobile applications, and digital experiences for businesses."}
 
                 keywords={seo.metaKeywords || [
-                    "Syed Tec Company",
+                    "Syed Tech Company",
                     "STC software company",
                     "software development",
                     "custom software solutions",
@@ -107,9 +107,9 @@ const Home = () => {
                 url="https://www.syedtechcompanies.com/"
                 image="https://www.syedtechcompanies.com/stc-logo.png"
 
-                siteName="Syed Tec Company"
+                siteName="Syed Tech Company"
 
-                author="Syed Tec Company"
+                author="Syed Tech Company"
 
                 city="Bannu"
                 region="PK-KP"

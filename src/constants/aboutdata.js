@@ -29,20 +29,20 @@ export const cardsData = [
 export const testimonials = [
   {
     img: image1,
-    h1: "Our property inquiries have grown significantly since launching our website with Syed Tec Company.",
+    h1: "Our property inquiries have grown significantly since launching our website with Syed Tech Company.",
     name: "Amjid Ali Shah – Owner, Bannu Property | Founder, Bannu Media | www.bannugull.com"
   },
 
   {
     img: "https://res.cloudinary.com/dzo12ba3f/image/upload/v1778054965/file_xncqd1.webp", //image2
-    h1: "Syed Tec Company built us a customizable e-commerce platform that makes product and order management easier.",
+    h1: "Syed Tech Company built us a customizable e-commerce platform that makes product and order management easier.",
     name: "Owner, Askar.pk"
   }, 
 
   {
     img: image34, //image 3
     h1: "Our management software brought key records and day-to-day workflows together in one place.",
-    name: "Syed Muneeb - Syed Tec Company"
+    name: "Syed Muneeb - Syed Tech Company"
   },
 
   {
@@ -53,8 +53,8 @@ export const testimonials = [
 
   {
     img: image34, //image4
-    h1: "Syed Tec Company delivered a modern, responsive website with a simple and seamless contact experience.",
-    name: "Syed Muneeb - Syed Tec Company"
+    h1: "Syed Tech Company delivered a modern, responsive website with a simple and seamless contact experience.",
+    name: "Syed Muneeb - Syed Tech Company"
   },
 
   {

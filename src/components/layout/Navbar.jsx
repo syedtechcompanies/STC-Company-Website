@@ -283,7 +283,7 @@ const Navbar = ({ ContactBtn }) => {
                 <img src="/logo.svg" alt="Kenzo" className="h-7 w-auto" />
               */}
                             <span className="text-text-dark font-bold text-2xl tracking-wide">
-                                STC<span className="text-gray-400"> Syed Tec Company</span>
+                                STC<span className="text-gray-400"> Syed Tech Company</span>
                             </span>
                         </NavLink>
 
