@@ -18,14 +18,14 @@ const area = (k, l, o = {}) => T(k, l, { type: "textarea", ...o });
 const img = (k, l, o = {}) => T(k, l, { type: "image", ...o });
 const rpt = (k, l, fields) => ({ key: k, label: l, type: "repeater", fields });
 const sel = (k, l, options) => T(k, l, { type: "select", options });
-const order = T("order", "Display Order (1 = first)", { type: "number" });
+const order = T("order", "Position", { type: "number" });
 
 const CATEGORY_FIELDS = [
-  T("name", "Category Name", { placeholder: "e.g. Web Development", required: true, maxLength: 120 }),
-  T("slug", "Slug (khali chhodo to name se ban jata hai)", { placeholder: "e.g. web-development", slug: true, maxLength: 60 }),
-  area("description", "Short Description", { maxLength: 500 }),
-  img("coverImage", "Carousel Background Image (wide landscape image)"),
-  sel("iconName", "Category Icon", [
+  T("name", "Name", { placeholder: "e.g. Web Development", required: true, maxLength: 120 }),
+  T("slug", "Link Name", { placeholder: "e.g. web-development", slug: true, maxLength: 60 }),
+  area("description", "Description", { maxLength: 500 }),
+  img("coverImage", "Picture"),
+  sel("iconName", "Icon", [
     { value: "Code2", label: "Code — Web Development" },
     { value: "Smartphone", label: "Phone — Mobile Apps" },
     { value: "Palette", label: "Palette — Design & Branding" },
@@ -40,20 +40,20 @@ const CATEGORY_FIELDS = [
     { value: "PenTool", label: "Pen tool — Design" },
     { value: "Blocks", label: "Blocks — Systems" },
   ]),
-  T("iconEmoji", "Icon Emoji (optional)", { placeholder: "e.g. 💻", maxLength: 8 }),
+  T("iconEmoji", "Emoji", { placeholder: "e.g. 💻", maxLength: 8 }),
   order,
 ];
 
 // Category is chosen with the chips above the form, so it is not part of this list.
 const SERVICE_FIELDS = [
-  T("name", "Service Name", { placeholder: "e.g. E-Commerce Development", required: true, maxLength: 120 }),
-  area("shortDescription", "Short Description", { maxLength: 300 }),
-  rpt("features", "Checklist Feature", [T("title", "Feature Title", { maxLength: 120 }), area("description", "Description (optional)", { maxLength: 500 })]),
-  T("tags", "Technology / Service Tags", { type: "tags", placeholder: "HTML, CSS, React" }),
-  img("image", "Main Service Image (transparent PNG/WebP recommended)", { fit: "contain" }),
-  area("fullDescription", "Full Description", { maxLength: 5000 }),
-  T("link", "Learn More URL (optional)", { placeholder: "https://...", url: "link", maxLength: 500 }),
-  T("price", "Starting Price (optional)", { placeholder: "e.g. From $500", maxLength: 60 }),
+  T("name", "Name", { placeholder: "e.g. E-Commerce Development", required: true, maxLength: 120 }),
+  area("shortDescription", "Description", { maxLength: 300 }),
+  rpt("features", "Features", [T("title", "Title", { maxLength: 120 }), area("description", "Text", { maxLength: 500 })]),
+  T("tags", "Tags", { type: "tags", placeholder: "HTML, CSS, React" }),
+  img("image", "Picture", { fit: "contain" }),
+  area("fullDescription", "Full Text", { maxLength: 5000 }),
+  T("link", "Link", { placeholder: "https://...", url: "link", maxLength: 500 }),
+  T("price", "Price", { placeholder: "e.g. From $500", maxLength: 60 }),
   sel("status", "Status", ["Active", "Coming Soon", "Archived"]),
   order,
 ];
@@ -65,8 +65,8 @@ const PAGE_FIELDS = [
   area("gallerySubtitle", "Featured Services Intro", { maxLength: 500 }),
   T("folderTitle", "Service Details Heading", { maxLength: 120 }),
   T("contactLabel", "Contact Button Label", { maxLength: 40 }),
-  T("ctaTitle", "Bottom CTA Title", { maxLength: 120 }),
-  area("ctaSubtitle", "Bottom CTA Text", { maxLength: 500 }),
+  T("ctaTitle", "Bottom Heading", { maxLength: 120 }),
+  area("ctaSubtitle", "Bottom Text", { maxLength: 500 }),
 ];
 const PAGE_META = { title: "Services page layout", to: "/services" };
 const imageUrl = (value) => typeof value === "string" ? value.trim() : value?.secure_url || value?.url || "";
@@ -93,33 +93,29 @@ function EntityForm({ heading, hint, fields, initial, onSave, onCancel, saving, 
     >
       <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-[#d9e5ec] flex-wrap">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={cancel} className={iconBtn} aria-label="Wapas list par">
-            <ArrowLeft size={16} />
+          <button type="button" onClick={cancel} className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-4 py-2 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
+            <ArrowLeft size={16} aria-hidden="true" /> Back
           </button>
           <div>
             <h2 className="text-base font-bold">{heading}</h2>
-            <span className={`text-xs ${muted}`}>
-              {hint}
-              {dirty && <b className="ml-2 text-amber-800">• Unsaved changes</b>}
-            </span>
           </div>
-        </div>
-        <div className="flex gap-2">
-          <button type="button" onClick={cancel} className={btnGhost}>
-            Cancel
-          </button>
-          <button type="submit" disabled={saving} className={btnPrimary}>
-            <Save size={15} /> {saving ? "Saving…" : "Save"}
-          </button>
         </div>
       </div>
 
       {top?.(form, (k, v) => setForm((p) => ({ ...p, [k]: v })))}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {fields.map((f) => (
           <FieldRow key={f.key} f={f} value={form[f.key]} onChange={(v) => setForm((p) => ({ ...p, [f.key]: v }))} />
         ))}
+      </div>
+      <div className="sticky bottom-3 mt-6 flex items-center gap-3 rounded-2xl border border-[#d9e5ec] bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+        <span className={`text-sm font-bold ${dirty ? "text-amber-800" : "text-emerald-700"}`}>
+          {saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved ✓"}
+        </span>
+        <button type="submit" disabled={saving || !dirty} className={`${btnPrimary} ml-auto px-8 py-3 text-base disabled:opacity-50`}>
+          <Save size={17} /> Save
+        </button>
       </div>
     </form>
   );
@@ -381,7 +377,7 @@ export default function ServicesAdmin() {
           saving={saving}
           top={(form, set) => (
             <fieldset className="mb-5">
-              <legend className="block font-semibold mb-1.5 text-xs">
+              <legend className="block font-semibold mb-2 text-xs">
                 Category <span aria-hidden="true" className="text-red-700">*</span>
               </legend>
               <div className="flex flex-wrap gap-2">
@@ -391,7 +387,7 @@ export default function ServicesAdmin() {
                     type="button"
                     aria-pressed={form.categoryId === c.id}
                     onClick={() => set("categoryId", c.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`px-3 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                       form.categoryId === c.id ? "bg-[#2d5a6f] text-white" : `bg-[#f4f8fa] ${muted} border border-[#d9e5ec] hover:bg-[#e3eff5]`
                     }`}
                   >
@@ -413,37 +409,28 @@ export default function ServicesAdmin() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className={`${cardCls} flex flex-wrap items-center justify-between gap-3 px-5 py-3.5`}>
-        <div><h2 className="text-base font-bold">Services</h2><p className={`text-xs ${muted}`}>Categories aur unki services manage karein</p></div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={importLegacyServices} disabled={importingLegacy} className={btnGhost}><Download size={15}/>{importingLegacy ? "Import ho raha hai…" : "Import existing"}</button>
-          <button type="button" onClick={() => { setSectionTab("categories"); setEditCat(null); setView("cat-form"); }} className={sectionTab === "categories" ? btnPrimary : btnGhost}><Plus size={15}/> Add Category</button>
-          <button type="button" disabled={!categories.length} onClick={() => { setSectionTab("services"); setEditSvc({ categoryId: categories[0]?.id }); setView("svc-form"); }} className={btnPrimary}><Plus size={15}/> Add Service</button>
-        </div>
-      </div>
       {loadError ? <ErrorCard message={loadError} onRetry={() => load()} /> : (
         <div className="flex flex-col gap-4 lg:flex-row">
           <nav aria-label="Services sections" className={`${cardCls} flex shrink-0 flex-row gap-2 overflow-x-auto p-2 lg:w-64 lg:flex-col lg:overflow-visible`}>
-            <button type="button" onClick={() => { setSectionTab("categories"); setView("list"); setEditCat(null); setEditSvc(null); }} aria-pressed={sectionTab === "categories"} className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-3 text-left text-sm font-semibold lg:w-full ${sectionTab === "categories" ? "bg-[#2d5a6f] text-white" : `${muted} hover:bg-[#f4f8fa]`}`}><Layers size={17}/> Categories <span className="ml-auto rounded-full bg-black/5 px-2 py-0.5 text-xs">{categories.length}</span></button>
-            <button type="button" onClick={() => { setSectionTab("services"); setView("list"); setEditCat(null); setEditSvc(null); }} aria-pressed={sectionTab === "services"} className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-3 text-left text-sm font-semibold lg:w-full ${sectionTab === "services" ? "bg-[#2d5a6f] text-white" : `${muted} hover:bg-[#f4f8fa]`}`}><Wrench size={17}/> Services <span className="ml-auto rounded-full bg-black/5 px-2 py-0.5 text-xs">{services.length}</span></button>
+            <button type="button" onClick={() => { setSectionTab("categories"); setView("list"); setEditCat(null); setEditSvc(null); }} aria-pressed={sectionTab === "categories"} className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-3 text-left text-sm font-semibold lg:w-full ${sectionTab === "categories" ? "bg-[#2d5a6f] text-white" : `${muted} hover:bg-[#f4f8fa]`}`}><Layers size={17}/> Categories <span className="ml-auto rounded-full bg-black/5 px-2 py-1 text-xs">{categories.length}</span></button>
+            <button type="button" onClick={() => { setSectionTab("services"); setView("list"); setEditCat(null); setEditSvc(null); }} aria-pressed={sectionTab === "services"} className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-3 text-left text-sm font-semibold lg:w-full ${sectionTab === "services" ? "bg-[#2d5a6f] text-white" : `${muted} hover:bg-[#f4f8fa]`}`}><Wrench size={17}/> Services <span className="ml-auto rounded-full bg-black/5 px-2 py-1 text-xs">{services.length}</span></button>
           </nav>
           <div className={`${cardCls} min-w-0 flex-1 p-5`}>
             {view === "cat-form" ? <EntityForm key={editCat?.id || "new-cat"} heading={editCat?.id ? "Edit Category" : "New Category"} hint="Website service category details" fields={CATEGORY_FIELDS} initial={editCat} onSave={saveCategory} onCancel={closeForm} saving={saving} />
-              : view === "svc-form" ? <EntityForm key={editSvc?.id || `new-svc-${editSvc?.categoryId || ""}`} heading={editSvc?.id ? "Edit Service" : "New Service"} hint="Choose a category and add website service details" fields={SERVICE_FIELDS} initial={editSvc} onSave={saveService} onCancel={closeForm} saving={saving} top={(form, set) => <fieldset className="mb-5"><legend className="mb-2 block text-xs font-semibold">Category <span className="text-red-700">*</span></legend><div className="flex flex-wrap gap-2">{categories.map((c) => <button key={c.id} type="button" aria-pressed={form.categoryId === c.id} onClick={() => set("categoryId", c.id)} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${form.categoryId === c.id ? "border-[#2d5a6f] bg-[#2d5a6f] text-white" : "border-[#d9e5ec] bg-white text-[#4f6977]"}`}>{c.name}</button>)}</div></fieldset>} />
+              : view === "svc-form" ? <EntityForm key={editSvc?.id || `new-svc-${editSvc?.categoryId || ""}`} heading={editSvc?.id ? "Edit Service" : "New Service"} hint="Choose a category and add website service details" fields={SERVICE_FIELDS} initial={editSvc} onSave={saveService} onCancel={closeForm} saving={saving} top={(form, set) => <fieldset className="mb-5"><legend className="mb-2 block text-xs font-semibold">Category <span className="text-red-700">*</span></legend><div className="flex flex-wrap gap-2">{categories.map((c) => <button key={c.id} type="button" aria-pressed={form.categoryId === c.id} onClick={() => set("categoryId", c.id)} className={`rounded-full border px-3 py-2 text-xs font-semibold ${form.categoryId === c.id ? "border-[#2d5a6f] bg-[#2d5a6f] text-white" : "border-[#d9e5ec] bg-white text-[#4f6977]"}`}>{c.name}</button>)}</div></fieldset>} />
               : <>
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#d9e5ec] pb-4">
-                  <div><h3 className="text-base font-bold">{sectionTab === "categories" ? "Categories" : "Services"}</h3><p className={`mt-0.5 text-xs ${muted}`}>{sectionTab === "categories" ? `${categories.length} categories on your services page` : `${services.length} services across ${categories.length} categories`}</p></div>
+                <div className="mb-4 flex flex-wrap items-center justify-end gap-3 border-b border-[#d9e5ec] pb-4">
                   <button type="button" disabled={sectionTab === "services" && categories.length === 0} onClick={() => { if (sectionTab === "categories") { setEditCat(null); setView("cat-form"); } else { setEditSvc({ categoryId: categories[0]?.id }); setView("svc-form"); } }} className={btnPrimary}><Plus size={15}/> Add {sectionTab === "categories" ? "Category" : "Service"}</button>
                 </div>
                 {sectionTab === "categories" ? categories.length ? <ul className="flex flex-col gap-3">{categories.map((cat) => <li key={cat.id} className="flex items-center gap-3 rounded-2xl border border-[#d9e5ec] p-3 sm:p-4">
                   <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#eaf1fb] text-[#3566b5]">{cat.iconEmoji && !cat.iconName ? <span className="text-xl">{cat.iconEmoji}</span> : <ServiceCategoryIcon category={cat} className="h-6 w-6" />}</div>
-                  <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong className="text-sm font-bold">{cat.name || "(unnamed)"}</strong><span className="rounded-full bg-[#e3eff5] px-2.5 py-0.5 text-[11px] font-semibold text-[#2d5a6f]">{services.filter((svc) => svc.categoryId === cat.id).length} services</span></div>{cat.description && <p className={`mt-1 truncate text-xs ${muted}`}>{cat.description}</p>}{cat.slug && <p className={`mt-1 text-[11px] ${muted}`}>/{cat.slug}</p>}</div>
-                  <div className="flex shrink-0 items-center gap-1.5"><button type="button" className={btnSmall} onClick={() => { setEditCat(cat); setView("cat-form"); }}><Pencil size={13}/> Edit</button><button type="button" className={btnDangerSmall} onClick={() => askDelete("cat", cat)} aria-label={`Delete ${cat.name}`}><Trash2 size={13}/></button></div>
+                  <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong className="text-sm font-bold">{cat.name || "(unnamed)"}</strong><span className="rounded-full bg-[#e3eff5] px-3 py-1 text-[11px] font-semibold text-[#2d5a6f]">{services.filter((svc) => svc.categoryId === cat.id).length} services</span></div>{cat.description && <p className={`mt-1 truncate text-xs ${muted}`}>{cat.description}</p>}{cat.slug && <p className={`mt-1 text-[11px] ${muted}`}>/{cat.slug}</p>}</div>
+                  <div className="flex shrink-0 items-center gap-2"><button type="button" className={btnSmall} onClick={() => { setEditCat(cat); setView("cat-form"); }}><Pencil size={13}/> Edit</button><button type="button" className={btnDangerSmall} onClick={() => askDelete("cat", cat)} aria-label={`Delete ${cat.name}`}><Trash2 size={13}/></button></div>
                 </li>)}</ul> : <div className="flex min-h-64 flex-col items-center justify-center text-center"><Layers size={35} className="text-[#2d5a6f]"/><h4 className="mt-3 font-bold">No categories yet</h4><p className={`mt-1 text-sm ${muted}`}>Add a category to organize website services.</p></div>
                   : services.length ? <div className="flex flex-col gap-5">{categories.map((cat) => { const rows = services.filter((svc) => svc.categoryId === cat.id); if (!rows.length) return null; return <section key={cat.id} aria-label={cat.name}><h4 className="mb-2 text-sm font-bold text-[#2d5a6f]">{cat.name}</h4><ul className="flex flex-col gap-3">{rows.map((svc) => <li key={svc.id} className="flex items-center gap-3 rounded-2xl border border-[#d9e5ec] p-3 sm:p-4">
-                    {svc.image ? <img src={svc.image} alt="" className="h-14 w-14 shrink-0 rounded-xl object-contain bg-white p-1.5"/> : <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#e3eff5] text-[#2d5a6f]"><Wrench size={20}/></div>}
-                    <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong className="text-sm font-bold">{svc.name || "(unnamed)"}</strong>{svc.status && <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusCls(svc.status)}`}>{svc.status}</span>}</div>{svc.shortDescription && <p className={`mt-1 truncate text-xs ${muted}`}>{svc.shortDescription}</p>}{svc.order != null && <p className={`mt-1 text-[11px] ${muted}`}>Order #{svc.order}</p>}</div>
-                    <div className="flex shrink-0 items-center gap-1.5"><button type="button" className={btnSmall} onClick={() => { setEditSvc(svc); setView("svc-form"); }}><Pencil size={13}/> Edit</button><button type="button" className={btnDangerSmall} onClick={() => askDelete("svc", svc)} aria-label={`Delete ${svc.name}`}><Trash2 size={13}/></button></div>
+                    {svc.image ? <img src={svc.image} alt="" className="h-14 w-14 shrink-0 rounded-xl object-contain bg-white p-2"/> : <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#e3eff5] text-[#2d5a6f]"><Wrench size={20}/></div>}
+                    <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong className="text-sm font-bold">{svc.name || "(unnamed)"}</strong>{svc.status && <span className={`rounded-full px-3 py-1 text-[11px] font-semibold ${statusCls(svc.status)}`}>{svc.status}</span>}</div>{svc.shortDescription && <p className={`mt-1 truncate text-xs ${muted}`}>{svc.shortDescription}</p>}{svc.order != null && <p className={`mt-1 text-[11px] ${muted}`}>Position #{svc.order}</p>}</div>
+                    <div className="flex shrink-0 items-center gap-2"><button type="button" className={btnSmall} onClick={() => { setEditSvc(svc); setView("svc-form"); }}><Pencil size={13}/> Edit</button><button type="button" className={btnDangerSmall} onClick={() => askDelete("svc", svc)} aria-label={`Delete ${svc.name}`}><Trash2 size={13}/></button></div>
                   </li>)}</ul></section>; })}</div> : <div className="flex min-h-64 flex-col items-center justify-center text-center"><Wrench size={35} className="text-[#2d5a6f]"/><h4 className="mt-3 font-bold">No services yet</h4><p className={`mt-1 text-sm ${muted}`}>Add a service and assign it to a category.</p></div>}
               </>}
           </div>
@@ -456,12 +443,12 @@ export default function ServicesAdmin() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className={`${cardCls} flex items-center justify-between gap-4 px-5 py-3.5 flex-wrap`}>
+      <div className={`${cardCls} flex items-center justify-between gap-4 px-5 py-3 flex-wrap`}>
         <div>
           <h2 className="text-base font-bold">Services</h2>
           <p className={`text-xs ${muted}`}>
-            Two-level: <code className="bg-[#f4f8fa] px-1.5 py-0.5 rounded text-[11px]">serviceCategories</code> →{" "}
-            <code className="bg-[#f4f8fa] px-1.5 py-0.5 rounded text-[11px]">services</code>
+            Two-level: <code className="bg-[#f4f8fa] px-1.5 py-1 rounded text-[11px]">serviceCategories</code> →{" "}
+            <code className="bg-[#f4f8fa] px-1.5 py-1 rounded text-[11px]">services</code>
           </p>
         </div>
         <div className="flex gap-2">
@@ -525,13 +512,13 @@ export default function ServicesAdmin() {
             const expanded = !!expandedCat[cat.id];
             return (
               <li key={cat.id} className={cardCls}>
-                <div className="flex items-center gap-3 px-4 py-3.5 flex-wrap sm:flex-nowrap">
+                <div className="flex items-center gap-3 px-4 py-3 flex-wrap sm:flex-nowrap">
                   <button
                     type="button"
                     onClick={() => toggleCat(cat.id)}
                     aria-expanded={expanded}
                     aria-label={`${cat.name || "Category"} ki services ${expanded ? "chhupao" : "dikhao"}`}
-                    className="shrink-0 p-1.5 rounded-lg hover:bg-[#f4f8fa] cursor-pointer"
+                    className="shrink-0 p-2 rounded-full hover:bg-[#f4f8fa] cursor-pointer"
                   >
                     {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                   </button>
@@ -540,14 +527,14 @@ export default function ServicesAdmin() {
                     {cat.iconEmoji && <span className="text-xl">{cat.iconEmoji}</span>}
                     <div className="min-w-0">
                       <strong className="text-sm font-bold">{cat.name || "(unnamed)"}</strong>
-                      {cat.description && <p className={`text-xs ${muted} truncate mt-0.5`}>{cat.description}</p>}
+                      {cat.description && <p className={`text-xs ${muted} truncate mt-1`}>{cat.description}</p>}
                     </div>
-                    <span className="ml-2 text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full bg-[#e3eff5] text-[#2d5a6f] shrink-0">
+                    <span className="ml-2 text-[11.5px] font-semibold px-3 py-1 rounded-full bg-[#e3eff5] text-[#2d5a6f] shrink-0">
                       {catServices.length} service{catServices.length !== 1 ? "s" : ""}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
@@ -591,10 +578,10 @@ export default function ServicesAdmin() {
                             )}
                             <div className="flex-1 min-w-0">
                               <strong className="text-sm font-semibold">{svc.name || "(unnamed)"}</strong>
-                              {svc.shortDescription && <p className={`text-xs ${muted} truncate mt-0.5`}>{svc.shortDescription}</p>}
+                              {svc.shortDescription && <p className={`text-xs ${muted} truncate mt-1`}>{svc.shortDescription}</p>}
                             </div>
-                            {svc.status && <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${statusCls(svc.status)}`}>{svc.status}</span>}
-                            <div className="flex gap-1.5 shrink-0">
+                            {svc.status && <span className={`text-[11px] font-semibold px-3 py-1 rounded-full shrink-0 ${statusCls(svc.status)}`}>{svc.status}</span>}
+                            <div className="flex gap-2 shrink-0">
                               <button
                                 type="button"
                                 onClick={() => {

@@ -17,7 +17,7 @@ const SEO = ({
     imageWidth = "1200",
     imageHeight = "630",
     type = "website",
-    siteName = "Syed Tech Companies",
+    siteName = "Syed Tech Company",
     locale = "en_US",
     
     // Schema props
@@ -26,7 +26,7 @@ const SEO = ({
     breadcrumbItems = [],
     
     // Additional meta
-    author = "Syed Tech Companies",
+    author = "Syed Tech Company",
     robots = "index, follow, max-snippet:-1, max-video-preview:-1, max-image-preview:large",
     
     // Location
@@ -52,7 +52,7 @@ const SEO = ({
     // ===== HELPER FUNCTIONS =====
     const generateKeywords = () => {
         const baseKeywords = [
-            "Syed Tech Companies",
+            "Syed Tech Company",
             "STC software company",
             "software development",
             "web development",
@@ -73,11 +73,11 @@ const SEO = ({
     const getLocalBusinessSchema = () => ({
         "@context": "https://schema.org",
         "@type": "Organization",
-        "name": "Syed Tech Companies",
+        "name": "Syed Tech Company",
         "alternateName": "STC",
         "url": "https://www.syedtechcompanies.com/",
         "logo": imageUrl,
-        "description": description || "Syed Tech Companies builds custom software and digital experiences for businesses.",
+        "description": description || "Syed Tech Company builds custom software and digital experiences for businesses.",
         "address": {
             "@type": "PostalAddress",
             "addressLocality": city,

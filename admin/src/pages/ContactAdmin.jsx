@@ -1,4 +1,5 @@
-import { RefreshCw, Save } from "lucide-react";
+import { useState } from "react";
+import { Save } from "lucide-react";
 import { FieldRow } from "../Field";
 import { ErrorCard, LoadingCard, Toast, btnPrimary, cardCls, muted, useFlash } from "../ui";
 import { useSingleDoc } from "../useSingleDoc";
@@ -17,36 +18,36 @@ const CONTACT_FIELDS = [
   T("phone", "Phone Number", { placeholder: "e.g. +92 300 1234567", phone: true }),
   T("whatsapp", "WhatsApp Number", { placeholder: "e.g. +92 300 1234567", phone: true }),
   T("address", "Office Address", { placeholder: "e.g. 123 Main St, Lahore, Pakistan", maxLength: 300 }),
-  T("mapEmbedUrl", "Google Maps Embed URL", { placeholder: "https://www.google.com/maps/embed?...", maps: true, maxLength: 1500 }),
+  T("mapEmbedUrl", "Google Map Link", { placeholder: "https://www.google.com/maps/embed?...", maps: true, maxLength: 1500 }),
   area("businessHours", "Business Hours", { placeholder: "e.g. Mon–Fri: 9am–6pm\nSat: 10am–2pm", maxLength: 500 }),
 
-  social("facebook", "Facebook URL", "https://facebook.com/..."),
-  social("instagram", "Instagram URL", "https://instagram.com/..."),
-  social("linkedin", "LinkedIn URL", "https://linkedin.com/..."),
-  social("twitter", "Twitter / X URL", "https://twitter.com/..."),
-  social("youtube", "YouTube URL (optional)", "https://youtube.com/..."),
-  social("github", "GitHub URL (optional)", "https://github.com/..."),
+  social("facebook", "Facebook Link", "https://facebook.com/..."),
+  social("instagram", "Instagram Link", "https://instagram.com/..."),
+  social("linkedin", "LinkedIn Link", "https://linkedin.com/..."),
+  social("twitter", "Twitter / X Link", "https://twitter.com/..."),
+  social("youtube", "YouTube Link (optional)", "https://youtube.com/..."),
+  social("github", "GitHub Link (optional)", "https://github.com/..."),
 
-  T("heroTitle", "Contact Page Title", { placeholder: "e.g. Get In Touch", maxLength: 120 }),
-  area("heroSubtitle", "Contact Page Sub-title", { maxLength: 500 }),
-  img("heroImage", "Contact Hero Image (optional)"),
+  T("heroTitle", "Page Title", { placeholder: "e.g. Get In Touch", maxLength: 120 }),
+  area("heroSubtitle", "Page Sub-title", { maxLength: 500 }),
+  img("heroImage", "Top Image (optional)"),
 
-  T("formSubmitEmail", "Form Submissions → Email", { placeholder: "e.g. inbox@stc.com", email: true, maxLength: 254 }),
-  T("formTitle", "Contact Form Title", { placeholder: "e.g. Send Us a Message", maxLength: 120 }),
-  area("formSuccessMessage", "Success Message After Submit", { maxLength: 300 }),
-  T("faqTitle", "FAQ Section Heading", { maxLength: 120 }),
-  area("faqSubtitle", "FAQ Section Intro", { maxLength: 500 }),
-  T("faqCtaLabel", "FAQ Button Label", { maxLength: 40 }),
+  T("formSubmitEmail", "Messages Email", { placeholder: "e.g. inbox@stc.com", email: true, maxLength: 254 }),
+  T("formTitle", "Form Title", { placeholder: "e.g. Send Us a Message", maxLength: 120 }),
+  area("formSuccessMessage", "Success Message", { maxLength: 300 }),
+  T("faqTitle", "Heading", { maxLength: 120 }),
+  area("faqSubtitle", "Intro", { maxLength: 500 }),
+  T("faqCtaLabel", "Button Text", { maxLength: 40 }),
 
   rpt("faqs", "FAQ", [T("question", "Question", { maxLength: 200 }), area("answer", "Answer", { maxLength: 1500 })]),
 ];
 
 const FIELD_GROUPS = [
-  { id: "contact_info", title: "Contact Info", keys: ["email", "phone", "whatsapp", "address", "mapEmbedUrl", "businessHours"] },
-  { id: "social", title: "Social Links", keys: ["facebook", "instagram", "linkedin", "twitter", "youtube", "github"] },
-  { id: "page_hero", title: "Page Hero", keys: ["heroTitle", "heroSubtitle", "heroImage"] },
-  { id: "form_config", title: "Contact Form", keys: ["formSubmitEmail", "formTitle", "formSuccessMessage"] },
-  { id: "faqs", title: "FAQs", keys: ["faqTitle", "faqSubtitle", "faqCtaLabel", "faqs"] },
+  { id: "contact_info", title: "Info", keys: ["email", "phone", "whatsapp", "address", "mapEmbedUrl", "businessHours"] },
+  { id: "social", title: "Social", keys: ["facebook", "instagram", "linkedin", "twitter", "youtube", "github"] },
+  { id: "page_hero", title: "Top Section", keys: ["heroTitle", "heroSubtitle", "heroImage"] },
+  { id: "form_config", title: "Form", keys: ["formSubmitEmail", "formTitle", "formSuccessMessage"] },
+  { id: "faqs", title: "Questions", keys: ["faqTitle", "faqSubtitle", "faqCtaLabel", "faqs"] },
 ];
 
 const fieldMap = Object.fromEntries(CONTACT_FIELDS.map((f) => [f.key, f]));
@@ -54,6 +55,8 @@ const validate = (clean) => validateFields(CONTACT_FIELDS, clean);
 const META = { title: "Contact page content", to: "/contact", validate };
 
 export default function ContactAdmin() {
+  const [activeId, setActiveId] = useState(FIELD_GROUPS[0].id);
+  const active = FIELD_GROUPS.find((g) => g.id === activeId) || FIELD_GROUPS[0];
   const [msg, flash] = useFlash();
   const { data, setData, loading, error, reload, save, saving, dirty } = useSingleDoc("contact", META, flash);
 
@@ -62,41 +65,55 @@ export default function ContactAdmin() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className={`${cardCls} flex items-center justify-between gap-4 px-5 py-3.5 flex-wrap`}>
-        <div>
-          <h2 className="text-base font-bold">Contact Page Content</h2>
-          <p className={`text-xs ${muted}`}>
-            Stored in <code className="bg-[#f4f8fa] px-1.5 py-0.5 rounded text-[11px]">contact/main</code>
-            {dirty && <b className="ml-2 text-amber-800">• Unsaved changes</b>}
-          </p>
+      <div className="flex gap-4 flex-col lg:flex-row">
+        <div role="tablist" aria-label="Contact sections" className={`${cardCls} p-2 flex flex-row lg:flex-col gap-1 overflow-x-auto lg:overflow-x-visible lg:w-52 shrink-0`}>
+          <p className="px-3 pt-2 pb-1 text-lg font-bold">Contact</p>
+        {FIELD_GROUPS.map((group, i) => (
+            <button
+              key={group.id}
+              type="button"
+              role="tab"
+              aria-selected={active.id === group.id}
+              onClick={() => setActiveId(group.id)}
+              className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-left whitespace-nowrap transition-colors cursor-pointer lg:w-full ${
+                active.id === group.id ? "bg-[#2d5a6f] text-white" : `${muted} hover:bg-[#f4f8fa]`
+              }`}
+            >
+              <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${active.id === group.id ? "bg-white text-[#2d5a6f]" : "bg-[#e3eff5] text-[#2d5a6f]"}`}>{i + 1}</span>
+              {group.title}
+            </button>
+          ))}
         </div>
-        <div className="flex gap-2">
-          {Object.keys(data).length === 0 && <button type="button" onClick={() => save(LEGACY_CONTACT)} disabled={saving} className="inline-flex items-center gap-1.5 rounded-xl border border-[#d9e5ec] bg-white px-3 py-2 text-sm font-semibold hover:bg-[#f4f8fa] disabled:opacity-60">Import current website settings</button>}
-          <button type="button" onClick={reload} disabled={saving} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#d9e5ec] bg-white text-sm font-semibold hover:bg-[#f4f8fa] disabled:opacity-60 cursor-pointer" title="Saved data dobara load karo">
-            <RefreshCw size={15} /> Reload
-          </button>
-          <button type="button" onClick={save} disabled={saving} className={btnPrimary}>
-            <Save size={15} /> {saving ? "Saving…" : "Save All"}
-          </button>
-        </div>
-      </div>
 
-      <p className={`text-xs ${muted} bg-white border border-[#d9e5ec] rounded-xl px-4 py-2.5`}>
-        Ye page public website par dikhta hai. Yahan likha email/phone koi bhi dekh sakta hai.
-      </p>
-
-      {FIELD_GROUPS.map((group) => (
-        <section key={group.id} className={`${cardCls} p-5`} aria-labelledby={`grp-${group.id}`}>
-          <h3 id={`grp-${group.id}`} className="text-sm font-bold pb-4 mb-5 border-b border-[#d9e5ec]">
-            {group.title}
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {group.keys.map((key) => (
+        <section className={`${cardCls} flex-1 min-w-0 p-5 sm:p-6`} aria-label={active.title}>
+          <div className="flex flex-wrap items-center gap-3 pb-4 mb-5 border-b border-[#d9e5ec]">
+            <h3 className="text-lg font-bold">{active.title}</h3>
+            {dirty && <span className="text-xs font-bold text-amber-800">Unsaved</span>}
+            {Object.keys(data).length === 0 ? (
+              <button type="button" onClick={() => save(LEGACY_CONTACT)} disabled={saving} className={`${btnPrimary} ml-auto`}>
+                Website ka content lao
+              </button>
+            ) : (
+              <button type="button" onClick={save} disabled={saving || !dirty} className={`${btnPrimary} ml-auto disabled:opacity-50`}>
+                <Save size={16} /> {saving ? "Saving…" : dirty ? "Save" : "Saved ✓"}
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            {active.keys.map((key) => (
               <FieldRow key={key} f={fieldMap[key]} value={data[key]} onChange={(v) => setData((prev) => ({ ...prev, [key]: v }))} />
             ))}
           </div>
+          <div className="sticky bottom-3 mt-6 flex items-center gap-3 rounded-2xl border border-[#d9e5ec] bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+            <span className={`text-sm font-bold ${dirty ? "text-amber-800" : "text-emerald-700"}`}>
+              {saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved ✓"}
+            </span>
+            <button type="button" onClick={save} disabled={saving || !dirty} className={`${btnPrimary} ml-auto px-8 py-3 text-base disabled:opacity-50`}>
+              <Save size={17} /> Save
+            </button>
+          </div>
         </section>
-      ))}
+      </div>
       <Toast msg={msg} />
     </div>
   );

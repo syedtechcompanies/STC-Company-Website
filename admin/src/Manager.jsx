@@ -299,7 +299,14 @@ export default function Manager({ name, cfg, mode }) {
         title: data[cfg.title],
         to: `/${name}/edit/${savedId}`,
       });
-      navigate(`/${name}`, { state: { flash: { text: "Save ho gaya ✓", tone: "ok" } } });
+      if (name === "team") {
+        setItems((rows) => [...rows.filter((row) => row.id !== savedId), savedRecord].sort(sortRows));
+        setEdit(null);
+        setBaseline("");
+        flash("Save ho gaya ✓");
+      } else {
+        navigate(`/${name}`, { state: { flash: { text: "Save ho gaya ✓", tone: "ok" } } });
+      }
     } catch (err) {
       flash(`Error: ${friendlyError(err)}`, "error");
     } finally {
@@ -413,7 +420,7 @@ export default function Manager({ name, cfg, mode }) {
   if (loading) return <LoadingCard />;
   if (loadError) return <ErrorCard message={loadError} onRetry={retryLoad} />;
 
-  if (edit) {
+  if (edit && name !== "team") {
     const projectEditor = name === "projects";
     const featureGroupsField = cfg.fields.find((field) => field.key === "featureGroups");
     const featureRowsField = featureGroupsField?.fields.find((field) => field.key === "features");
@@ -428,12 +435,12 @@ export default function Manager({ name, cfg, mode }) {
     const activeGroup = featureGroups[activeGroupIndex] || { features: [] };
     const features = Array.isArray(activeGroup.features) ? activeGroup.features : [];
     const editorTabs = [
-      { id: "main", title: "Project Overview", description: "Project name, category, year, status, description and live website link" },
-      { id: "media", title: "Images & Video", description: "Cover image, up to four project screenshots and demo video" },
-      ...Array.from({ length: 4 }, (_, index) => ({ id: `key-${index}`, title: `Project Highlights ${index + 1}`, description: "Highlight titles, descriptions and the section image shown on the website" })),
+      { id: "main", title: "Details" },
+      { id: "media", title: "Pictures" },
+      ...Array.from({ length: 4 }, (_, index) => ({ id: `key-${index}`, title: `Highlights ${index + 1}` })),
     ];
     const activeEditorTab = editorTabs.find((tab) => tab.id === editTab) || editorTabs[0];
-    const isProjectEditing = projectEditing || editingProjectTab === editTab;
+    const isProjectEditing = true;
 
     const cancelProjectEdit = () => {
       if (edit.id && baseline) {
@@ -601,38 +608,25 @@ export default function Manager({ name, cfg, mode }) {
     return (
       <>
         <form onSubmit={submitEditor} className={projectEditor ? "flex flex-col gap-4" : `${cardCls} p-5 md:p-6`} noValidate>
-          <div className={`${projectEditor ? `${cardCls} px-5 py-3.5` : "pb-4 mb-5 border-b border-[#d9e5ec]"} flex items-center justify-between gap-3 flex-wrap`}>
+          <div className={`${projectEditor ? `${cardCls} px-5 py-3` : "pb-4 mb-5 border-b border-[#d9e5ec]"} flex items-center justify-between gap-3 flex-wrap`}>
             <div className="flex items-center gap-3">
-              <Link to={`/${name}`} onClick={guardLink} className={iconBtn} aria-label="Wapas list par" title="Back">
-                <ArrowLeft size={16} />
+              <Link to={`/${name}`} onClick={guardLink} className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-4 py-2 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
+                <ArrowLeft size={16} aria-hidden="true" /> Back
               </Link>
               <div>
                 <h2 className="text-base font-bold">
                   {edit.id ? `Edit ${cfg.singular || cfg.label}` : `New ${cfg.singular || cfg.label}`}
                 </h2>
-                <span className={`text-xs ${muted}`}>
-                  {projectEditor ? <>Stored in <code className="rounded bg-[#f4f8fa] px-1.5 py-0.5 text-[11px]">projects/{edit.id || "new"}</code>. {edit.id ? "Save each section separately." : "Complete the sections, then save the new project."}</> : `${cfg.label} details neeche fill karein`}
-                  {dirty && <b className="ml-2 text-amber-800">• Unsaved changes</b>}
-                </span>
               </div>
             </div>
 
-            <div className="flex gap-2">
-              <Link to={`/${name}`} onClick={guardLink} className={btnGhost}>
-                Cancel
-              </Link>
-              {(!projectEditor || !edit.id) && (
-                <button className={btnPrimary} disabled={saving || (projectEditor && !projectEditing)}>
-                  <Save size={15} /> {saving ? "Saving…" : projectEditor ? "Save Project" : "Save"}
-                </button>
-              )}
-            </div>
           </div>
 
           {projectEditor ? (
             <div className="flex flex-col gap-4 lg:flex-row">
               <div role="tablist" aria-label="Project editor sections" className={`${cardCls} p-2 flex flex-row lg:flex-col gap-1 overflow-x-auto lg:w-56 shrink-0`}>
-                {editorTabs.map((tab) => (
+                <p className="px-3 pt-2 pb-1 text-lg font-bold">Project</p>
+                  {editorTabs.map((tab, i) => (
                   <button
                     key={tab.id}
                     id={`project-tab-${tab.id}`}
@@ -648,7 +642,7 @@ export default function Manager({ name, cfg, mode }) {
                       editTab === tab.id ? "bg-[#2d5a6f] text-white" : `${muted} hover:bg-[#f4f8fa]`
                     }`}
                   >
-                    <ChevronRight size={14} aria-hidden="true" className={editTab === tab.id ? "opacity-100" : "opacity-0"} />
+                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${editTab === tab.id ? "bg-white text-[#2d5a6f]" : "bg-[#e3eff5] text-[#2d5a6f]"}`}>{i + 1}</span>
                     {tab.title}
                   </button>
                 ))}
@@ -661,26 +655,8 @@ export default function Manager({ name, cfg, mode }) {
                 className={`${cardCls} p-5 md:p-6 flex-1 min-w-0`}
               >
                 <div className="pb-4 mb-5 border-b border-[#d9e5ec]">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-bold">{activeEditorTab.title}</h3>
-                        {isProjectEditing
-                          ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">Editing</span>
-                          : <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900">View mode</span>}
-                      </div>
-                      <p className={`mt-0.5 text-xs ${muted}`}>{activeEditorTab.description}</p>
-                    </div>
-                    {!isProjectEditing && edit.id && <button type="button" onClick={() => setEditingProjectTab(editTab)} className={`${btnPrimary} sm:ml-auto`}><Pencil size={15} /> Edit {activeEditorTab.title}</button>}
-                    {isProjectEditing && edit.id && (
-                      <div className="flex flex-wrap gap-2 sm:ml-auto">
-                        <button type="button" onClick={cancelProjectEdit} disabled={saving} className={btnGhost}><X size={15} /> Cancel edit</button>
-                        <button type="button" onClick={saveProjectSection} disabled={saving} className={btnPrimary}><Save size={15} /> {saving ? "Saving…" : `Save ${activeEditorTab.title}`}</button>
-                      </div>
-                    )}
-                  </div>
+                  <h3 className="text-lg font-bold">{activeEditorTab.title}</h3>
                 </div>
-
                 {editTab === "main" && (
                   <fieldset disabled={!isProjectEditing || saving} aria-label="Project details" className="grid min-w-0 grid-cols-1 gap-4 disabled:opacity-75 md:grid-cols-2">
                     {mainFields.map((f) => (
@@ -700,7 +676,6 @@ export default function Manager({ name, cfg, mode }) {
                 {editTab.startsWith("key-") && (
                   <fieldset disabled={!isProjectEditing || saving} aria-label={`Project highlights section ${activeGroupIndex + 1}`} className="min-w-0 disabled:opacity-75">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                      <p className={`text-xs ${muted}`}>Add up to three highlights. One section image is shared across its highlights.</p>
                       <span className={`text-xs font-semibold ${muted}`}>{features.length} of {featureRowsField?.maxItems || 3}</span>
                     </div>
                     {removedLegacyFeatureCount > 0 && (
@@ -712,7 +687,7 @@ export default function Manager({ name, cfg, mode }) {
                     <div className="flex flex-col gap-3">
                       {features.map((feature, index) => (
                         <div key={index} className="flex flex-col gap-2">
-                          <section className="rounded-xl border border-dashed border-[#d9e5ec] bg-[#f4f8fa] p-3.5">
+                          <section className="rounded-xl border border-dashed border-[#d9e5ec] bg-[#f4f8fa] p-4">
                             <div className="flex items-center justify-between gap-2">
                               <button
                                 type="button"
@@ -727,7 +702,7 @@ export default function Manager({ name, cfg, mode }) {
                                 type="button"
                                 onClick={() => removeFeature(activeGroupIndex, index)}
                                 disabled={features.length <= 1}
-                                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-200 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                                 aria-label={`Highlight ${index + 1} remove karein`}
                               >
                                 <Trash2 size={13} /> Remove
@@ -761,7 +736,7 @@ export default function Manager({ name, cfg, mode }) {
                             <button
                               type="button"
                               onClick={() => addFeature(activeGroupIndex)}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d9e5ec] bg-white px-3 py-2 text-xs font-semibold hover:bg-[#f4f8fa]"
+                              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-3 py-2 text-xs font-semibold hover:bg-[#f4f8fa]"
                             >
                               <Plus size={14} /> Add highlight
                             </button>
@@ -774,7 +749,7 @@ export default function Manager({ name, cfg, mode }) {
                       <button
                         type="button"
                         onClick={() => addFeature(activeGroupIndex)}
-                        className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#d9e5ec] bg-white px-3 py-1.5 text-xs font-semibold hover:bg-[#f4f8fa]"
+                        className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-3 py-2 text-xs font-semibold hover:bg-[#f4f8fa]"
                       >
                         <Plus size={14} /> Add highlight
                       </button>
@@ -829,9 +804,9 @@ export default function Manager({ name, cfg, mode }) {
 
   return (
     <>
-      <div className={`${cardCls} flex flex-col gap-3 mb-4 px-4.5 py-3.5`}>
+      <div className={`${cardCls} flex flex-col gap-3 mb-4 px-5 py-3`}>
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className={`order-1 flex items-center gap-2 bg-[#f4f8fa] border border-[#d9e5ec] rounded-xl px-3 py-1.5 ${muted}`}>
+          <div className={`order-1 flex items-center gap-2 bg-[#f4f8fa] border border-[#d9e5ec] rounded-full px-4 py-2.5 ${muted}`}>
             <Search size={15} aria-hidden="true" />
             <input
               type="search"
@@ -843,32 +818,21 @@ export default function Manager({ name, cfg, mode }) {
             />
           </div>
 
-          <div className="order-2 flex flex-wrap items-center justify-end gap-2.5">
-            {name === "projects" && LEGACY_COLLECTIONS.projects?.length > 0 && (
-              <button
-                type="button"
-                onClick={importLegacy}
-                disabled={importing}
-                className={`${btnGhost} px-3`}
-                title="Hardcoded website project data ko Firestore Admin mein import karein"
-              >
-                <Download size={15} />
-                <span className="hidden sm:inline">{importing ? "Importing…" : "Import website projects"}</span>
-                <span className="sm:hidden">{importing ? "Importing…" : "Import projects"}</span>
-                {!importing && <span>({LEGACY_COLLECTIONS.projects.length})</span>}
+          <div className="order-2 flex flex-wrap items-center justify-end gap-3">
+            {name === "team" ? (
+              <button type="button" onClick={() => { setEdit({}); setBaseline("{}"); }} className={btnPrimary}>
+                <Plus size={16} /> Add {cfg.singular || cfg.label}
               </button>
+            ) : (
+              <Link to={`/${name}/new`} onClick={guardLink} className={btnPrimary}>
+                <Plus size={16} /> Add {cfg.singular || cfg.label}
+              </Link>
             )}
-            <span className={`text-xs font-semibold ${muted} bg-[#f4f8fa] px-2.5 py-1 rounded-full`}>
-              {shown.length} of {items.length}
-            </span>
-            <Link to={`/${name}/new`} onClick={guardLink} className={btnPrimary}>
-              <Plus size={16} /> Add {cfg.singular || cfg.label}
-            </Link>
           </div>
         </div>
 
         {filterOptions.length > 1 && (
-          <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-[#d9e5ec]">
+          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#d9e5ec]">
             {filterOptions.map((opt) => (
               <button
                 key={opt}
@@ -904,47 +868,62 @@ export default function Manager({ name, cfg, mode }) {
                   <Download size={16} /> {importing ? "Import ho raha hai…" : "Import current website data"}
                 </button>
               )}
-              <Link to={`/${name}/new`} className={btnPrimary}>
-                <Plus size={16} /> Add {cfg.singular || cfg.label}
-              </Link>
+              {name === "team" ? (
+                <button type="button" onClick={() => { setEdit({}); setBaseline("{}"); }} className={btnPrimary}>
+                  <Plus size={16} /> Add {cfg.singular || cfg.label}
+                </button>
+              ) : (
+                <Link to={`/${name}/new`} className={btnPrimary}>
+                  <Plus size={16} /> Add {cfg.singular || cfg.label}
+                </Link>
+              )}
             </div>
           )}
         </div>
       ) : (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="flex flex-col gap-3">
           {shown.map((it) => {
             const link = safeUrl(it.link);
             return (
-              <li key={it.id} className={`${cardCls} flex items-center gap-3.5 px-4 py-3 flex-wrap sm:flex-nowrap`}>
+              <li key={it.id} className={`${cardCls} flex items-center gap-4 px-4 py-3 flex-wrap sm:flex-nowrap transition hover:shadow-lg`}>
                 <div className="shrink-0">{thumb(it)}</div>
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <strong className="text-sm font-bold">{itemTitle(it) || "(untitled)"}</strong>
                     {cfg.badge && it[cfg.badge] && (
-                      <span className="text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full bg-[#e3eff5] text-[#2d5a6f]">{it[cfg.badge]}</span>
+                      <span className="text-[11.5px] font-semibold px-3 py-1 rounded-full bg-[#e3eff5] text-[#2d5a6f]">{it[cfg.badge]}</span>
                     )}
                   </div>
-                  {cfg.sub && <p className={`text-xs ${muted} mt-0.5 truncate`}>{it[cfg.sub] || "—"}</p>}
-                  {normalizeOrder(it.order) !== null && <span className={`text-[11px] ${muted}`}>Order #{it.order}</span>}
+                  {cfg.sub && <p className={`text-xs ${muted} mt-1 truncate`}>{it[cfg.sub] || "—"}</p>}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   {link && (
                     <a className={iconBtn} href={link} target="_blank" rel="noreferrer" aria-label="Link kholein" title="Open link">
                       <ExternalLink size={15} />
                     </a>
                   )}
-                  <Link
-                    to={`/${name}/edit/${it.id}`}
-                    onClick={guardLink}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d9e5ec] bg-white text-xs font-semibold hover:bg-[#f4f8fa]"
-                  >
-                    <Pencil size={14} /> Edit
-                  </Link>
+                  {name === "team" ? (
+                    <button
+                      type="button"
+                      onClick={() => { setEdit(it); setBaseline(JSON.stringify(it)); }}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#d9e5ec] bg-white text-xs font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer"
+                    >
+                      <Pencil size={14} /> Edit
+                    </button>
+                  ) : (
+                    <Link
+                      to={`/${name}/edit/${it.id}`}
+                      onClick={guardLink}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#d9e5ec] bg-white text-xs font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95"
+                    >
+                      <Pencil size={14} /> Edit
+                    </Link>
+                  )}
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-red-200 bg-white text-red-700 shadow-sm transition hover:bg-red-50 active:scale-95 cursor-pointer"
                     onClick={() => setConfirmItem(it)}
                     aria-label={`${itemTitle(it) || "Item"} delete karein`}
                     title="Delete"
@@ -956,6 +935,35 @@ export default function Manager({ name, cfg, mode }) {
             );
           })}
         </ul>
+      )}
+
+      {name === "team" && edit && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-label={edit.id ? "Edit Team Member" : "Add Team Member"}>
+          <form onSubmit={save} noValidate className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-6">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <h2 className="text-lg font-bold">{edit.id ? "Edit Team Member" : "Add Team Member"}</h2>
+              <button type="button" aria-label="Close" onClick={() => { if (confirmLeave()) { setEdit(null); setBaseline(""); } }} className="grid h-9 w-9 place-items-center rounded-full border border-[#d9e5ec] bg-white text-[#4f6977] transition hover:bg-[#f4f8fa] active:scale-95 cursor-pointer">
+                <X size={17} />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {cfg.fields.map((f) => (
+                <FieldRow key={f.key} f={f} value={edit[f.key]} onChange={(v) => setEdit((cur) => ({ ...cur, [f.key]: v }))} />
+              ))}
+            </div>
+            <div className="mt-6 flex items-center gap-3">
+              <span className={`text-sm font-bold ${dirty ? "text-amber-800" : "text-emerald-700"}`}>
+                {saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved ✓"}
+              </span>
+              <button type="button" onClick={() => { if (confirmLeave()) { setEdit(null); setBaseline(""); } }} className="ml-auto rounded-full border border-[#d9e5ec] bg-white px-5 py-2.5 text-sm font-bold text-[#4f6977] transition hover:bg-[#f4f8fa] active:scale-95 cursor-pointer">
+                Cancel
+              </button>
+              <button type="submit" disabled={saving || !dirty} className={`${btnPrimary} px-8 py-3 text-base disabled:opacity-50`}>
+                <Save size={17} /> Save
+              </button>
+            </div>
+          </form>
+        </div>
       )}
 
       {confirmItem && (

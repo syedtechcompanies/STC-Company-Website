@@ -58,13 +58,13 @@ export default function Login() {
         )}
 
         <div>
-          <label htmlFor="login-email" className="block font-semibold mb-1.5 text-xs">
+          <label htmlFor="login-email" className="block font-semibold mb-2 text-xs">
             Email
           </label>
           <input id="login-email" type="email" autoComplete="username" required className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div>
-          <label htmlFor="login-password" className="block font-semibold mb-1.5 text-xs">
+          <label htmlFor="login-password" className="block font-semibold mb-2 text-xs">
             Password
           </label>
           <input id="login-password" type="password" autoComplete="current-password" required className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} />

@@ -95,13 +95,7 @@ export default function InboxAdmin() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className={`${cardCls} flex items-center justify-between gap-4 px-5 py-3.5 flex-wrap`}>
-        <div>
-          <h2 className="text-base font-bold">Inbox</h2>
-          <p className={`text-xs ${muted}`}>
-            Website contact form ke messages · {unread} unread · latest 100
-          </p>
-        </div>
+      <div className="flex justify-end">
         <button type="button" onClick={load} className={btnSmall}>
           <RefreshCw size={13} /> Refresh
         </button>
@@ -116,7 +110,7 @@ export default function InboxAdmin() {
           <p className={`text-sm ${muted}`}>Jab website ka contact form submit hoga to message yahan dikhega.</p>
         </div>
       ) : (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="flex flex-col gap-3">
           {rows.map((row) => {
             const expanded = open === row.id;
             const isUnread = row.read !== true;
@@ -154,11 +148,11 @@ export default function InboxAdmin() {
                     <div className="flex gap-2 flex-wrap">
                       {row.email && (
                         <a className={btnSmall} href={`mailto:${encodeURIComponent(row.email).replace(/%40/g, "@")}`}>
-                          <Mail size={13} /> Reply by email
+                          <Mail size={13} /> Reply
                         </a>
                       )}
                       <button type="button" className={btnSmall} onClick={() => setRead(row, !(row.read === true))}>
-                        <MailOpen size={13} /> {row.read === true ? "Unread karo" : "Read mark karo"}
+                        <MailOpen size={13} /> {row.read === true ? "Mark Unread" : "Mark Read"}
                       </button>
                     </div>
                   </div>

@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Film, Image as ImageIcon, Plus, Trash2, UploadCloud, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Film, Link2, Plus, Trash2, UploadCloud, X } from "lucide-react";
 import { ACCEPT, uploadFile } from "./cloudinary";
 import { uploadEnded, uploadStarted } from "./guard";
 import { thumbUrl, videoPoster } from "./lib/utils";
 
 export const inputCls =
-  "w-full px-3 py-2.5 border border-[#d9e5ec] rounded-xl text-sm bg-[#f4f8fa] text-[#1b3440] focus:outline-none focus:ring-2 focus:ring-[#2d5a6f]/30 focus:border-[#2d5a6f] focus:bg-white";
+  "w-full px-4 py-3 border border-[#d9e5ec] rounded-2xl text-[15px] bg-white text-[#1b3440] placeholder:text-[#9db4bf] transition hover:border-[#b9d2de] focus:outline-none focus:ring-2 focus:ring-[#2d5a6f]/30 focus:border-[#2d5a6f]";
 
 const MEDIA = ["image", "images", "video", "videos"];
 const GROUPED = ["images", "videos", "repeater"];
@@ -37,7 +37,7 @@ function Tags({ value, onChange, id }) {
       id={id}
       className={inputCls}
       value={s}
-      placeholder="comma, separated"
+      placeholder="comma laga kar likhein"
       onChange={(e) => {
         setS(e.target.value);
         if (!e.target.value.endsWith(",") && !e.target.value.endsWith(" ")) commit(e.target.value);
@@ -54,6 +54,8 @@ function Media({ f, value, onChange, id }) {
   const [pct, setPct] = useState(null);
   const [errs, setErrs] = useState([]);
   const [over, setOver] = useState(false);
+  const [showLink, setShowLink] = useState(false);
+  const [linkText, setLinkText] = useState("");
   const inputRef = useRef(null);
   // Uploads take seconds; always commit against the newest value/onChange, never a stale render.
   const latest = useRef({ value, onChange });
@@ -98,18 +100,18 @@ function Media({ f, value, onChange, id }) {
   return (
     <div>
       {arr.length > 0 && (
-        <div className="flex gap-2.5 flex-wrap mb-2.5">
+        <div className="flex gap-3 flex-wrap mb-3">
           {arr.map((u, i) => (
             <div key={`${u}-${i}`} className="relative">
               {kind === "video" ? (
-                <video src={u} poster={videoPoster(u, 320) || undefined} controls preload="none" className="w-40 h-27 object-cover rounded-xl bg-black block" />
+                <video src={u} poster={videoPoster(u, 320) || undefined} controls preload="none" className="w-64 h-40 object-cover rounded-xl bg-black block" />
               ) : (
                 <img
                   src={f.fit === "contain" ? u : thumbUrl(u, 320)}
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className={`w-40 h-27 rounded-xl block ${f.fit === "contain" ? "object-contain bg-white p-2" : "object-cover bg-[#e3eff5]"}`}
+                  className={`w-64 h-40 rounded-xl block ${f.fit === "contain" ? "object-contain bg-white p-2" : "object-cover bg-[#e3eff5]"}`}
                 />
               )}
               <button
@@ -126,6 +128,7 @@ function Media({ f, value, onChange, id }) {
         </div>
       )}
 
+      {(multi || arr.length === 0) && (
       <label
         className={`block border-2 border-dashed rounded-xl p-4 text-center cursor-pointer mb-2 transition-colors focus-within:ring-2 focus-within:ring-[#2d5a6f]/40 ${
           over ? "border-[#2d5a6f] bg-[#e3eff5] text-[#2d5a6f]" : "border-[#d9e5ec] bg-[#f4f8fa] text-[#4f6977] hover:border-[#2d5a6f]"
@@ -153,7 +156,7 @@ function Media({ f, value, onChange, id }) {
         />
         {busy ? (
           <>
-            <div className="h-2 bg-[#d9e5ec] rounded-full overflow-hidden mb-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+            <div className="h-2 bg-[#d9e5ec] rounded-full overflow-hidden mb-2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
               <i className="block h-full bg-[#2d5a6f] transition-all" style={{ width: `${pct}%` }} />
             </div>
             <small>Uploading {pct}%</small>
@@ -162,24 +165,56 @@ function Media({ f, value, onChange, id }) {
           <span className="inline-flex items-center gap-2 font-medium text-sm">
             {kind === "video" ? <Film size={16} /> : <UploadCloud size={16} />}
             <span>
-              {kind === "video" ? "Video" : "Image"}
-              {atLimit ? "Maximum images reached" : `${multi ? " (multiple)" : ""} chuno ya yahan drop karo`}
+              {atLimit
+                ? "Full ho gaya"
+                : kind === "video"
+                  ? arr.length ? "Change Video" : "Add Video"
+                  : arr.length && !multi ? "Change Picture" : "Add Picture"}
             </span>
           </span>
         )}
       </label>
-      {multi && Number.isFinite(maxItems) && <p className="mb-2 text-xs text-[#4f6977]">{arr.length} of {maxItems} images selected</p>}
-
-      {!multi && (
-        <div className="flex items-center gap-2 text-[#4f6977]">
-          <ImageIcon size={15} className="shrink-0" aria-hidden="true" />
+      )}
+      {!multi && arr.length > 0 && (
+        <label className="mb-2 inline-flex items-center justify-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-5 py-2.5 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
+          <input ref={inputRef} type="file" className="sr-only" disabled={busy} accept={ACCEPT[kind]} onChange={(e) => pick(e.target.files)} />
+          {busy ? `Uploading ${pct}%` : kind === "video" ? "Change Video" : "Change Picture"}
+        </label>
+      )}
+      {!multi && !showLink && (
+        <button
+          type="button"
+          onClick={() => { setLinkText(value ?? ""); setShowLink(true); }}
+          className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-5 py-2.5 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer"
+        >
+          <Link2 size={16} aria-hidden="true" /> Paste Link
+        </button>
+      )}
+      {!multi && showLink && (
+        <div className="flex flex-wrap items-center gap-2">
           <input
             id={id}
-            className={inputCls}
-            placeholder={`ya ${kind} URL paste karo (https://...)`}
-            value={value ?? ""}
-            onChange={(e) => onChange(e.target.value)}
+            autoFocus
+            className={`${inputCls} min-w-0 flex-1`}
+            placeholder="https://..."
+            value={linkText}
+            onChange={(e) => setLinkText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onChange(linkText.trim()); setShowLink(false); } }}
           />
+          <button
+            type="button"
+            onClick={() => { onChange(linkText.trim()); setShowLink(false); }}
+            className="rounded-full bg-[#2d5a6f] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#214556] active:scale-95 cursor-pointer"
+          >
+            Use Link
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowLink(false)}
+            className="rounded-full border border-[#d9e5ec] bg-white px-4 py-2.5 text-sm font-bold text-[#4f6977] transition hover:bg-[#f4f8fa] active:scale-95 cursor-pointer"
+          >
+            Cancel
+          </button>
         </div>
       )}
       {errs.length > 0 && (
@@ -211,21 +246,21 @@ function Repeater({ f, value, onChange }) {
   return (
     <div>
       {rows.map((r, i) => (
-        <div key={i} className="border border-dashed border-[#d9e5ec] bg-[#f4f8fa] rounded-xl p-3.5 mb-2.5">
-          <div className="flex items-center justify-between mb-2.5 text-xs gap-2">
-            <strong>
-              {f.label} #{i + 1}
+        <div key={i} className="border border-dashed border-[#d9e5ec] bg-[#f4f8fa] rounded-xl p-4 mb-3">
+          <div className="flex items-center justify-between mb-3 text-xs gap-2">
+            <strong className="truncate text-sm">
+              {Object.values(r || {}).find((v) => typeof v === "string" && v.trim()) || `${f.label} ${i + 1}`}
             </strong>
             <div className="flex items-center gap-1">
-              <button type="button" aria-label="Upar karo" disabled={i === 0} onClick={() => move(i, -1)} className="p-1.5 rounded-lg border border-[#d9e5ec] bg-white disabled:opacity-40 cursor-pointer">
+              <button type="button" aria-label="Upar karo" disabled={i === 0} onClick={() => move(i, -1)} className="p-2 rounded-full border border-[#d9e5ec] bg-white disabled:opacity-40 cursor-pointer">
                 <ArrowUp size={13} />
               </button>
-              <button type="button" aria-label="Neeche karo" disabled={i === rows.length - 1} onClick={() => move(i, 1)} className="p-1.5 rounded-lg border border-[#d9e5ec] bg-white disabled:opacity-40 cursor-pointer">
+              <button type="button" aria-label="Neeche karo" disabled={i === rows.length - 1} onClick={() => move(i, 1)} className="p-2 rounded-full border border-[#d9e5ec] bg-white disabled:opacity-40 cursor-pointer">
                 <ArrowDown size={13} />
               </button>
               <button
                 type="button"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 cursor-pointer"
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-red-200 text-red-700 hover:bg-red-50 cursor-pointer"
                 onClick={() => update((cur) => cur.filter((_, j) => j !== i))}
               >
                 <Trash2 size={13} /> Remove
@@ -241,7 +276,7 @@ function Repeater({ f, value, onChange }) {
       ))}
       <button
         type="button"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d9e5ec] bg-white text-xs font-semibold hover:bg-[#f4f8fa] cursor-pointer"
+        className="flex w-full items-center justify-center gap-2 px-3 py-3 rounded-xl border-2 border-dashed border-[#d9e5ec] bg-white text-sm font-bold text-[#2d5a6f] hover:bg-[#f4f8fa] cursor-pointer"
         onClick={() => update((cur) => [...cur, {}])}
       >
         <Plus size={14} /> Add {f.label}
@@ -253,7 +288,7 @@ function Repeater({ f, value, onChange }) {
 export default function Field({ f, value, onChange, id }) {
   switch (f.type) {
     case "textarea":
-      return <textarea id={id} rows={4} maxLength={f.maxLength} className={inputCls} placeholder={f.placeholder} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
+      return <textarea id={id} rows={f.maxLength && f.maxLength <= 200 ? 2 : 4} maxLength={f.maxLength} className={inputCls} placeholder={f.placeholder} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
     case "number":
       return (
         <input
@@ -269,7 +304,7 @@ export default function Field({ f, value, onChange, id }) {
     case "select":
       return (
         <select id={id} className={inputCls} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
-          <option value="">Select {f.label}…</option>
+          <option value="">Choose…</option>
           {(f.options || []).map((o) => {
             const option = typeof o === "string" ? { value: o, label: o } : o;
             return <option key={option.value} value={option.value}>{option.label}</option>;
@@ -290,7 +325,7 @@ export default function Field({ f, value, onChange, id }) {
   }
 }
 
-const labelCls = "block font-semibold text-xs";
+const labelCls = "block font-bold text-sm text-[#1b3440]";
 
 /** Label + control with a real label association, required marker and character counter. */
 export function FieldRow({ f, value, onChange, nested = false }) {
@@ -298,11 +333,10 @@ export function FieldRow({ f, value, onChange, nested = false }) {
   const labelId = `${id}-label`;
   const grouped = GROUPED.includes(f.type);
   const wide = !nested && isWide(f);
-  const counter = f.maxLength && typeof value === "string" ? `${value.length}/${f.maxLength}` : null;
 
   return (
     <div className={wide ? "md:col-span-2" : ""}>
-      <div className="flex items-baseline justify-between gap-2 mb-1.5">
+      <div className="flex items-baseline justify-between gap-2 mb-2">
         {grouped ? (
           <span id={labelId} className={labelCls}>
             {f.label}
@@ -314,7 +348,6 @@ export function FieldRow({ f, value, onChange, nested = false }) {
             {f.required && <span aria-hidden="true" className="text-red-700"> *</span>}
           </label>
         )}
-        {counter && <span className="text-[11px] text-[#4f6977]">{counter}</span>}
       </div>
       <div role={grouped ? "group" : undefined} aria-labelledby={grouped ? labelId : undefined}>
         <Field f={f} id={id} value={value} onChange={onChange} />

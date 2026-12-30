@@ -46,7 +46,7 @@ project/
         ├── auth.jsx / Login.jsx <- Firebase Auth
         ├── guard.js / activity.js / ui.jsx / lib/utils.js <- shared helpers
         ├── Dashboard.jsx     <- KPI cards, grouped sections, recent activity
-        ├── schema.js         <- SAB sections yahan define hain
+        ├── schema.jsx         <- SAB sections yahan define hain
         ├── Manager.jsx       <- generic CRUD (list / add / edit / delete)
         ├── Field.jsx         <- input types (text, image, repeater...)
         ├── firebase.js       <- Firebase init
@@ -92,7 +92,7 @@ VITE_CLOUDINARY_PRESET=
 
 ## 5. CRUD Flow (har section ka same)
 
-`schema.js` ki ek entry se `Manager.jsx` khud list + form banata hai.
+`schema.jsx` ki ek entry se `Manager.jsx` khud list + form banata hai.
 
 ```mermaid
 flowchart TD
@@ -205,7 +205,7 @@ flowchart TD
 
 ## 9. Naya Section Add Karna
 
-`admin/src/schema.js` mein ek entry:
+`admin/src/schema.jsx` mein ek entry:
 
 ```js
 branches: { label: "Branches", title: "city", sub: "phone", fields: [

@@ -130,23 +130,12 @@ export default function PublicImagesAdmin() {
 
   return (
     <div className="flex flex-col gap-4">
-      <section className={`${cardCls} flex flex-wrap items-center justify-between gap-3 p-5`}>
-        <div>
-          <h2 className="text-base font-bold">Public Images</h2>
-          <p className={`mt-1 text-xs ${muted}`}>Image choose karke crop karein, phir us card ka Save button dabayein.</p>
-          <p className={`mt-1 text-xs ${muted}`}>{changedCount ? `${changedCount} unsaved image${changedCount === 1 ? "" : "s"}` : "All images saved"}</p>
-        </div>
-        <button type="button" onClick={load} disabled={!!savingId || !!uploadingId} className="inline-flex items-center gap-1.5 rounded-xl border border-[#d9e5ec] bg-white px-3 py-2 text-sm font-semibold hover:bg-[#f4f8fa] disabled:opacity-50"><RefreshCw size={15}/> Reload</button>
-      </section>
-
       {imageGroups.map((group) => <section key={group.name} className="flex flex-col gap-3">
         <div className="flex items-end justify-between gap-3 px-1">
           <div>
             <h3 className="text-base font-bold text-[#1b3440]">{group.name}</h3>
-            {group.name === "Technology Strip" && <p className={`mt-1 text-xs ${muted}`}>Website ke “Built with the right technology” marquee ke tamam logos yahan se edit hote hain.</p>}
-          </div>
-          <span className={`text-xs ${muted}`}>{group.slots.length} image{group.slots.length === 1 ? "" : "s"}</span>
-        </div>
+                      </div>
+                  </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {group.slots.map((slot) => {
           const value = draft[slot.id] ?? slot.path;
@@ -168,22 +157,20 @@ export default function PublicImagesAdmin() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-sm font-bold text-[#1b3440]">{slot.name}</h3>
-                  <p className={`mt-1 text-xs ${muted}`}>Aspect ratio {ratio.toFixed(2)}:1</p>
-                </div>
+                                  </div>
                 <span className={`inline-flex shrink-0 items-center gap-1 text-xs font-semibold ${isDirty ? "text-amber-700" : isStored ? "text-emerald-700" : "text-[#4f6977]"}`}>
                   <CheckCircle2 size={14}/>{isDirty ? "Unsaved" : isStored ? "Updated" : "Default"}
                 </span>
               </div>
-              <p className={`-mt-2 text-xs ${muted}`}>{slot.usage}</p>
-
+              
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => { selectedSlotRef.current = slot; fileInputRef.current?.click(); }}
                   disabled={!!savingId || !!uploadingId}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#d9e5ec] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#1b3440] hover:bg-[#f4f8fa] disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-5 py-2.5 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer disabled:opacity-50"
                 >
-                  <ImagePlus size={17}/> Choose and crop
+                  <ImagePlus size={16}/> Change Picture
                 </button>
                 <button type="button" onClick={() => saveImage(slot)} disabled={!isDirty || !!savingId || !!uploadingId} className={`${btnPrimary} min-w-24`}>
                   <Save size={15}/>{savingId === slot.id ? "Saving..." : "Save"}
@@ -191,7 +178,7 @@ export default function PublicImagesAdmin() {
               </div>
 
               <details className="text-xs text-[#4f6977]">
-                <summary className="w-fit cursor-pointer select-none">Paste image URL</summary>
+                <summary className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-5 py-2.5 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer disabled:opacity-50 list-none">Paste Link</summary>
                 <input
                   type="url"
                   value={value}
