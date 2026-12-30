@@ -8,10 +8,10 @@ export default function Member() {
   return (
     <>
       <SEO
-        title="Our Team | Syed Tech Company"
-        description="Meet the people behind Syed Tech Company."
+        title="Our Team | Syed Tech Companies"
+        description="Meet the people behind Syed Tech Companies."
         url="https://www.syedtechcompanies.com/team"
-        siteName="Syed Tech Company"
+        siteName="Syed Tech Companies"
       />
       <TeamSection members={members} isPage />
     </>

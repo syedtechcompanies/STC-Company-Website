@@ -19,6 +19,7 @@ async function discoverStaticPaths() {
     const routePath = match[1];
     if (
       routePath !== '*' &&
+      routePath !== '/projectlayout' &&
       !routePath.includes('*') &&
       !routePath.includes(':')
     ) {

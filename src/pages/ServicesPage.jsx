@@ -10,16 +10,16 @@ const ServicesPage = () => {
     <>
       {/* ✅ SEO Component - Complete SEO for Services Page */}
       <SEO
-        title="Software & Digital Services | Syed Tech Company"
-        description="Syed Tech Company provides web and mobile app development, custom software, UI/UX design, and digital product services."
-        keywords="Syed Tech Company services, software development, web development, mobile app development, custom software, UI UX design, digital products"
+        title="Software & Digital Services | Syed Tech Companies"
+        description="Syed Tech Companies provides web and mobile app development, custom software, UI/UX design, and digital product services."
+        keywords="Syed Tech Companies services, software development, web development, mobile app development, custom software, UI UX design, digital products"
         url="https://www.syedtechcompanies.com/services"
         image="https://www.syedtechcompanies.com/stc-logo.png"
         imageWidth="1200"
         imageHeight="630"
-        siteName="Syed Tech Company"
+        siteName="Syed Tech Companies"
         locale="en_US"
-        author="Syed Tech Company"
+        author="Syed Tech Companies"
         city="Bannu"
         region="PK-KP"
         twitterCard="summary_large_image"

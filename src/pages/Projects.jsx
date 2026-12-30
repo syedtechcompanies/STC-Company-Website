@@ -180,16 +180,16 @@ function Projects() {
   return (
     <>
       <SEO
-        title="Projects | Syed Tech Company"
-        description="Explore software, web, mobile, and digital product projects by Syed Tech Company."
-        keywords="Syed Tech Company projects, software portfolio, web development, custom software, mobile apps, digital products"
+        title="Projects | Syed Tech Companies"
+        description="Explore software, web, mobile, and digital product projects by Syed Tech Companies."
+        keywords="Syed Tech Companies projects, software portfolio, web development, custom software, mobile apps, digital products"
         url="https://www.syedtechcompanies.com/projects"
         image="https://www.syedtechcompanies.com/stc-logo.png"
         imageWidth="1200"
         imageHeight="630"
-        siteName="Syed Tech Company"
+        siteName="Syed Tech Companies"
         locale="en_US"
-        author="Syed Tech Company"
+        author="Syed Tech Companies"
         city="Bannu"
         region="PK-KP"
         twitterCard="summary_large_image"

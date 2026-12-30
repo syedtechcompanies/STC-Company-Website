@@ -543,7 +543,7 @@ export const ProjectsFullData = [
 export const PROJECTS = [
   {
     id: 1,
-    name: "Syed Tech Company Website",
+    name: "Syed Tech Companies Website",
     href: "/projects/stc",
     image: ssibThunbnail,
   },

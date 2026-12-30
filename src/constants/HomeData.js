@@ -233,13 +233,13 @@ export const successStoryData = {
     list: [
         {
             name: "Syed Muneeb",
-            role: "Founder, Syed Tech Company",
+            role: "Founder, Syed Tech Companies",
             feedback:
                 "Our team is focused on delivering reliable, user-friendly digital solutions.",
         },
         {
             name: "Syed Muneeb",
-            role: "Founder, Syed Tech Company",
+            role: "Founder, Syed Tech Companies",
             feedback:
                 "We combine practical engineering with thoughtful design to make useful products.",
             avatar: "https://res.cloudinary.com/dzblxtvh9/image/upload/v1776410357/about-hero_a6dxph.webp",
@@ -253,11 +253,11 @@ export const successStoryData = {
 // FAQ SECTION
 export const FAQData = {
     heading: "Questions, answered clearly",
-    subtitle: "A practical overview of how Syed Tech Company turns ideas into dependable digital products.",
+    subtitle: "A practical overview of how Syed Tech Companies turns ideas into dependable digital products.",
     items: [
         {
             id: 1,
-            question: "What services does Syed Tech Company provide?",
+            question: "What services does Syed Tech Companies provide?",
             answer:
                 "We provide web and mobile app development, UI/UX design, branding, and custom software solutions.",
         },
@@ -293,7 +293,7 @@ export const FAQData = {
         },
         {
             id: 7,
-            question: "Where is Syed Tech Company based?",
+            question: "Where is Syed Tech Companies based?",
             answer:
                 "Our team is based in Bannu, Pakistan, and works with clients remotely as well.",
         },

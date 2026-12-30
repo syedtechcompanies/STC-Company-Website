@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, X } from "lucide-react";
+import SEO from "../services/SEO.jsx";
 import { useFirestoreCollection } from "../lib/firestore.js";
 
 /* ========== HOMOGRAPHY ========== */
@@ -353,6 +354,11 @@ export default function ProjectDetails() {
       className="min-h-screen bg-white pt-20 sm:pt-24"
       style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
     >
+      <SEO
+        title={`${project.name || "Project"} | Syed Tech Companies`}
+        description={project.description || "A project by Syed Tech Companies."}
+        url={`https://www.syedtechcompanies.com${window.location.pathname}`}
+      />
       <div className="mx-auto max-w-[1100px] px-5 sm:px-8 lg:px-10">
         <button
           onClick={() => navigate("/projects")}

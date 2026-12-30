@@ -14,6 +14,7 @@ import { ArrowBtn } from "../components/UI/ArrowBtn.jsx";
 import CTASection from "../components/sections/Cta.jsx";
 import useInView from "../hooks/useInView";
 import HeroCarousel from "../components/common/Carousel.jsx";
+import SEO from "../services/SEO.jsx";
 import { useFirestoreCollection } from "../lib/firestore.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -381,6 +382,11 @@ const ServiceDetails = () => {
 
   return (
     <div className="bg-white">
+      <SEO
+        title={`${service.title} | Syed Tech Companies`}
+        description={service.subtitle || "Services by Syed Tech Companies."}
+        url={`https://www.syedtechcompanies.com${window.location.pathname}`}
+      />
       <DetailHero
         title={service.title}
         subtitle={service.subtitle}

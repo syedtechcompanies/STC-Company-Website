@@ -18,13 +18,13 @@ const ContactPage = () => {
   const contactSchema = {
     "@context": "https://schema.org",
     "@type": "ContactPage",
-    name: "Contact Syed Tech Company",
+    name: "Contact Syed Tech Companies",
     description:
-      "Get in touch with Syed Tech Company about software development and digital product services.",
+      "Get in touch with Syed Tech Companies about software development and digital product services.",
     url: "https://www.syedtechcompanies.com/contact",
     mainEntity: {
       "@type": "Organization",
-      name: "Syed Tech Company",
+      name: "Syed Tech Companies",
       address: {
         "@type": "PostalAddress",
         streetAddress: content.address || undefined,
@@ -63,16 +63,16 @@ const ContactPage = () => {
   return (
     <>
       <SEO
-        title="Contact Syed Tech Company | Start a Project"
+        title="Contact Syed Tech Companies | Start a Project"
         description={content.heroSubtitle || ""}
-        keywords="contact Syed Tech Company, STC software company, software development, web development, mobile apps, digital product design"
+        keywords="contact Syed Tech Companies, STC software company, software development, web development, mobile apps, digital product design"
         url="https://www.syedtechcompanies.com/contact"
         image="https://www.syedtechcompanies.com/stc-logo.png"
         imageWidth="1200"
         imageHeight="630"
-        siteName="Syed Tech Company"
+        siteName="Syed Tech Companies"
         locale="en_US"
-        author="Syed Tech Company"
+        author="Syed Tech Companies"
         city="Bannu"
         region="PK-KP"
         twitterCard="summary_large_image"
@@ -96,7 +96,7 @@ const ContactPage = () => {
 
           <header className="mb-9 max-w-5xl">
             <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500">
-              {content.address || "Contact Syed Tech Company"}
+              {content.address || "Contact Syed Tech Companies"}
             </p>
 
             <h1 className="text-[30px] font-extrabold leading-[1.08] tracking-tight text-[#151d30] sm:text-[38px] md:whitespace-nowrap lg:text-[44px]">
@@ -176,7 +176,7 @@ const ContactPage = () => {
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`Follow Syed Tech Company on ${label}`}
+                        aria-label={`Follow Syed Tech Companies on ${label}`}
                         className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 transition-all duration-300 hover:bg-white hover:text-black"
                       >
                         <span className="text-xs font-bold">{label.slice(0, 1)}</span>
@@ -228,7 +228,7 @@ const ContactPage = () => {
             <div className="h-[260px] overflow-hidden rounded-3xl bg-white sm:h-[320px] lg:h-[360px]">
 
               {content.mapEmbedUrl && <iframe
-                title="Syed Tech Company location map - Bannu, Pakistan"
+                title="Syed Tech Companies location map - Bannu, Pakistan"
                 src={content.mapEmbedUrl}
                 className="h-full w-full border-0"
                 loading="lazy"

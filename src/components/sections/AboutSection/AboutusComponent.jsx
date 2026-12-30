@@ -20,7 +20,7 @@ const AboutusComponent = () => {
                     {publicAboutHero && (
                         <img
                             src={publicAboutHero}
-                            alt="Syed Tech Company founder in his office"
+                            alt="Syed Tech Companies founder in his office"
                             className="absolute inset-0 h-full w-full object-cover object-[82%_center] sm:scale-[1.01] sm:object-[center_25%]"
                             loading="eager"
                             fetchPriority="high"

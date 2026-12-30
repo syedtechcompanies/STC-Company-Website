@@ -59,12 +59,12 @@ const Footer = () => {
           <div>
             <Link
               to="/"
-              aria-label="Syed Tech Company home"
+              aria-label="Syed Tech Companies home"
               className="inline-flex items-center gap-4"
             >
               <img
                 src={brandLogo}
-                alt="Syed Tech Company"
+                alt="Syed Tech Companies"
                 className="h-16 w-16 shrink-0 object-contain sm:h-[76px] sm:w-[76px]"
               />
               <span className="text-5xl font-bold tracking-wide text-white sm:text-6xl">

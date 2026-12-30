@@ -34,6 +34,6 @@ export const NAV_COLUMNS = [
 
 export const FooterLists = {
     copyright: {
-        text: `© ${new Date().getFullYear()} Syed Tech Company. All rights reserved.`,
+        text: `© ${new Date().getFullYear()} Syed Tech Companies. All rights reserved.`,
     },
 };

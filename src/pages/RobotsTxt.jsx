@@ -1,7 +1,7 @@
 import React from 'react';
 
 const RobotsTxt = () => {
-    const content = `# robots.txt for Syed Tech Company
+    const content = `# robots.txt for Syed Tech Companies
 # Generated dynamically
 
 User-agent: *

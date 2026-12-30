@@ -1,7 +1,10 @@
+import SEO from "../services/SEO.jsx";
 import { Link } from "react-router-dom";
 
 export default function NotFound() {
   return (
+    <>
+    <SEO title="Page Not Found | Syed Tech Companies" description="This page does not exist." url={`https://www.syedtechcompanies.com${window.location.pathname}`} robots="noindex, follow" isLocalBusiness={false} />
     <section className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
       <p className="text-sm font-semibold text-text-label">404</p>
       <h1 className="mt-2 text-4xl font-bold text-text-dark sm:text-5xl">Page not found</h1>
@@ -10,5 +13,6 @@ export default function NotFound() {
         Back to home
       </Link>
     </section>
+    </>
   );
 }

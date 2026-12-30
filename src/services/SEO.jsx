@@ -1,5 +1,5 @@
 // components/SEO.jsx
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { Helmet } from "react-helmet-async";
 import { usePublicImage } from "../components/common/PublicImagesProvider.jsx";
 
@@ -17,7 +17,7 @@ const SEO = ({
     imageWidth = "1200",
     imageHeight = "630",
     type = "website",
-    siteName = "Syed Tech Company",
+    siteName = "Syed Tech Companies",
     locale = "en_US",
     
     // Schema props
@@ -26,7 +26,7 @@ const SEO = ({
     breadcrumbItems = [],
     
     // Additional meta
-    author = "Syed Tech Company",
+    author = "Syed Tech Companies",
     robots = "index, follow, max-snippet:-1, max-video-preview:-1, max-image-preview:large",
     
     // Location
@@ -44,10 +44,15 @@ const SEO = ({
     const publicLogo = usePublicImage("site-logo", image);
     const imageUrl = image === DEFAULT_SITE_LOGO ? publicLogo : image;
     
+    // index.html ke default tags hatao, warna page ke apne tags override ho jate hain
+    useLayoutEffect(() => {
+        document.querySelectorAll('[data-default-seo]').forEach((el) => el.remove());
+    }, []);
+
     // ===== HELPER FUNCTIONS =====
     const generateKeywords = () => {
         const baseKeywords = [
-            "Syed Tech Company",
+            "Syed Tech Companies",
             "STC software company",
             "software development",
             "web development",
@@ -58,7 +63,7 @@ const SEO = ({
         
         if (keywords) {
             const customKeywords = Array.isArray(keywords) ? keywords : keywords.split(',').map(k => k.trim());
-            return [...baseKeywords, ...customKeywords].join(', ');
+            return [...new Set([...baseKeywords, ...customKeywords])].join(', ');
         }
         
         return baseKeywords.join(', ');
@@ -68,11 +73,11 @@ const SEO = ({
     const getLocalBusinessSchema = () => ({
         "@context": "https://schema.org",
         "@type": "Organization",
-        "name": "Syed Tech Company",
+        "name": "Syed Tech Companies",
         "alternateName": "STC",
-        "url": url,
+        "url": "https://www.syedtechcompanies.com/",
         "logo": imageUrl,
-        "description": description || "Syed Tech Company builds custom software and digital experiences for businesses.",
+        "description": description || "Syed Tech Companies builds custom software and digital experiences for businesses.",
         "address": {
             "@type": "PostalAddress",
             "addressLocality": city,
@@ -152,7 +157,7 @@ const SEO = ({
             
             {/* === Robots === */}
             <meta name="robots" content={robots} />
-            <meta name="googlebot" content="index, follow" />
+            <meta name="googlebot" content={robots} />
             
             {/* === Author & Publisher === */}
             <meta name="author" content={author} />

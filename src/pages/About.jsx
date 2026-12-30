@@ -60,18 +60,18 @@ const About = () => {
       {/* ✅ SEO Component - Complete SEO for About Page */}
       <SEO
         // Primary Meta Tags
-        title={aboutContent.seo?.metaTitle || "About Syed Tech Company (STC)"}
-        description={aboutContent.seo?.metaDescription || "Meet the team and learn how Syed Tech Company helps businesses build useful digital products and software."}
-        keywords="about Syed Tech Company, STC, software company, digital products, web development, software solutions"
+        title={aboutContent.seo?.metaTitle || "About Syed Tech Companies (STC)"}
+        description={aboutContent.seo?.metaDescription || "Meet the team and learn how Syed Tech Companies helps businesses build useful digital products and software."}
+        keywords="about Syed Tech Companies, STC, software company, digital products, web development, software solutions"
         // URL & Images
         url="https://www.syedtechcompanies.com/about"
         image={aboutContent.seo?.ogImage || "https://www.syedtechcompanies.com/stc-logo.png"}
         imageWidth="1200"
         imageHeight="630"
         // Site Info
-        siteName="Syed Tech Company"
+        siteName="Syed Tech Companies"
         locale="en_US"
-        author="Syed Tech Company"
+        author="Syed Tech Companies"
         // Location - Bannu Specific
         city="Bannu"
         region="PK-KP"
