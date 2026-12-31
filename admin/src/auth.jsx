@@ -20,13 +20,13 @@ export function authErrorMessage(err) {
     case "auth/invalid-email":
       return "Email ya password ghalat hai.";
     case "auth/too-many-requests":
-      return "Bohat zyada koshishen ho gayin. Thori der baad dobara try karein.";
+      return "Too many attempts. Try again later.";
     case "auth/network-request-failed":
-      return "Internet connection check karein.";
+      return "Check your internet connection.";
     case "auth/user-disabled":
       return "Ye account disable hai.";
     default:
-      return "Login nahi ho saka. Dobara koshish karein.";
+      return "Could not log in. Try again.";
   }
 }
 

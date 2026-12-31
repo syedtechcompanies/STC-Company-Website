@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addDoc, collection, deleteDoc, doc, getDocs, query, serverTimestamp, setDoc, where } from "firebase/firestore";
-import { ArrowLeft, ChevronDown, ChevronRight, Download, Layers, Pencil, Plus, Save, Trash2, Wrench } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Download, Layers, Pencil, Plus, Save, Trash2, Undo2, Wrench } from "lucide-react";
 import { db } from "../firebase";
 import { FieldRow } from "../Field";
 import { ConfirmDialog, ErrorCard, LoadingCard, Toast, btnDangerSmall, btnGhost, btnPrimary, btnSmall, cardCls, iconBtn, muted, useFlash } from "../ui";
@@ -74,6 +74,7 @@ const imageUrl = (value) => typeof value === "string" ? value.trim() : value?.se
 // ─── One form for both entities ───────────────────────────────────────────────
 function EntityForm({ heading, hint, fields, initial, onSave, onCancel, saving, top }) {
   const [form, setForm] = useState(initial || {});
+  const [editing, setEditing] = useState(!initial?.id);
   const baseline = useRef(JSON.stringify(initial || {}));
   const dirty = JSON.stringify(form) !== baseline.current;
   useDirtyGuard(dirty);
@@ -91,31 +92,36 @@ function EntityForm({ heading, hint, fields, initial, onSave, onCancel, saving, 
         onSave(form);
       }}
     >
-      <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-[#d9e5ec] flex-wrap">
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={cancel} className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-4 py-2 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
-            <ArrowLeft size={16} aria-hidden="true" /> Back
-          </button>
-          <div>
-            <h2 className="text-base font-bold">{heading}</h2>
-          </div>
-        </div>
-      </div>
-
-      {top?.(form, (k, v) => setForm((p) => ({ ...p, [k]: v })))}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {fields.map((f) => (
-          <FieldRow key={f.key} f={f} value={form[f.key]} onChange={(v) => setForm((p) => ({ ...p, [f.key]: v }))} />
-        ))}
-      </div>
-      <div className="sticky bottom-3 mt-6 flex items-center gap-3 rounded-2xl border border-[#d9e5ec] bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
-        <span className={`text-sm font-bold ${dirty ? "text-amber-800" : "text-emerald-700"}`}>
-          {saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved ✓"}
-        </span>
-        <button type="submit" disabled={saving || !dirty} className={`${btnPrimary} ml-auto px-8 py-3 text-base disabled:opacity-50`}>
-          <Save size={17} /> Save
+      <div className="sticky top-3 z-10 mb-5 flex w-fit items-center gap-3">
+        <button type="button" onClick={cancel} className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-4 py-2 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
+          <ArrowLeft size={16} aria-hidden="true" /> Services
         </button>
+      </div>
+
+      <fieldset disabled={!editing} className="min-w-0">
+        {top?.(form, (k, v) => setForm((p) => ({ ...p, [k]: v })))}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {fields.map((f) => (
+            <FieldRow key={f.key} f={f} value={form[f.key]} onChange={(v) => setForm((p) => ({ ...p, [f.key]: v }))} />
+          ))}
+        </div>
+      </fieldset>
+      <div className="sticky bottom-3 mt-6 ml-auto flex w-fit items-center gap-3 rounded-full border border-[#d9e5ec] bg-white/95 px-3 py-2 shadow-lg backdrop-blur">
+        {!editing ? (
+          <button type="button" onClick={() => setEditing(true)} className={`${btnPrimary} px-6 py-2.5 text-sm`}>
+            <Pencil size={15} /> Edit
+          </button>
+        ) : (
+          <>
+            {dirty && <span className="pl-2 text-sm font-bold text-amber-800">Unsaved changes</span>}
+            <button type="button" onClick={() => { setForm(JSON.parse(baseline.current)); setEditing(false); }} className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-5 py-2.5 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
+              <Undo2 size={15} /> Unsave
+            </button>
+            <button type="submit" disabled={saving} className={`${btnPrimary} px-6 py-2.5 text-sm disabled:opacity-50`}>
+              <Save size={15} /> {saving ? "Saving…" : "Save"}
+            </button>
+          </>
+        )}
       </div>
     </form>
   );
@@ -150,7 +156,7 @@ export default function ServicesAdmin() {
   // No orderBy(): Firestore silently drops documents that have no "order" field from such queries.
   const load = useCallback(async ({ silent = false } = {}) => {
     if (!db) {
-      setLoadError("Firebase connect nahi hai; data load nahi ho sakta.");
+      setLoadError("Firebase is not connected; data cannot load.");
       setLoading(false);
       return;
     }
@@ -184,8 +190,8 @@ export default function ServicesAdmin() {
         const imported = carouselImagesToImport.find((entry) => entry.category.id === category.id);
         return imported && importedIds.has(category.id) ? { ...category, coverImage: imported.image } : category;
       });
-      if (importedIds.size) flash(`${importedIds.size} existing carousel image${importedIds.size === 1 ? "" : "s"} category mein import ho gayi.`);
-      else if (importFailures) flash("Kuch carousel images import nahi ho saki. Firebase permissions check karein.", "error");
+      if (importedIds.size) flash(`${importedIds.size} existing carousel image${importedIds.size === 1 ? "" : "s"} imported into the category.`);
+      else if (importFailures) flash("Some carousel images could not be imported. Check Firebase permissions.", "error");
 
       setCachedCollection("serviceCategories", categoriesWithCarouselImages);
       setCachedCollection("services", nextServices);
@@ -210,11 +216,11 @@ export default function ServicesAdmin() {
 
   const guardWrite = () => {
     if (!db) {
-      flash("Preview mode: save karne ke liye .env mein Firebase keys dalein", "error");
+      flash("Preview mode: add Firebase keys in .env to save", "error");
       return false;
     }
     if (isUploading()) {
-      flash("Upload chal raha hai. Khatam hone ka intezar karein.", "error");
+      flash("Upload in progress. Please wait for it to finish.", "error");
       return false;
     }
     return true;
@@ -230,7 +236,7 @@ export default function ServicesAdmin() {
     const problem = validateFields(CATEGORY_FIELDS, data);
     if (problem) return flash(problem, "error");
     if (data.slug && categories.some((c) => c.id !== id && c.slug === data.slug)) {
-      return flash("Ye slug kisi aur category ka hai. Doosra slug likhein.", "error");
+      return flash("This slug belongs to another category. Use a different slug.", "error");
     }
     setSaving(true);
     try {
@@ -239,7 +245,7 @@ export default function ServicesAdmin() {
       else savedId = (await addDoc(collection(db, "serviceCategories"), { ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp() })).id;
       logActivity({ action: id ? "updated" : "created", col: "serviceCategories", id: savedId, title: data.name, to: "/services" });
       closeForm();
-      flash("Category save ho gayi ✓");
+      flash("Category saved ✓");
       await load({ silent: true });
     } catch (e) {
       flash(`Error: ${friendlyError(e)}`, "error");
@@ -255,7 +261,7 @@ export default function ServicesAdmin() {
     const data = cleanValue(rest);
     data.order = normalizeOrder(data.order);
     if (!data.categoryId || !categories.some((c) => c.id === data.categoryId)) {
-      return flash("Category chuno. Bina category ki service website par kahin nahi dikhegi.", "error");
+      return flash("Choose a category. A service without a category will not show on the website.", "error");
     }
     const problem = validateFields(SERVICE_FIELDS, data);
     if (problem) return flash(problem, "error");
@@ -267,7 +273,7 @@ export default function ServicesAdmin() {
       logActivity({ action: id ? "updated" : "created", col: "services", id: savedId, title: data.name, to: "/services" });
       setExpandedCat((p) => ({ ...p, [data.categoryId]: true }));
       closeForm();
-      flash("Service save ho gayi ✓");
+      flash("Service saved ✓");
       await load({ silent: true });
     } catch (e) {
       flash(`Error: ${friendlyError(e)}`, "error");
@@ -282,7 +288,7 @@ export default function ServicesAdmin() {
   };
 
   const importLegacyServices = async () => {
-    if (importingLegacy || !window.confirm("Purani website ke service categories aur services import karein? Existing records overwrite nahi honge.")) return;
+    if (importingLegacy || !window.confirm("Import service categories and services from the current website? Existing records will not be overwritten.")) return;
     setImportingLegacy(true);
     try {
       for (const name of ["serviceCategories", "services"]) {
@@ -295,7 +301,7 @@ export default function ServicesAdmin() {
           updatedAt: serverTimestamp(),
         })));
       }
-      flash("Purani services import ho gayi.");
+      flash("Current website services imported.");
       await load({ silent: true });
     } catch (e) {
       flash(`Import error: ${friendlyError(e)}`, "error");
@@ -308,7 +314,7 @@ export default function ServicesAdmin() {
     if (!confirmItem || deleting) return;
     if (!db) {
       setConfirmItem(null);
-      return flash("Preview mode: delete karne ke liye .env mein Firebase keys dalein", "error");
+      return flash("Preview mode: add Firebase keys in .env to delete", "error");
     }
     const { type, item } = confirmItem;
     setDeleting(true);
@@ -330,7 +336,7 @@ export default function ServicesAdmin() {
       else setServices((s) => s.filter((x) => x.id !== item.id));
       logActivity({ action: "deleted", col: type === "cat" ? "serviceCategories" : "services", id: item.id, title: item.name });
       setConfirmItem(null);
-      flash("Delete ho gaya ✓");
+      flash("Deleted ✓");
     } catch (e) {
       flash(`Error: ${friendlyError(e)}`, "error");
     } finally {
@@ -423,12 +429,12 @@ export default function ServicesAdmin() {
                   <button type="button" disabled={sectionTab === "services" && categories.length === 0} onClick={() => { if (sectionTab === "categories") { setEditCat(null); setView("cat-form"); } else { setEditSvc({ categoryId: categories[0]?.id }); setView("svc-form"); } }} className={btnPrimary}><Plus size={15}/> Add {sectionTab === "categories" ? "Category" : "Service"}</button>
                 </div>
                 {sectionTab === "categories" ? categories.length ? <ul className="flex flex-col gap-3">{categories.map((cat) => <li key={cat.id} className="flex items-center gap-3 rounded-2xl border border-[#d9e5ec] p-3 sm:p-4">
-                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#eaf1fb] text-[#3566b5]">{cat.iconEmoji && !cat.iconName ? <span className="text-xl">{cat.iconEmoji}</span> : <ServiceCategoryIcon category={cat} className="h-6 w-6" />}</div>
+                  <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-[#e3eff5] text-[#2d5a6f]">{cat.iconEmoji && !cat.iconName ? <span className="text-xl">{cat.iconEmoji}</span> : <ServiceCategoryIcon category={cat} className="h-9 w-9" />}</div>
                   <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong className="text-sm font-bold">{cat.name || "(unnamed)"}</strong><span className="rounded-full bg-[#e3eff5] px-3 py-1 text-[11px] font-semibold text-[#2d5a6f]">{services.filter((svc) => svc.categoryId === cat.id).length} services</span></div>{cat.description && <p className={`mt-1 truncate text-xs ${muted}`}>{cat.description}</p>}{cat.slug && <p className={`mt-1 text-[11px] ${muted}`}>/{cat.slug}</p>}</div>
                   <div className="flex shrink-0 items-center gap-2"><button type="button" className={btnSmall} onClick={() => { setEditCat(cat); setView("cat-form"); }}><Pencil size={13}/> Edit</button><button type="button" className={btnDangerSmall} onClick={() => askDelete("cat", cat)} aria-label={`Delete ${cat.name}`}><Trash2 size={13}/></button></div>
                 </li>)}</ul> : <div className="flex min-h-64 flex-col items-center justify-center text-center"><Layers size={35} className="text-[#2d5a6f]"/><h4 className="mt-3 font-bold">No categories yet</h4><p className={`mt-1 text-sm ${muted}`}>Add a category to organize website services.</p></div>
                   : services.length ? <div className="flex flex-col gap-5">{categories.map((cat) => { const rows = services.filter((svc) => svc.categoryId === cat.id); if (!rows.length) return null; return <section key={cat.id} aria-label={cat.name}><h4 className="mb-2 text-sm font-bold text-[#2d5a6f]">{cat.name}</h4><ul className="flex flex-col gap-3">{rows.map((svc) => <li key={svc.id} className="flex items-center gap-3 rounded-2xl border border-[#d9e5ec] p-3 sm:p-4">
-                    {svc.image ? <img src={svc.image} alt="" className="h-14 w-14 shrink-0 rounded-xl object-contain bg-white p-2"/> : <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#e3eff5] text-[#2d5a6f]"><Wrench size={20}/></div>}
+                    {svc.image ? <img src={svc.image} alt="" className="h-20 w-20 shrink-0 rounded-2xl object-cover bg-[#e3eff5]"/> : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-[#e3eff5] text-[#2d5a6f]"><Wrench size={28}/></div>}
                     <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><strong className="text-sm font-bold">{svc.name || "(unnamed)"}</strong>{svc.status && <span className={`rounded-full px-3 py-1 text-[11px] font-semibold ${statusCls(svc.status)}`}>{svc.status}</span>}</div>{svc.shortDescription && <p className={`mt-1 truncate text-xs ${muted}`}>{svc.shortDescription}</p>}{svc.order != null && <p className={`mt-1 text-[11px] ${muted}`}>Position #{svc.order}</p>}</div>
                     <div className="flex shrink-0 items-center gap-2"><button type="button" className={btnSmall} onClick={() => { setEditSvc(svc); setView("svc-form"); }}><Pencil size={13}/> Edit</button><button type="button" className={btnDangerSmall} onClick={() => askDelete("svc", svc)} aria-label={`Delete ${svc.name}`}><Trash2 size={13}/></button></div>
                   </li>)}</ul></section>; })}</div> : <div className="flex min-h-64 flex-col items-center justify-center text-center"><Wrench size={35} className="text-[#2d5a6f]"/><h4 className="mt-3 font-bold">No services yet</h4><p className={`mt-1 text-sm ${muted}`}>Add a service and assign it to a category.</p></div>}
@@ -436,7 +442,7 @@ export default function ServicesAdmin() {
           </div>
         </div>
       )}
-      {confirmItem && <ConfirmDialog title={blocked ? "Category delete nahi ho sakti" : `Delete ${confirmItem.type === "cat" ? "Category" : "Service"}?`} cancelLabel={blocked ? "Theek hai" : "Cancel"} hideConfirm={blocked} busy={deleting} onConfirm={confirmDelete} onCancel={() => setConfirmItem(null)}>{blocked ? <><b>"{confirmItem.item.name}"</b> se {linkedCount} service{linkedCount === 1 ? "" : "s"} linked hain. Pehle unhein move ya delete karein.</> : <>Kya aap <b>"{confirmItem.item.name}"</b> delete karna chahte hain?</>}</ConfirmDialog>}
+      {confirmItem && <ConfirmDialog title={blocked ? "Category cannot be deleted" : `Delete ${confirmItem.type === "cat" ? "Category" : "Service"}?`} cancelLabel={blocked ? "OK" : "Cancel"} hideConfirm={blocked} busy={deleting} onConfirm={confirmDelete} onCancel={() => setConfirmItem(null)}>{blocked ? <><b>"{confirmItem.item.name}"</b> se {linkedCount} service{linkedCount === 1 ? "" : "s"} linked. Move or delete them first.</> : <>Kya aap <b>"{confirmItem.item.name}"</b> ?</>}</ConfirmDialog>}
       <Toast msg={msg}/>
     </div>
   );
@@ -458,7 +464,7 @@ export default function ServicesAdmin() {
             disabled={importingLegacy}
             className={`${btnGhost} mb-2`}
           >
-            <Download size={15} /> {importingLegacy ? "Import ho raha hai…" : "Import current website services"}
+            <Download size={15} /> {importingLegacy ? "Importing…" : "Import current website services"}
           </button>
           <button
             type="button"
@@ -492,8 +498,8 @@ export default function ServicesAdmin() {
           <div className="w-14 h-14 rounded-2xl bg-[#e3eff5] text-[#2d5a6f] grid place-items-center mx-auto mb-3">
             <Layers size={28} />
           </div>
-          <h3 className="text-base font-bold mb-1">Koi category nahi mili</h3>
-          <p className={`text-sm ${muted} mb-4`}>Pehle ek category banayein, phir services add karein.</p>
+          <h3 className="text-base font-bold mb-1">No category found</h3>
+          <p className={`text-sm ${muted} mb-4`}>Create a category first, then add services.</p>
           <button
             type="button"
             onClick={() => {
@@ -517,7 +523,7 @@ export default function ServicesAdmin() {
                     type="button"
                     onClick={() => toggleCat(cat.id)}
                     aria-expanded={expanded}
-                    aria-label={`${cat.name || "Category"} ki services ${expanded ? "chhupao" : "dikhao"}`}
+                    aria-label={`${cat.name || "Category"} services ${expanded ? "hide" : "show"}`}
                     className="shrink-0 p-2 rounded-full hover:bg-[#f4f8fa] cursor-pointer"
                   >
                     {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
@@ -555,7 +561,7 @@ export default function ServicesAdmin() {
                     >
                       <Pencil size={13} /> Edit
                     </button>
-                    <button type="button" onClick={() => askDelete("cat", cat)} className={btnDangerSmall} aria-label={`${cat.name || "Category"} delete karein`} title="Delete">
+                    <button type="button" onClick={() => askDelete("cat", cat)} className={btnDangerSmall} aria-label={`${cat.name || "Category"} delete`} title="Delete">
                       <Trash2 size={13} />
                     </button>
                   </div>
@@ -564,15 +570,15 @@ export default function ServicesAdmin() {
                 {expanded && (
                   <div className="border-t border-[#d9e5ec]">
                     {catServices.length === 0 ? (
-                      <p className={`text-sm ${muted} px-4 sm:px-10 py-4`}>Is category mein koi service nahi. Upar "+ Service" click karein.</p>
+                      <p className={`text-sm ${muted} px-4 sm:px-10 py-4`}>No service in this category. Click "+ Service" above.</p>
                     ) : (
                       <ul className="flex flex-col divide-y divide-[#d9e5ec]">
                         {catServices.map((svc) => (
                           <li key={svc.id} className="flex items-center gap-3 px-4 sm:px-10 py-3 flex-wrap sm:flex-nowrap">
                             {svc.image ? (
-                              <img src={thumbUrl(svc.image, 96)} alt="" loading="lazy" decoding="async" className="w-12 h-12 rounded-lg object-cover shrink-0 bg-[#e3eff5]" />
+                              <img src={thumbUrl(svc.image, 96)} alt="" loading="lazy" decoding="async" className="w-20 h-20 rounded-2xl object-cover shrink-0 bg-[#e3eff5]" />
                             ) : (
-                              <div className="w-12 h-12 rounded-lg bg-[#e3eff5] text-[#2d5a6f] grid place-items-center shrink-0">
+                              <div className="w-20 h-20 rounded-2xl bg-[#e3eff5] text-[#2d5a6f] grid place-items-center shrink-0">
                                 <Wrench size={18} />
                               </div>
                             )}
@@ -592,7 +598,7 @@ export default function ServicesAdmin() {
                               >
                                 <Pencil size={13} /> Edit
                               </button>
-                              <button type="button" onClick={() => askDelete("svc", svc)} className={btnDangerSmall} aria-label={`${svc.name || "Service"} delete karein`} title="Delete">
+                              <button type="button" onClick={() => askDelete("svc", svc)} className={btnDangerSmall} aria-label={`${svc.name || "Service"} delete`} title="Delete">
                                 <Trash2 size={13} />
                               </button>
                             </div>
@@ -610,8 +616,8 @@ export default function ServicesAdmin() {
 
       {confirmItem && (
         <ConfirmDialog
-          title={blocked ? "Category delete nahi ho sakti" : `Delete ${confirmItem.type === "cat" ? "Category" : "Service"}?`}
-          cancelLabel={blocked ? "Theek hai" : "Cancel"}
+          title={blocked ? "Category cannot be deleted" : `Delete ${confirmItem.type === "cat" ? "Category" : "Service"}?`}
+          cancelLabel={blocked ? "OK" : "Cancel"}
           hideConfirm={blocked}
           busy={deleting}
           onConfirm={confirmDelete}
@@ -619,11 +625,11 @@ export default function ServicesAdmin() {
         >
           {blocked ? (
             <>
-              <b>"{confirmItem.item.name}"</b> se {linkedCount} service{linkedCount === 1 ? "" : "s"} linked hain. Pehle unhein doosri category mein move karein ya delete karein.
+              <b>"{confirmItem.item.name}"</b> se {linkedCount} service{linkedCount === 1 ? "" : "s"} linked. Move them to another category or delete them first.
             </>
           ) : (
             <>
-              Kya aap pakka <b>"{confirmItem.item.name}"</b> ko delete karna chahte hain? Ye wapas nahi aayega.
+              Are you sure you want to delete <b>"{confirmItem.item.name}"</b> ? This cannot be undone.
             </>
           )}
         </ConfirmDialog>

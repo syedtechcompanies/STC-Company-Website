@@ -37,7 +37,7 @@ function Tags({ value, onChange, id }) {
       id={id}
       className={inputCls}
       value={s}
-      placeholder="comma laga kar likhein"
+      placeholder="write with commas"
       onChange={(e) => {
         setS(e.target.value);
         if (!e.target.value.endsWith(",") && !e.target.value.endsWith(" ")) commit(e.target.value);
@@ -166,7 +166,7 @@ function Media({ f, value, onChange, id }) {
             {kind === "video" ? <Film size={16} /> : <UploadCloud size={16} />}
             <span>
               {atLimit
-                ? "Full ho gaya"
+                ? "Full"
                 : kind === "video"
                   ? arr.length ? "Change Video" : "Add Video"
                   : arr.length && !multi ? "Change Picture" : "Add Picture"}

@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { Save } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, Pencil, Save, Undo2 } from "lucide-react";
 import { FieldRow } from "../Field";
 import { ErrorCard, LoadingCard, Toast, btnPrimary, cardCls, muted, useFlash } from "../ui";
 import { useSingleDoc } from "../useSingleDoc";
@@ -21,6 +22,8 @@ function addMissingDefaults(defaults, current) {
 export default function SectionedEditor({ col, heading, route, sections }) {
   const [msg, flash] = useFlash();
   const [activeTab, setActiveTab] = useState(sections[0].id);
+  const [editing, setEditing] = useState(false);
+  const [snapshot, setSnapshot] = useState(null);
 
   const validate = useCallback(
     (clean) => {
@@ -76,22 +79,15 @@ export default function SectionedEditor({ col, heading, route, sections }) {
         <div className="flex flex-wrap items-center gap-3 pb-4 mb-5 border-b border-[#d9e5ec]">
           <h3 className="text-lg font-bold">{active.title}</h3>
           {dirty && <span className="text-xs font-bold text-amber-800">Unsaved</span>}
-          <button
-            type="button"
-            onClick={() => save(editorData)}
-            disabled={saving || !dirty}
-            className={`${btnPrimary} ml-auto disabled:opacity-50`}
-          >
-            <Save size={16} /> {saving ? "Saving…" : dirty ? "Save" : "Saved ✓"}
-          </button>
         </div>
 
         {isEmpty && starter ? (
           <button type="button" onClick={() => save(editorData)} disabled={saving} className={btnPrimary}>
-            Website ka content lao
+            Load website content
           </button>
         ) : (
           <>
+          <fieldset disabled={!editing} className="min-w-0">
             {active.id !== "seo" && (
               <label className="mb-5 flex cursor-pointer items-center gap-3 text-sm font-semibold text-[#294b5b]">
                 <input
@@ -108,13 +104,25 @@ export default function SectionedEditor({ col, heading, route, sections }) {
                 <FieldRow key={`${active.id}-${f.key}`} f={f} value={sectionData[f.key]} onChange={(v) => setSection(active.id, f.key, v)} />
               ))}
             </div>
-            <div className="sticky bottom-3 mt-6 flex items-center gap-3 rounded-2xl border border-[#d9e5ec] bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
-              <span className={`text-sm font-bold ${dirty ? "text-amber-800" : "text-emerald-700"}`}>
-                {saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved ✓"}
-              </span>
-              <button type="button" onClick={() => save(editorData)} disabled={saving || !dirty} className={`${btnPrimary} ml-auto px-8 py-3 text-base disabled:opacity-50`}>
-                <Save size={17} /> Save
-              </button>
+          </fieldset>
+            <div className="sticky bottom-3 mt-6 ml-auto flex w-fit items-center gap-3 rounded-full border border-[#d9e5ec] bg-white/95 px-3 py-2 shadow-lg backdrop-blur">
+              {!editing ? (
+                <button type="button" onClick={() => { setSnapshot(JSON.stringify(data)); setEditing(true); }} className={`${btnPrimary} px-6 py-2.5 text-sm`}>
+                  <Pencil size={17} /> Edit
+                </button>
+              ) : (
+                <>
+                  <span className={`text-sm font-bold ${dirty ? "text-amber-800" : "text-emerald-700"}`}>
+                    {saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved ✓"}
+                  </span>
+                  <button type="button" onClick={() => { if (snapshot) setData(JSON.parse(snapshot)); setEditing(false); }} className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-5 py-2.5 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
+                    <Undo2 size={17} /> Unsave
+                  </button>
+                  <button type="button" onClick={async () => { if (await save(editorData)) setEditing(false); }} disabled={saving} className={`${btnPrimary} px-6 py-2.5 text-sm disabled:opacity-50`}>
+                    <Save size={17} /> {saving ? "Saving…" : "Save"}
+                  </button>
+                </>
+              )}
             </div>
           </>
         )}

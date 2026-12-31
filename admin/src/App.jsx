@@ -32,8 +32,8 @@ const readAvatar = () => {
 };
 
 const navCls = ({ isActive }) =>
-  `nav-item flex items-center gap-3 px-4 py-3 rounded-l-2xl text-[15px] font-medium ${
-    isActive ? "nav-active text-[#1b3440] font-bold" : "nav-idle text-[#cfe1ea] hover:text-white rounded-xl mr-3"
+  `flex items-center gap-3 px-4 py-3 mr-4 rounded-2xl text-[15px] font-medium transition ${
+    isActive ? "bg-[#eaf2f6] text-[#1b3440] font-bold" : "text-[#cfe1ea] hover:bg-white/10 hover:text-white"
   }`;
 
 function SideLink({ to, icon: Icon, label, onNavigate }) {
@@ -43,7 +43,6 @@ function SideLink({ to, icon: Icon, label, onNavigate }) {
     <NavLink to={to} className={({ isActive }) => navCls({ isActive: isActive || pageActive })} onClick={onNavigate}>
       {({ isActive }) => (
         <>
-          {(isActive || pageActive) && <span className="nav-fill" aria-hidden="true" />}
           <Icon size={18} className="relative z-10" aria-hidden="true" />
           <span className="relative z-10">{label}</span>
         </>
@@ -139,16 +138,16 @@ function Shell() {
         <div className="flex flex-col items-center text-center pr-4 pb-3 mb-3 border-b border-white/10">
           <label
             className="group relative w-14 h-14 rounded-full overflow-hidden bg-gradient-to-br from-[#4da3c4] to-[#87cde6] text-[#0e2430] font-extrabold text-[17px] grid place-items-center mb-3 shadow-md ring-2 ring-white/20 cursor-pointer focus-within:ring-white"
-            title="Profile image badlo"
+            title="Change profile image"
           >
-            <input type="file" accept="image/*" className="sr-only" aria-label="Profile image badlo" onChange={pickAvatar} />
+            <input type="file" accept="image/*" className="sr-only" aria-label="Change profile image" onChange={pickAvatar} />
             {avatarEl}
             <span aria-hidden="true" className="absolute inset-0 bg-black/45 text-white grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
               <Camera size={16} />
             </span>
           </label>
           <strong className="text-white text-[15px] font-bold">STC_ADMIN</strong>
-          {user?.email && <span className="text-[11px] text-[#cde0e9] max-w-full truncate">{user.email}</span>}
+          {user?.email && <span className="text-[11px] text-[#4f6977] max-w-full truncate">{user.email}</span>}
           {avatarMsg && (
             <span role="status" className="text-[11px] text-amber-200 mt-1">
               {avatarMsg}
@@ -191,13 +190,11 @@ function Shell() {
             >
               <Menu size={20} />
             </button>
-            <div className="flex items-center gap-3 min-w-0">
-              {activePage && (
-                <Link to="/pages" className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-4 py-2 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
-                  <ArrowLeft size={16} aria-hidden="true" /> Manage Pages
-                </Link>
-              )}
-                          </div>
+            {activePage && (
+              <Link to="/pages" className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-4 py-2 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
+                <ArrowLeft size={16} aria-hidden="true" /> Manage Pages
+              </Link>
+            )}
           </div>
         </header>
 
@@ -206,7 +203,7 @@ function Shell() {
             <div role="status" className="flex items-start gap-3 bg-amber-100 text-amber-900 border border-amber-300 px-4 py-3 rounded-xl mb-5 text-sm">
               <AlertCircle size={18} className="shrink-0 mt-1" aria-hidden="true" />
               <div>
-                <b>Preview only</b> — save nahi hoga.</div>
+                <b>Preview only</b> — saving is disabled.</div>
             </div>
           )}
           {missing.some((k) => k.startsWith("VITE_CLOUDINARY_")) && (

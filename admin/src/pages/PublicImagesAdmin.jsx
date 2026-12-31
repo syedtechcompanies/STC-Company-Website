@@ -37,7 +37,7 @@ export default function PublicImagesAdmin() {
   const load = useCallback(async () => {
     if (!db) {
       setLoading(false);
-      setError("Firebase connect nahi hai; images save karne ke liye admin/.env configure karein.");
+      setError("Firebase is not connected; configure admin/.env to save images.");
       return;
     }
     setError("");
@@ -71,15 +71,15 @@ export default function PublicImagesAdmin() {
     const slot = selectedSlotRef.current;
     if (!slot) return;
     const isSvg = file.type === "image/svg+xml" || (!file.type && /\.svg$/i.test(file.name));
-    if (!TYPES.image.includes(file.type) && !isSvg) return flash("JPG, PNG, WebP, GIF, AVIF ya SVG icon select karein.", "error");
-    if (file.size > LIMITS.image) return flash("Image 10MB se choti honi chahiye.", "error");
+    if (!TYPES.image.includes(file.type) && !isSvg) return flash("Select a JPG, PNG, WebP, GIF, AVIF or SVG icon.", "error");
+    if (file.size > LIMITS.image) return flash("Image must be smaller than 10MB.", "error");
     setSelectedSlot(slot);
     setSelectedImage(file);
   };
 
   const uploadCroppedImage = async (croppedFile) => {
     const slot = selectedSlotRef.current;
-    if (!slot || !db || uploadingId) throw new Error("Firebase upload abhi available nahi.");
+    if (!slot || !db || uploadingId) throw new Error("Firebase upload is not available right now.");
     setUploadingId(slot.id);
     setUploadProgress(0);
     uploadStarted();
@@ -89,9 +89,9 @@ export default function PublicImagesAdmin() {
       setSelectedImage(null);
       setSelectedSlot(null);
       selectedSlotRef.current = null;
-      flash(`${slot.name} crop ho gayi. Website par apply karne ke liye Save dabayein.`);
+      flash(`${slot.name} cropped. Click Save to apply it on the website.`);
     } catch (err) {
-      throw new Error(`${slot.name} upload nahi hui: ${err.message}`);
+      throw new Error(`${slot.name} upload failed: ${err.message}`);
     } finally {
       uploadEnded();
       setUploadingId("");
@@ -102,7 +102,7 @@ export default function PublicImagesAdmin() {
   const saveImage = async (slot) => {
     if (!db || savingId || uploadingId) return;
     const url = String(draft[slot.id] || "").trim();
-    if (!/^(https?:\/\/|\/)/i.test(url)) return flash("Image URL https:// ya / se shuru hona chahiye.", "error");
+    if (!/^(https?:\/\/|\/)/i.test(url)) return flash("Image URL must start with https:// or /.", "error");
     setSavingId(slot.id);
     try {
       await setDoc(doc(db, "publicImages", slot.id), {
@@ -117,9 +117,9 @@ export default function PublicImagesAdmin() {
         ...(getCachedCollection("publicImages") || []).filter((row) => row.id !== slot.id),
         { id: slot.id, name: slot.name, url, fallback: slot.path, aspectRatio: slot.aspectRatio || 1 },
       ]);
-      flash(`${slot.name} save ho gayi.`);
+      flash(`${slot.name} saved.`);
     } catch (err) {
-      flash(`Save nahi ho saka: ${friendlyError(err)}`, "error");
+      flash(`Could not save: ${friendlyError(err)}`, "error");
     } finally {
       setSavingId("");
     }
@@ -199,7 +199,7 @@ export default function PublicImagesAdmin() {
         type="file"
         accept={publicImageTypes.join(",")}
         className="sr-only"
-        aria-label={`${selectedSlot?.name || "Public image"}: image select karein`}
+        aria-label={`${selectedSlot?.name || "Public image"}: select image`}
         onChange={selectFile}
       />
       {selectedImage && selectedSlot && <ImageCropDialog

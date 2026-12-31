@@ -17,7 +17,7 @@ class ErrorBoundary extends Component {
       return (
         <div className="min-h-dvh grid place-items-center p-6">
           <div className="max-w-md w-full bg-white border border-[#d9e5ec] rounded-2xl p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-red-700 mb-2">Kuch ghalat ho gaya</h2>
+            <h2 className="text-lg font-bold text-red-700 mb-2">Something went wrong</h2>
             <p className="text-sm text-[#4f6977] mb-4">{this.state.error.message}</p>
             <button
               onClick={() => location.reload()}

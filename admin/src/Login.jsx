@@ -53,7 +53,7 @@ export default function Login() {
 
         {denied && (
           <p role="alert" className="text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl p-3">
-            Is account ko admin access nahi hai.
+            This account does not have admin access.
           </p>
         )}
 

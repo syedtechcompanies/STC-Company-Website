@@ -23,7 +23,7 @@ export default function InboxAdmin() {
 
   const load = useCallback(async () => {
     if (!db) {
-      setError("Firebase connect nahi hai; messages load nahi ho sakte.");
+      setError("Firebase is not connected; messages cannot load.");
       setLoading(false);
       return;
     }
@@ -80,7 +80,7 @@ export default function InboxAdmin() {
         return next;
       });
       setConfirmItem(null);
-      flash("Message delete ho gaya ✓");
+      flash("Message deleted ✓");
     } catch (e) {
       flash(`Error: ${friendlyError(e)}`, "error");
     } finally {
@@ -89,7 +89,7 @@ export default function InboxAdmin() {
   };
 
   if (loading) return <LoadingCard />;
-  if (error) return <ErrorCard message={error} onRetry={load} title="Messages load nahi hue" />;
+  if (error) return <ErrorCard message={error} onRetry={load} title="Messages could not load" />;
 
   const unread = rows.filter((r) => r.read !== true).length;
 
@@ -106,8 +106,8 @@ export default function InboxAdmin() {
           <div className="w-14 h-14 rounded-2xl bg-[#e3eff5] text-[#2d5a6f] grid place-items-center mx-auto mb-3">
             <Inbox size={28} />
           </div>
-          <h3 className="text-base font-bold mb-1">Abhi koi message nahi aaya</h3>
-          <p className={`text-sm ${muted}`}>Jab website ka contact form submit hoga to message yahan dikhega.</p>
+          <h3 className="text-base font-bold mb-1">No messages yet</h3>
+          <p className={`text-sm ${muted}`}>When the website contact form is submitted, the message will appear here.</p>
         </div>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -133,7 +133,7 @@ export default function InboxAdmin() {
                     </span>
                     <span className={`text-xs ${muted} whitespace-nowrap hidden sm:block`}>{when(row.createdAt)}</span>
                   </button>
-                  <button type="button" onClick={() => setConfirmItem(row)} className={btnDangerSmall} aria-label={`${row.name || "Message"} delete karein`} title="Delete">
+                  <button type="button" onClick={() => setConfirmItem(row)} className={btnDangerSmall} aria-label={`${row.name || "Message"} delete`} title="Delete">
                     <Trash2 size={13} />
                   </button>
                 </div>
@@ -164,8 +164,8 @@ export default function InboxAdmin() {
       )}
 
       {confirmItem && (
-        <ConfirmDialog title="Message delete karein?" busy={busy} onConfirm={remove} onCancel={() => setConfirmItem(null)}>
-          <b>{confirmItem.name || "Is message"}</b> ka message hamesha ke liye delete ho jayega.
+        <ConfirmDialog title="Message delete?" busy={busy} onConfirm={remove} onCancel={() => setConfirmItem(null)}>
+          <b>{confirmItem.name || "This message"}</b> message will be deleted permanently.
         </ConfirmDialog>
       )}
       <Toast msg={msg} />

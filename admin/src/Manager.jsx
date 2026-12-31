@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc } from "firebase/firestore";
-import { ArrowLeft, ChevronRight, Download, ExternalLink, FolderKanban, Pencil, Plus, Save, Search, Trash2, Users, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Download, ExternalLink, FolderKanban, Pencil, Plus, Save, Search, Trash2, Undo2, Users, X } from "lucide-react";
 import { db } from "./firebase";
 import { FieldRow } from "./Field";
 import { ConfirmDialog, ErrorCard, LoadingCard, Toast, btnGhost, btnPrimary, cardCls, iconBtn, muted, useFlash } from "./ui";
@@ -137,6 +138,8 @@ export default function Manager({ name, cfg, mode }) {
   const [removedLegacyFeatureCount, setRemovedLegacyFeatureCount] = useState(0);
   const [confirmItem, setConfirmItem] = useState(null);
   const [importing, setImporting] = useState(false);
+  const [editingForm, setEditingForm] = useState(false);
+  useEffect(() => { setEditingForm(!edit?.id); }, [edit?.id, name]);
 
   const dirty = !!edit && !!baseline && (() => {
     try {
@@ -159,7 +162,7 @@ export default function Manager({ name, cfg, mode }) {
 
   const loadList = useCallback(async () => {
     if (!db) {
-      setLoadError("Firebase connect nahi hai; data load nahi ho sakta.");
+      setLoadError("Firebase is not connected; data cannot load.");
       setLoading(false);
       return;
     }
@@ -185,7 +188,7 @@ export default function Manager({ name, cfg, mode }) {
 
   const loadRecord = useCallback(async () => {
     if (!db) {
-      setLoadError("Firebase connect nahi hai; data load nahi ho sakta.");
+      setLoadError("Firebase is not connected; data cannot load.");
       setLoading(false);
       return;
     }
@@ -209,7 +212,7 @@ export default function Manager({ name, cfg, mode }) {
         setEdit(editorRecord);
         setBaseline(JSON.stringify(editorRecord));
       } else {
-        navigate(`/${name}`, { replace: true, state: { flash: { text: "Item nahi mila", tone: "error" } } });
+        navigate(`/${name}`, { replace: true, state: { flash: { text: "Item not found", tone: "error" } } });
       }
     } catch (e) {
       setEdit(null);
@@ -247,8 +250,8 @@ export default function Manager({ name, cfg, mode }) {
   const save = async (e) => {
     e.preventDefault();
     if (saving) return;
-    if (!db) return flash("Preview mode: save karne ke liye .env mein Firebase keys dalein", "error");
-    if (isUploading()) return flash("Upload chal raha hai. Khatam hone ka intezar karein.", "error");
+    if (!db) return flash("Preview mode: add Firebase keys in .env to save", "error");
+    if (isUploading()) return flash("Upload in progress. Please wait for it to finish.", "error");
 
     // eslint-disable-next-line no-unused-vars
     const { id, createdAt, updatedAt, ...rest } = edit;
@@ -303,9 +306,9 @@ export default function Manager({ name, cfg, mode }) {
         setItems((rows) => [...rows.filter((row) => row.id !== savedId), savedRecord].sort(sortRows));
         setEdit(null);
         setBaseline("");
-        flash("Save ho gaya ✓");
+        flash("Saved ✓");
       } else {
-        navigate(`/${name}`, { state: { flash: { text: "Save ho gaya ✓", tone: "ok" } } });
+        navigate(`/${name}`, { state: { flash: { text: "Saved ✓", tone: "ok" } } });
       }
     } catch (err) {
       flash(`Error: ${friendlyError(err)}`, "error");
@@ -318,7 +321,7 @@ export default function Manager({ name, cfg, mode }) {
     if (!confirmItem || deleting) return;
     if (!db) {
       setConfirmItem(null);
-      return flash("Preview mode: delete karne ke liye .env mein Firebase keys dalein", "error");
+      return flash("Preview mode: add Firebase keys in .env to delete", "error");
     }
     setDeleting(true);
     try {
@@ -329,7 +332,7 @@ export default function Manager({ name, cfg, mode }) {
       setCachedDocument(`${name}/${confirmItem.id}`, null);
       logActivity({ action: "deleted", col: name, id: confirmItem.id, title: confirmItem[cfg.title] });
       setConfirmItem(null);
-      flash("Delete ho gaya ✓");
+      flash("Deleted ✓");
     } catch (err) {
       flash(`Error: ${friendlyError(err)}`, "error");
     } finally {
@@ -340,11 +343,11 @@ export default function Manager({ name, cfg, mode }) {
   const importLegacy = async () => {
     const rows = LEGACY_COLLECTIONS[name];
     if (!rows?.length || importing) return;
-    if (!db) return flash("Firebase connect nahi hai; website data import nahi ho sakta.", "error");
+    if (!db) return flash("Firebase is not connected; website data cannot be imported.", "error");
     const isProjectImport = name === "projects";
     const prompt = isProjectImport
-      ? `${rows.length} website projects aur unke tamam highlights, images, descriptions, categories, status aur links Admin mein laayen? Maujooda project data overwrite nahi hoga; sirf khaali fields bhare jayenge.`
-      : `Purane website ke ${cfg.label.toLowerCase()} import karein? Firestore ke maujooda records overwrite nahi honge.`;
+      ? `${rows.length} website projects with all highlights, images, descriptions, categories, status and links into Admin? Existing project data will not be overwritten; only empty fields will be filled.`
+      : `Import current website ${cfg.label.toLowerCase()} ? Existing Firestore records will not be overwritten.`;
     if (!window.confirm(prompt)) return;
     setImporting(true);
     try {
@@ -440,7 +443,7 @@ export default function Manager({ name, cfg, mode }) {
       ...Array.from({ length: 4 }, (_, index) => ({ id: `key-${index}`, title: `Highlights ${index + 1}` })),
     ];
     const activeEditorTab = editorTabs.find((tab) => tab.id === editTab) || editorTabs[0];
-    const isProjectEditing = true;
+    const isProjectEditing = editingForm;
 
     const cancelProjectEdit = () => {
       if (edit.id && baseline) {
@@ -470,45 +473,36 @@ export default function Manager({ name, cfg, mode }) {
 
     const saveProjectSection = async () => {
       if (!edit.id || saving) return;
-      if (!db) return flash("Preview mode: save karne ke liye .env mein Firebase keys dalein", "error");
-      if (isUploading()) return flash("Upload chal raha hai. Khatam hone ka intezar karein.", "error");
+      if (!db) return flash("Preview mode: add Firebase keys in .env to save", "error");
+      if (isUploading()) return flash("Upload in progress. Please wait for it to finish.", "error");
 
       let savedSnapshot;
       try {
         savedSnapshot = JSON.parse(baseline);
       } catch {
-        return flash("Saved project snapshot load nahi ho saka. Dobara reload karein.", "error");
+        return flash("Saved project could not load. Reload and try again.", "error");
       }
 
-      let data = {};
-      if (editTab === "main") {
-        data = Object.fromEntries(mainFields.map((field) => [field.key, edit[field.key]]));
-        data.order = normalizeOrder(data.order);
-        const issue = validateFields(mainFields, data);
-        if (issue) return flash(issue, "error");
-        data = cleanValue({ ...data, title: data.name, href: data.link });
-      } else if (editTab === "media") {
-        data = Object.fromEntries(mediaFields.map((field) => [field.key, edit[field.key]]));
-        const issue = validateFields(mediaFields, data);
-        if (issue) return flash(issue, "error");
-        data = cleanValue({ ...data, thumbnail: data.thumbnailImage });
-      } else {
-        const groups = [...(Array.isArray(savedSnapshot.featureGroups) ? savedSnapshot.featureGroups : createFeatureGroups())];
-        const group = featureGroups[activeGroupIndex] || { features: [] };
-        const rows = Array.isArray(group.features) ? group.features.slice(0, featureRowsField?.maxItems || 3) : [];
+      // Save the WHOLE project, not only the open tab, so edits on other tabs are never lost.
+      const mainData = Object.fromEntries(mainFields.map((field) => [field.key, edit[field.key]]));
+      mainData.order = normalizeOrder(mainData.order);
+      const mediaData = Object.fromEntries(mediaFields.map((field) => [field.key, edit[field.key]]));
+      const issue = validateFields(mainFields, mainData) || validateFields(mediaFields, mediaData);
+      if (issue) return flash(issue, "error");
+      const groups = (Array.isArray(edit.featureGroups) ? edit.featureGroups : createFeatureGroups()).map((group) => {
+        const rows = Array.isArray(group?.features) ? group.features.slice(0, featureRowsField?.maxItems || 3) : [];
         const sharedImage = rows[0]?.image || "";
-        groups[activeGroupIndex] = {
-          ...groups[activeGroupIndex],
-          ...group,
-          features: rows.map((feature) => ({ ...feature, image: sharedImage })),
-        };
-        const issue = validateFields([featureRowsField], { features: groups[activeGroupIndex].features }, `${activeEditorTab.title} › `);
-        if (issue) return flash(issue, "error");
-        data = cleanValue({
-          featureGroups: groups,
-          features: groups.flatMap((item) => item.features || []),
-        });
-      }
+        return { ...group, features: rows.map((feature) => ({ ...feature, image: sharedImage })) };
+      });
+      const data = cleanValue({
+        ...mainData,
+        ...mediaData,
+        title: mainData.name,
+        href: mainData.link,
+        thumbnail: mediaData.thumbnailImage,
+        featureGroups: groups,
+        features: groups.flatMap((item) => item.features || []),
+      });
 
       setSaving(true);
       try {
@@ -540,7 +534,7 @@ export default function Manager({ name, cfg, mode }) {
           setCachedCollection("projects", cachedRows.map((row) => row.id === edit.id ? savedRecord : row));
         }
         logActivity({ action: "updated", col: "projects", id: edit.id, title: nextSnapshot.name, to: `/projects/edit/${edit.id}` });
-        flash(`${activeEditorTab.title} saved.`);
+        flash("Project saved ✓");
       } catch (err) {
         flash(`Error: ${friendlyError(err)}`, "error");
       } finally {
@@ -607,19 +601,11 @@ export default function Manager({ name, cfg, mode }) {
 
     return (
       <>
-        <form onSubmit={submitEditor} className={projectEditor ? "flex flex-col gap-4" : `${cardCls} p-5 md:p-6`} noValidate>
-          <div className={`${projectEditor ? `${cardCls} px-5 py-3` : "pb-4 mb-5 border-b border-[#d9e5ec]"} flex items-center justify-between gap-3 flex-wrap`}>
-            <div className="flex items-center gap-3">
-              <Link to={`/${name}`} onClick={guardLink} className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-4 py-2 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
-                <ArrowLeft size={16} aria-hidden="true" /> Back
-              </Link>
-              <div>
-                <h2 className="text-base font-bold">
-                  {edit.id ? `Edit ${cfg.singular || cfg.label}` : `New ${cfg.singular || cfg.label}`}
-                </h2>
-              </div>
-            </div>
-
+        <form onSubmit={submitEditor} className="flex flex-col gap-4" noValidate>
+          <div className="sticky top-3 z-10 flex w-fit items-center gap-3">
+            <Link to={`/${name}`} onClick={guardLink} className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-4 py-2 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
+              <ArrowLeft size={16} aria-hidden="true" /> {cfg.label}
+            </Link>
           </div>
 
           {projectEditor ? (
@@ -703,7 +689,7 @@ export default function Manager({ name, cfg, mode }) {
                                 onClick={() => removeFeature(activeGroupIndex, index)}
                                 disabled={features.length <= 1}
                                 className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-200 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                                aria-label={`Highlight ${index + 1} remove karein`}
+                                aria-label={`Highlight ${index + 1} remove`}
                               >
                                 <Trash2 size={13} /> Remove
                               </button>
@@ -759,12 +745,33 @@ export default function Manager({ name, cfg, mode }) {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {cfg.fields.map((f) => (
-                <FieldRow key={f.key} f={f} value={edit[f.key]} onChange={(v) => setEdit((prev) => ({ ...prev, [f.key]: v }))} />
-              ))}
+            <div className={`${cardCls} p-5 md:p-6`}>
+            <fieldset disabled={!editingForm} className="min-w-0">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {cfg.fields.map((f) => (
+                  <FieldRow key={f.key} f={f} value={edit[f.key]} onChange={(v) => setEdit((prev) => ({ ...prev, [f.key]: v }))} />
+                ))}
+              </div>
+            </fieldset>
             </div>
           )}
+          <div className="sticky bottom-3 z-10 ml-auto flex w-fit items-center gap-3 rounded-full border border-[#d9e5ec] bg-white/95 px-3 py-2 shadow-lg backdrop-blur">
+            {!editingForm ? (
+              <button type="button" onClick={() => setEditingForm(true)} className={`${btnPrimary} px-6 py-2.5 text-sm`}>
+                <Pencil size={15} /> Edit
+              </button>
+            ) : (
+              <>
+                {dirty && <span className="pl-2 text-sm font-bold text-amber-800">Unsaved changes</span>}
+                <button type="button" onClick={() => { try { setEdit(JSON.parse(baseline)); } catch {} setEditingForm(false); }} className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-5 py-2.5 text-sm font-bold text-[#2d5a6f] shadow-sm transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
+                  <Undo2 size={15} /> Unsave
+                </button>
+                <button type="submit" disabled={saving} className={`${btnPrimary} px-6 py-2.5 text-sm disabled:opacity-50`}>
+                  <Save size={15} /> {saving ? "Saving…" : "Save"}
+                </button>
+              </>
+            )}
+          </div>
         </form>
         <Toast msg={msg} />
       </>
@@ -855,17 +862,17 @@ export default function Manager({ name, cfg, mode }) {
           <div className="w-14 h-14 rounded-2xl bg-[#e3eff5] text-[#2d5a6f] grid place-items-center mx-auto mb-3">
             <SectionIcon size={28} />
           </div>
-          <h3 className="text-base font-bold mb-1">Koi {cfg.singular || "item"} nahi mila</h3>
+          <h3 className="text-base font-bold mb-1">No {cfg.singular || "item"} found</h3>
           <p className={`text-sm ${muted} mb-4`}>
             {items.length === 0
-              ? `Shuru karne ke liye "+ Add ${cfg.singular || cfg.label}" par click karein.`
-              : "Search ya filter change karke dubara check karein."}
+              ? `To start, click "+ Add ${cfg.singular || cfg.label}" .`
+              : "Change the search or filter and check again."}
           </p>
           {items.length === 0 && (
             <div className="flex flex-wrap justify-center gap-2">
               {name !== "projects" && LEGACY_COLLECTIONS[name]?.length > 0 && (
                 <button type="button" onClick={importLegacy} disabled={importing} className={btnGhost}>
-                  <Download size={16} /> {importing ? "Import ho raha hai…" : "Import current website data"}
+                  <Download size={16} /> {importing ? "Importing…" : "Import current website data"}
                 </button>
               )}
               {name === "team" ? (
@@ -925,7 +932,7 @@ export default function Manager({ name, cfg, mode }) {
                     type="button"
                     className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-red-200 bg-white text-red-700 shadow-sm transition hover:bg-red-50 active:scale-95 cursor-pointer"
                     onClick={() => setConfirmItem(it)}
-                    aria-label={`${itemTitle(it) || "Item"} delete karein`}
+                    aria-label={`${itemTitle(it) || "Item"} delete`}
                     title="Delete"
                   >
                     <Trash2 size={14} />
@@ -937,38 +944,49 @@ export default function Manager({ name, cfg, mode }) {
         </ul>
       )}
 
-      {name === "team" && edit && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-label={edit.id ? "Edit Team Member" : "Add Team Member"}>
-          <form onSubmit={save} noValidate className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-6">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <h2 className="text-lg font-bold">{edit.id ? "Edit Team Member" : "Add Team Member"}</h2>
-              <button type="button" aria-label="Close" onClick={() => { if (confirmLeave()) { setEdit(null); setBaseline(""); } }} className="grid h-9 w-9 place-items-center rounded-full border border-[#d9e5ec] bg-white text-[#4f6977] transition hover:bg-[#f4f8fa] active:scale-95 cursor-pointer">
-                <X size={17} />
-              </button>
+      {name === "team" && edit && createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={edit.id ? "Edit Team Member" : "Add Team Member"}>
+          <form onSubmit={save} noValidate className="mx-auto max-h-[92vh] w-[min(42rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+            <div className="mb-6 flex items-start gap-4">
+              <h2 className="min-w-0 flex-1 text-xl font-bold text-[#1b3440]">{edit.id ? "Edit Team Member" : "Add Team Member"}</h2>
             </div>
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              {cfg.fields.map((f) => (
-                <FieldRow key={f.key} f={f} value={edit[f.key]} onChange={(v) => setEdit((cur) => ({ ...cur, [f.key]: v }))} />
-              ))}
-            </div>
-            <div className="mt-6 flex items-center gap-3">
-              <span className={`text-sm font-bold ${dirty ? "text-amber-800" : "text-emerald-700"}`}>
-                {saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved ✓"}
-              </span>
-              <button type="button" onClick={() => { if (confirmLeave()) { setEdit(null); setBaseline(""); } }} className="ml-auto rounded-full border border-[#d9e5ec] bg-white px-5 py-2.5 text-sm font-bold text-[#4f6977] transition hover:bg-[#f4f8fa] active:scale-95 cursor-pointer">
-                Cancel
-              </button>
-              <button type="submit" disabled={saving || !dirty} className={`${btnPrimary} px-8 py-3 text-base disabled:opacity-50`}>
-                <Save size={17} /> Save
-              </button>
+            <fieldset disabled={!editingForm} className="min-w-0">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                {cfg.fields.map((f) => (
+                  <FieldRow key={f.key} f={f} value={edit[f.key]} onChange={(v) => setEdit((cur) => ({ ...cur, [f.key]: v }))} />
+                ))}
+              </div>
+            </fieldset>
+            <div className="sticky bottom-0 mt-6 ml-auto flex w-fit items-center gap-3 rounded-full border border-[#d9e5ec] bg-white px-3 py-2 shadow-lg">
+              {!editingForm ? (
+                <>
+                  <button type="button" onClick={() => { if (confirmLeave()) { setEdit(null); setBaseline(""); } }} className="rounded-full border border-[#d9e5ec] bg-white px-6 py-2.5 text-sm font-bold text-[#1b3440] transition hover:bg-[#f4f8fa] active:scale-95 cursor-pointer">
+                    Cancel
+                  </button>
+                  <button type="button" onClick={() => setEditingForm(true)} className={`${btnPrimary} px-6 py-2.5 text-sm`}>
+                    <Pencil size={15} /> Edit
+                  </button>
+                </>
+              ) : (
+                <>
+                  {dirty && <span className="mr-auto text-sm font-bold text-amber-800">Unsaved changes</span>}
+                  <button type="button" onClick={() => { try { setEdit(JSON.parse(baseline)); } catch {} setEditingForm(false); }} className="inline-flex items-center gap-2 rounded-full border border-[#d9e5ec] bg-white px-5 py-2.5 text-sm font-bold text-[#2d5a6f] transition hover:bg-[#e3eff5] active:scale-95 cursor-pointer">
+                    <Undo2 size={15} /> Unsave
+                  </button>
+                  <button type="submit" disabled={saving} className={`${btnPrimary} px-6 py-2.5 text-sm disabled:opacity-50`}>
+                    <Save size={15} /> {saving ? "Saving…" : "Save"}
+                  </button>
+                </>
+              )}
             </div>
           </form>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {confirmItem && (
         <ConfirmDialog title={`Delete ${cfg.singular || "Item"}?`} busy={deleting} onConfirm={confirmDelete} onCancel={() => setConfirmItem(null)}>
-          Kya aap pakka <b>"{itemTitle(confirmItem) || "this item"}"</b> ko delete karna chahte hain? Ye wapas nahi aayega.
+          Are you sure you want to delete <b>"{itemTitle(confirmItem) || "this item"}"</b> ? This cannot be undone.
         </ConfirmDialog>
       )}
       <Toast msg={msg} />

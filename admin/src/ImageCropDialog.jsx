@@ -110,7 +110,7 @@ export default function ImageCropDialog({ file, aspectRatio = 1, onCancel, onCon
       canvas.width = outputWidth;
       canvas.height = outputHeight;
       const context = canvas.getContext("2d");
-      if (!context) throw new Error("Image crop nahi ho saka.");
+      if (!context) throw new Error("Image could not be cropped.");
 
       context.translate(outputWidth / 2 + offset.x * (outputWidth / stage.width), outputHeight / 2 + offset.y * (outputHeight / stage.height));
       context.rotate((normalizedRotation * Math.PI) / 180);
@@ -121,13 +121,13 @@ export default function ImageCropDialog({ file, aspectRatio = 1, onCancel, onCon
 
       const outputType = file.type === "image/jpeg" ? "image/jpeg" : "image/png";
       const blob = await new Promise((resolve, reject) => {
-        canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Cropped image export nahi ho saka.")), outputType, 0.9);
+        canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Cropped image could not be exported.")), outputType, 0.9);
       });
       const extension = outputType === "image/jpeg" ? "jpg" : "png";
       const baseName = file.name.replace(/\.[^.]+$/, "") || "public-image";
       await onConfirm(new File([blob], `${baseName}-cropped.${extension}`, { type: outputType }));
     } catch (err) {
-      setError(err?.message || "Crop nahi ho saka. Dobara koshish karein.");
+      setError(err?.message || "Could not crop. Try again.");
     } finally {
       setCropping(false);
     }

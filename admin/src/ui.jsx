@@ -35,7 +35,7 @@ export function Toast({ msg }) {
       {msg && (
         <div
           className={`pointer-events-auto max-w-md px-5 py-3 rounded-full shadow-lg font-bold text-sm text-white ${
-            msg.tone === "error" ? "bg-red-700" : "bg-[#214252]"
+            msg.tone === "error" ? "bg-red-700" : "bg-[#2d5a6f]"
           }`}
         >
           {msg.text}
@@ -56,13 +56,13 @@ export function LoadingCard() {
 }
 
 /** Load failures must never look like an empty list: show this instead, with a retry. */
-export function ErrorCard({ message, onRetry, title = "Data load nahi hua" }) {
+export function ErrorCard({ message, onRetry, title = "Data could not load" }) {
   return (
     <section className={`${cardCls} p-5`} role="alert">
       <h3 className="text-base font-bold">{title}</h3>
       <p className={`text-sm ${muted} mt-1 mb-4`}>{message}</p>
       <button type="button" onClick={onRetry} className={btnPrimary}>
-        <RefreshCw size={15} /> Dobara koshish karein
+        <RefreshCw size={15} /> Try again
       </button>
     </section>
   );
